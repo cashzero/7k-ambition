@@ -37,6 +37,7 @@ speaking, considered to be the player's experience.
 ### Fixed
 
 - Fixed a crash when hovering an empty caravan list on the Trade Report.
+- Fixed Town "Goods supplied" counting the same goods again for each Market.
 - Kept tooltip size stable with sharper contrast and CJK line wrapping.
 - Fixed button hotkey labels and menu box positions in 1080p mode.
 

@@ -52,6 +52,7 @@ std::vector<VersionUpdates> getVersionDetails(
         .heading = HEADING_FIXED,
         .items = {
           _("Fixed a crash when hovering an empty caravan list on the Trade Report."),
+          _("Fixed Town \"Goods supplied\" counting the same goods again for each Market."),
           _("Kept tooltip size stable with sharper contrast and CJK line wrapping."),
           _("Fixed button hotkey labels and menu box positions in 1080p mode."),
         },

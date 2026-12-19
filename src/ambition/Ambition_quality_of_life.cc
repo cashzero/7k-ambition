@@ -76,7 +76,7 @@ Breakdown of(
     + (float) _7kaaTown->worker_population() * (float) WORKER_GOODS_MONTH_DEMAND;
   breakdown.demand = townDemand;
 
-  float totalPurchase = (float) 0;
+  std::vector<float> productPurchase(MAX_PRODUCT, (float) 0);
 
   for (auto i = 0; i < _7kaaTown->linked_firm_count; i++) {
     if (_7kaaTown->linked_firm_enable_array[i] != LINK_EE) {
@@ -99,16 +99,19 @@ Breakdown of(
 
       float monthSaleQty = marketGoods->sale_qty_30days();
 
+      /* Added to the kind's purchase directly, not through purchase: built
+       * with x87 floating point, the sum must see the same intermediate
+       * precision as in the game. */
+      float& kindPurchase = productPurchase[marketGoods->product_raw_id - 1];
       float purchase;
       if (monthSaleQty > marketGoods->month_demand) {
-        totalPurchase += townDemand;
+        kindPurchase += townDemand;
         purchase = townDemand;
       } else if (marketGoods->month_demand > townDemand) {
-        totalPurchase
-          += monthSaleQty * townDemand / marketGoods->month_demand;
+        kindPurchase += monthSaleQty * townDemand / marketGoods->month_demand;
         purchase = monthSaleQty * townDemand / marketGoods->month_demand;
       } else {
-        totalPurchase += monthSaleQty;
+        kindPurchase += monthSaleQty;
         purchase = monthSaleQty;
       }
 
@@ -119,6 +122,15 @@ Breakdown of(
         .purchase = purchase,
       });
     }
+  }
+
+  /* A Town buys no more of a kind of goods than it wants, however many
+   * Markets sell it. */
+  float totalPurchase = (float) 0;
+  for (auto i = 0; i < MAX_PRODUCT; i++) {
+    const float counted = std::min(productPurchase[i], townDemand);
+    breakdown.productPurchase.push_back(counted);
+    totalPurchase += counted;
   }
 
   /* A Town always has people, but avoid dividing by nothing all the same. */
@@ -176,7 +188,17 @@ Content tooltip(
   if (breakdown.sources.empty()) {
     content.text(_("No linked Market sells goods to this Town."), Tone::Negative);
   }
-  for (const auto& source : breakdown.sources) {
+  /* Kind by kind, so that the Markets selling the same kind are together. */
+  auto sources = breakdown.sources;
+  std::stable_sort(
+    sources.begin(),
+    sources.end(),
+    [](const Source& a, const Source& b) {
+      return a.productRawId < b.productRawId;
+    }
+  );
+  for (std::size_t i = 0; i < sources.size(); i++) {
+    const auto& source = sources[i];
     const auto percent = breakdown.demand > 0
       ? percentOfDemand(source.purchase, breakdown.demand)
       : 0;
@@ -185,6 +207,31 @@ Content tooltip(
       format("+%d%%", percent),
       percent > 0 ? Tone::Positive : Tone::Subdued
     );
+
+    /* A kind sold by several Markets counts only once.  Shown whenever
+     * several Markets sell it, not only when the limit is reached, so that
+     * the tooltip does not change height as sales go up and down. */
+    const auto firstOfKind
+      = i == 0 || sources[i - 1].productRawId != source.productRawId;
+    const auto lastOfKind = i + 1 == sources.size()
+      || sources[i + 1].productRawId != source.productRawId;
+    if (lastOfKind && !firstOfKind) {
+      const auto kindPercent = breakdown.demand > 0
+        ? percentOfDemand(
+            breakdown.productPurchase[source.productRawId - 1],
+            breakdown.demand
+          )
+        : 0;
+      content.value(
+        format(
+          _("%s in total (at most %d%%)"),
+          source.product.c_str(),
+          100 / MAX_PRODUCT
+        ),
+        format("+%d%%", kindPercent),
+        kindPercent > 0 ? Tone::Positive : Tone::Subdued
+      );
+    }
   }
 
   std::string missing;
