@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/building.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/goods.hh"
 
 #include "OCONFIG.h"
 #include <OINFO.h>
@@ -457,14 +458,13 @@ void FirmMarket::put_market_info(int dispY1, int refreshFlag)
 
 	//-----------------------------------------------------//
 
-	// Page through occupied slots only. Clearing a row must use its original index.
+	// Page through occupied slots only, raw materials first and then products,
+	// so goods keep their place whichever slot they arrived in. Clearing a row
+	// must use its original index.
 	if( refreshFlag == INFO_REPAINT )
 	{
-		int slots[MAX_MARKET_GOODS];
-		int count = 0;
-		for( int i=0; i<MAX_MARKET_GOODS; ++i )
-			if( market_goods_array[i].raw_id || market_goods_array[i].product_raw_id )
-				slots[count++] = i;
+		const std::vector<int> slots = Ambition::Goods::stockedMarketSlots(this);
+		const int count = (int) slots.size();
 
 		const int pageCount = (count + GOODS_PER_PAGE - 1) / GOODS_PER_PAGE;
 		if( displayed_market != firm_recno || goods_page >= pageCount )

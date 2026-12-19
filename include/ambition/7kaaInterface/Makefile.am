@@ -4,6 +4,7 @@ noinst_HEADERS = \
   control.hh \
   diplomacy.hh \
   draw.hh \
+  goods.hh \
   inn.hh \
   input.hh \
   menu.hh \

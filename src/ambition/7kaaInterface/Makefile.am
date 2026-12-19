@@ -5,6 +5,7 @@ lib7kaa_ambition_interface_a_SOURCES = \
   control.cc \
   diplomacy.cc \
   draw.cc \
+  goods.cc \
   inn.cc \
   input.cc \
   lobby.cc \

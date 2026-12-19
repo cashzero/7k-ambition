@@ -23,6 +23,7 @@
 //Description : Trade Report
 
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/goods.hh"
 #include "ambition/7kaaInterface/input.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
@@ -962,15 +963,17 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 	if( firmPtr->firm_id == FIRM_MARKET )
 	{
 		FirmMarket* firmPtr2 = firmPtr->cast_to_FirmMarket();
-		MarketGoods* marketGoods = firmPtr2->market_goods_array;
+
+		// Raw materials first, then products, the same order as the market panel.
+		const std::vector<int> slots = Ambition::Goods::stockedMarketSlots(firmPtr2);
 
 		const int goodsPerLine = goods_per_line();
 		const int startX = x;
 		int displayed = 0;
-		for( int i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
+		for( int slot : slots )
 		{
-			if( !marketGoods->raw_id && !marketGoods->product_raw_id )
-				continue;
+			MarketGoods* marketGoods = firmPtr2->market_goods_array + slot;
+
 			if( displayed && displayed % goodsPerLine == 0 )
 			{
 				x = startX;

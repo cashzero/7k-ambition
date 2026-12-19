@@ -6,6 +6,7 @@ noinst_HEADERS = \
 	Ambition_control.hh \
 	Ambition_coordinates.hh \
 	Ambition_entity.hh \
+	Ambition_goods.hh \
 	Ambition_inn.hh \
 	Ambition_input.hh \
 	Ambition_loyalty.hh \
