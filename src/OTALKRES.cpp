@@ -21,6 +21,7 @@
 //Filename    : OTALKRES.CPP
 //Description : Object Talk
 
+#include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/diplomacy.hh"
 
 #include <OMOUSE.h>
@@ -813,8 +814,13 @@ void TalkRes::send_talk_msg_now(TalkMsg* talkMsgPtr)
 			news_array.diplomacy( talk_msg_array.recno() );
 			// ###### begin Gilbert 9/10 ########//
 			// sound effect
-			if( toNation->get_relation(talkMsgPtr->from_nation_recno)->has_contact )
-				se_ctrl.immediate_sound(talkMsgPtr->talk_id==TALK_DECLARE_WAR ? (char*)"DECL_WAR":(char*)"GONG");
+			{
+				const bool hasContact = toNation->get_relation(talkMsgPtr->from_nation_recno)->has_contact != 0;
+				if( hasContact )
+					se_ctrl.immediate_sound(talkMsgPtr->talk_id==TALK_DECLARE_WAR ? (char*)"DECL_WAR":(char*)"GONG");
+				if( talkMsgPtr->talk_id == TALK_DECLARE_WAR )
+					Ambition::Control::notifyWarEvent(talkMsgPtr->from_nation_recno, true, !hasContact);
+			}
 			// ###### end Gilbert 9/10 ########//
 			break;
 

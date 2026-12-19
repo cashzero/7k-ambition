@@ -484,6 +484,9 @@ void warMachineTechnologyLevel(
   const char* portraitBitmap
 );
 
+void warAlertHud(
+);
+
 void whatsNewButton(
 );
 

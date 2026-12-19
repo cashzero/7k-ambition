@@ -42,6 +42,7 @@
 #include "OAUDIO.h"
 #include "OBUTT3D.h"
 #include "OCONFIG.h"
+#include "ODATE.h"
 #include "OF_BASE.h"
 #include "OF_CAMP.h"
 #include "OF_FACT.h"
@@ -57,9 +58,11 @@
 #include "OGODRES.h"
 #include "OHELP.h"
 #include "OIMGRES.h"
+#include "OINGMENU.h"
 #include "OMONSRES.h"
 #include "OMOUSE.h"
 #include "ONATIONA.h"
+#include "OOPTMENU.h"
 #include "OPOWER.h"
 #include "OREMOTE.h"
 #include "OSNOW.h"
@@ -77,6 +80,7 @@
 #include "7kaaInterface/input.hh"
 #include "Ambition_building.hh"
 #include "Ambition_config.hh"
+#include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_inn.hh"
 #include "Ambition_polity.hh"
@@ -510,6 +514,372 @@ void displayGameSpeed(
       ZOOM_X2,
       ZOOM_Y2,
       _("GAME IS PAUSED")
+    );
+  }
+
+  if (savedUseBackBuffer) {
+    vga.use_back();
+  }
+}
+
+namespace {
+
+struct HostileBadge {
+  int nationRecno;
+  UserInterface::Rectangle area;
+};
+
+struct WarAlertHudLayout {
+  std::vector<HostileBadge> badges;
+  UserInterface::Rectangle labelArea {};
+  bool hasLabel {false};
+  std::optional<Control::MajorEventAlert> alert;
+  UserInterface::Rectangle bannerArea {};
+  std::string bannerHint;
+  bool bannerCanGo {false};
+};
+
+bool nationHasDiplomaticContact(
+  const int nationRecno
+) {
+  if (!nation_array.player_recno
+    || nationRecno < 1
+    || nationRecno > nation_array.size()
+    || nation_array.is_deleted(nationRecno)
+  ) {
+    return false;
+  }
+
+  return nation_array[nation_array.player_recno]
+    ->get_relation(nationRecno)->has_contact != 0;
+}
+
+WarAlertHudLayout buildWarAlertHudLayout(
+) {
+  WarAlertHudLayout layout;
+
+  if (sys.view_mode != MODE_NORMAL
+    || in_game_menu.is_active()
+    || option_menu.is_active()
+    || !nation_array.player_recno
+  ) {
+    return layout;
+  }
+
+  Nation* playerNation = nation_array[nation_array.player_recno];
+
+  std::vector<int> hostileNations;
+  for (int i = 1; i <= nation_array.size(); i++) {
+    if (i == nation_array.player_recno || nation_array.is_deleted(i)) {
+      continue;
+    }
+    if (playerNation->get_relation_status(i) == NATION_HOSTILE) {
+      hostileNations.push_back(i);
+    }
+  }
+
+  constexpr auto BADGE_WIDTH = 20;
+  constexpr auto BADGE_HEIGHT = 18;
+  constexpr auto BADGE_GAP = 3;
+  constexpr auto BADGES_TOP = 22;
+
+  int rightEdge = ZOOM_X2 - 4;
+  const int top = ZOOM_Y1 + BADGES_TOP;
+  int badgesLeft = ZOOM_X2;
+
+  if (!hostileNations.empty()) {
+    layout.badges.reserve(hostileNations.size());
+    for (auto it = hostileNations.rbegin(); it != hostileNations.rend(); ++it) {
+      const int left = rightEdge - BADGE_WIDTH + 1;
+      layout.badges.push_back({
+        .nationRecno = *it,
+        .area = {
+          .start = { .left = left, .top = top },
+          .end = { .left = rightEdge, .top = top + BADGE_HEIGHT - 1 },
+        },
+      });
+      badgesLeft = left;
+      rightEdge = left - BADGE_GAP - 1;
+    }
+
+    const auto labelText = format(_("War: %d"), static_cast<int>(hostileNations.size()));
+    const int labelWidth = font_news.text_width(labelText.c_str()) + 10;
+    const int labelLeft = rightEdge - labelWidth + 1;
+    layout.labelArea = {
+      .start = { .left = labelLeft, .top = top },
+      .end = { .left = rightEdge, .top = top + BADGE_HEIGHT - 1 },
+    };
+    layout.hasLabel = true;
+    badgesLeft = labelLeft;
+  }
+
+  layout.alert = Control::currentMajorEventAlert();
+  if (layout.alert) {
+    const auto& alert = *layout.alert;
+    layout.bannerCanGo = (alert.targetXLoc >= 0 && alert.targetYLoc >= 0)
+      || (alert.nationRecno > 0 && nationHasDiplomaticContact(alert.nationRecno));
+
+    if (alert.isAutoPaused) {
+      layout.bannerHint = layout.bannerCanGo
+        ? _("Click: Go  |  Right-click: Dismiss  |  Space: Resume")
+        : _("Right-click: Dismiss  |  Space: Resume");
+    } else {
+      layout.bannerHint = layout.bannerCanGo
+        ? _("Click: Go  |  Right-click: Dismiss")
+        : _("Right-click: Dismiss");
+    }
+
+    const int maxWidth = (ZOOM_X2 - ZOOM_X1) - 24;
+    const int textWidth = std::max(
+      font_news.text_width(alert.message.c_str()),
+      font_news.text_width(layout.bannerHint.c_str())
+    );
+    const int bannerWidth = std::min(maxWidth, textWidth + 24);
+    const int lineHeight = font_news.height() + 3;
+    const int bannerHeight = lineHeight * 2 + 12;
+
+    const int bannerLeft = ZOOM_X1 + ((ZOOM_X2 - ZOOM_X1 + 1) - bannerWidth) / 2;
+    int bannerTop = (alert.isAutoPaused && ::config.frame_speed == 0)
+      ? (ZOOM_Y1 + ZOOM_Y2) / 2 + 22
+      : ZOOM_Y1 + 24;
+
+    if (!(alert.isAutoPaused && ::config.frame_speed == 0)
+      && layout.hasLabel
+      && bannerLeft + bannerWidth - 1 + 8 > badgesLeft
+    ) {
+      bannerTop = ZOOM_Y1 + 46;
+    }
+
+    layout.bannerArea = {
+      .start = { .left = bannerLeft, .top = bannerTop },
+      .end = {
+        .left = bannerLeft + bannerWidth - 1,
+        .top = bannerTop + bannerHeight - 1,
+      },
+    };
+  }
+
+  return layout;
+}
+
+UserInterface::Tooltip::Content hostileBadgeTooltip(
+  const int nationRecno
+) {
+  using UserInterface::Tooltip::Content;
+  using UserInterface::Tooltip::Tone;
+
+  Content content;
+  if (!nation_array.player_recno
+    || nation_array.is_deleted(nationRecno)
+  ) {
+    return content;
+  }
+
+  Nation* enemyNation = nation_array[nationRecno];
+  NationRelation* relation
+    = nation_array[nation_array.player_recno]->get_relation(nationRecno);
+  const int daysAtWar = std::max(0, info.game_date - relation->last_change_status_date);
+
+  content.title(enemyNation->nation_name());
+  content.value(_("Status"), _("At War"), Tone::Negative);
+  content.value(
+    _("Since"),
+    date.date_str(relation->last_change_status_date, 1)
+  );
+  content.value(_("Duration"), format(_("%d days"), daysAtWar));
+  content.separator();
+  content.text(
+    relation->has_contact
+      ? _("Click to open Diplomacy.")
+      : _("No diplomatic contact yet."),
+    Tone::Subdued
+  );
+
+  return content;
+}
+
+} // namespace
+
+bool detectWarAlertHudClick(
+) {
+  const auto layout = buildWarAlertHudLayout();
+
+  for (const auto& badge : layout.badges) {
+    if (mouse.single_click(
+        badge.area.start.left,
+        badge.area.start.top,
+        badge.area.end.left,
+        badge.area.end.top
+      )
+    ) {
+      Control::clearHostileNationFlash(badge.nationRecno);
+      if (nationHasDiplomaticContact(badge.nationRecno)) {
+        info.view_nation_diplomacy(badge.nationRecno);
+      }
+      return true;
+    }
+  }
+
+  if (layout.alert) {
+    const auto& area = layout.bannerArea;
+    if (mouse.single_click(
+        area.start.left,
+        area.start.top,
+        area.end.left,
+        area.end.top,
+        RIGHT_BUTTON
+      )
+    ) {
+      Control::dismissMajorEventAlert();
+      return true;
+    }
+
+    if (mouse.single_click(
+        area.start.left,
+        area.start.top,
+        area.end.left,
+        area.end.top
+      )
+    ) {
+      const auto alert = *layout.alert;
+      Control::dismissMajorEventAlert();
+      if (alert.targetXLoc >= 0 && alert.targetYLoc >= 0) {
+        world.go_loc(alert.targetXLoc, alert.targetYLoc, 1);
+      } else if (alert.nationRecno > 0) {
+        Control::clearHostileNationFlash(alert.nationRecno);
+        if (nationHasDiplomaticContact(alert.nationRecno)) {
+          info.view_nation_diplomacy(alert.nationRecno);
+        }
+      }
+      return true;
+    }
+  }
+
+  return false;
+}
+
+void displayWarAlertHud(
+) {
+  const auto layout = buildWarAlertHudLayout();
+  if (!layout.hasLabel && !layout.alert) {
+    return;
+  }
+
+  const auto savedUseBackBuffer = vga.use_back_buf;
+  vga.use_front();
+
+  const bool flashOn = ((SDL_GetTicks64() / 300ULL) % 2ULL) == 0ULL;
+
+  if (layout.hasLabel) {
+    const auto labelText = format(
+      _("War: %d"),
+      static_cast<int>(layout.badges.size())
+    );
+    vga_front.bar(
+      layout.labelArea.start.left,
+      layout.labelArea.start.top,
+      layout.labelArea.end.left,
+      layout.labelArea.end.top,
+      VGA_RED + 3
+    );
+    vga_front.rect(
+      layout.labelArea.start.left,
+      layout.labelArea.start.top,
+      layout.labelArea.end.left,
+      layout.labelArea.end.top,
+      1,
+      V_RED
+    );
+    font_news.center_put(
+      layout.labelArea.start.left,
+      layout.labelArea.start.top,
+      layout.labelArea.end.left,
+      layout.labelArea.end.top,
+      labelText.c_str()
+    );
+
+    for (const auto& badge : layout.badges) {
+      const auto& area = badge.area;
+      const bool flashing = Control::isHostileNationFlashing(badge.nationRecno);
+      const char borderColour = (flashing && flashOn) ? V_YELLOW : V_RED;
+
+      vga_front.bar(
+        area.start.left,
+        area.start.top,
+        area.end.left,
+        area.end.top,
+        V_BLACK
+      );
+      vga_front.rect(
+        area.start.left,
+        area.start.top,
+        area.end.left,
+        area.end.top,
+        2,
+        borderColour
+      );
+
+      if (!nation_array.is_deleted(badge.nationRecno)) {
+        const auto swatchColour = nation_array[badge.nationRecno]->nation_color;
+        vga_front.bar(
+          area.start.left + 3,
+          area.start.top + 3,
+          area.end.left - 3,
+          area.end.top - 3,
+          swatchColour
+        );
+        vga_front.rect(
+          area.start.left + 3,
+          area.start.top + 3,
+          area.end.left - 3,
+          area.end.top - 3,
+          1,
+          V_BLACK
+        );
+      }
+
+      const int nationRecno = badge.nationRecno;
+      UserInterface::Tooltip::attach(
+        area,
+        [nationRecno]() { return hostileBadgeTooltip(nationRecno); }
+      );
+    }
+  }
+
+  if (layout.alert) {
+    const auto& area = layout.bannerArea;
+    const char borderColour = flashOn ? V_YELLOW : V_RED;
+    vga_front.bar(
+      area.start.left,
+      area.start.top,
+      area.end.left,
+      area.end.top,
+      VGA_RED + 3
+    );
+    vga_front.rect(
+      area.start.left,
+      area.start.top,
+      area.end.left,
+      area.end.top,
+      2,
+      borderColour
+    );
+
+    const int lineHeight = font_news.height() + 3;
+    const int messageTop = area.start.top + 6;
+    font_news.center_put(
+      area.start.left + 8,
+      messageTop,
+      area.end.left - 8,
+      messageTop + font_news.height(),
+      layout.alert->message.c_str()
+    );
+    font_news.center_put(
+      area.start.left + 8,
+      messageTop + lineHeight,
+      area.end.left - 8,
+      messageTop + lineHeight + font_news.height(),
+      layout.bannerHint.c_str()
     );
   }
 

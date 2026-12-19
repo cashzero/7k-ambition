@@ -25,6 +25,10 @@
 
 #pragma once
 
+#include <cstdint>
+#include <optional>
+#include <string>
+
 
 namespace Ambition {
 
@@ -37,7 +41,42 @@ void resetGameState(
 
 namespace Control {
 
+struct MajorEventAlert {
+  std::string message;
+  int nationRecno {0};
+  int targetXLoc {-1};
+  int targetYLoc {-1};
+  bool isAutoPaused {false};
+  bool active {false};
+  std::uint64_t shownUntilTicks {0};
+};
+
+void clearHostileNationFlash(
+  const int nationRecno
+);
+
+std::optional<MajorEventAlert> currentMajorEventAlert(
+);
+
+void dismissMajorEventAlert(
+);
+
 void finishReplay(
+);
+
+bool isHostileNationFlashing(
+  const int nationRecno
+);
+
+void notifyRebellionEvent(
+  const int townRecno,
+  const int rebelCount
+);
+
+void notifyWarEvent(
+  const int enemyNationRecno,
+  const bool formalDeclaration,
+  const bool playSound
 );
 
 /**

@@ -12915,3 +12915,64 @@ msgstr "一次性支出"
 #: src/ambition/Ambition_vga.cc
 msgid "Total (365 days)"
 msgstr "總盈餘（365 天）"
+
+#: src/ambition/Ambition_control.cc
+#, c-format
+msgid "Rebellion in %s (%d)!"
+msgstr "%s 發生叛亂（%d 人）！"
+
+#: src/ambition/Ambition_control.cc
+#, c-format
+msgid "War declared by %s!"
+msgstr "%s 向我們宣戰！"
+
+#: src/ambition/Ambition_control.cc
+#, c-format
+msgid "%s attacked us!"
+msgstr "%s 攻擊了我們！"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "War: %d"
+msgstr "交戰：%d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "At War"
+msgstr "交戰中"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Since"
+msgstr "開始日期"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Duration"
+msgstr "持續時間"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "%d days"
+msgstr "%d 天"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click to open Diplomacy."
+msgstr "點擊開啟外交介面。"
+
+#: src/ambition/Ambition_vga.cc
+msgid "No diplomatic contact yet."
+msgstr "尚未建立外交接觸。"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click: Go  |  Right-click: Dismiss  |  Space: Resume"
+msgstr "左鍵：前往  ｜  右鍵：關閉  ｜  空白鍵：繼續"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Right-click: Dismiss  |  Space: Resume"
+msgstr "右鍵：關閉  ｜  空白鍵：繼續"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click: Go  |  Right-click: Dismiss"
+msgstr "左鍵：前往  ｜  右鍵：關閉"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Right-click: Dismiss"
+msgstr "右鍵：關閉"

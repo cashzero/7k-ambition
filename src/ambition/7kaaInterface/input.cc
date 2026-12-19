@@ -58,6 +58,7 @@
 #include "Ambition_spy.hh"
 #include "Ambition_trade.hh"
 #include "Ambition_user_interface.hh"
+#include "Ambition_vga.hh"
 
 
 namespace _7kaaAmbitionInterface::Input {
@@ -1270,6 +1271,15 @@ void detectStealReportConfirmationMenu(
       = Ambition::UserInterface::BuildingMenu::_7kaa;
     info.disp();
   }
+}
+
+bool detectWarAlertHudClick(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  return Ambition::detectWarAlertHudClick();
 }
 
 char* stripUnprintable7kaaCharacters(

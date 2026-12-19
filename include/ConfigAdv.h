@@ -89,6 +89,7 @@ public:
 	int			nation_start_tech_inc_all_level;
 
 	// news settings
+	char			news_auto_pause_war_rebel;
 	char			news_notify_complete;
 
 	// race settings

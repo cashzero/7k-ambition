@@ -177,6 +177,12 @@ void displayGameSpeed(
   int speed
 );
 
+bool detectWarAlertHudClick(
+);
+
+void displayWarAlertHud(
+);
+
 void displayInnGuestDetailsStayingInformation(
   const InnUnit* _7kaaInnGuest,
   const int top,

@@ -1057,6 +1057,37 @@ void Info::player_reply_chat(int withNationRecno)
 //-------- End of function Info::player_reply_chat ---------//
 
 
+//------- Begin of function Info::view_nation_diplomacy --------//
+//
+// Open the Kingdom Report on the Diplomacy tab for the given nation.
+//
+void Info::view_nation_diplomacy(int withNationRecno)
+{
+	if( !nation_array.player_recno || nation_array.is_deleted(withNationRecno) )
+		return;
+
+	if( !nation_array[nation_array.player_recno]->get_relation(withNationRecno)->has_contact )
+		return;
+
+	viewing_nation_recno = nation_array.player_recno;
+	nation_report_mode = NATION_REPORT_TALK;
+	player_reply_mode = 0;
+
+	int nationCount = nation_filter();
+	for( int i=1 ; i<=nationCount ; i++ )
+	{
+		if( nation_filter(i) == withNationRecno )
+		{
+			browse_nation_recno = i;
+			break;
+		}
+	}
+
+	sys.set_view_mode(MODE_NATION);
+}
+//-------- End of function Info::view_nation_diplomacy ---------//
+
+
 //-------- Begin of static function put_heading --------//
 //
 static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr)

@@ -58,6 +58,17 @@ void initialiseErrorReporting(
 void migrateLocalDataDirectories(
 );
 
+void notifyRebellionEvent(
+  const int townRecno,
+  const int rebelCount
+);
+
+void notifyWarEvent(
+  const int enemyNationRecno,
+  const bool formalDeclaration,
+  const bool playSound
+);
+
 void pasteFromClipboard(
   char* destination,
   const unsigned int maximumSize

@@ -30,26 +30,71 @@
 #include <filesystem>
 #include <fstream>
 #include <SDL2/SDL_misc.h>
+#include <SDL_timer.h>
 
 #define _AMBITION_IMPLEMENTATION
 #include "pragma_silence_7kaa_warnings.hh"
+#include "ConfigAdv.h"
+#include "GAMEDEF.h"
 #include "gettext.h"
 #include "OBOX.h"
 #include "OCONFIG.h"
+#include "OGAME.h"
+#include "OINFO.h"
 #include "OMUSIC.h"
 #include "ONATION.h"
+#include "ONATIONA.h"
+#include "OREMOTE.h"
+#include "OSE.h"
 #include "OSYS.h"
+#include "OTOWN.h"
 #pragma GCC diagnostic pop
 
 #include "Ambition_config.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_repository.hh"
 #include "Ambition_user_interface.hh"
+#include "format.hh"
 
 
 namespace Ambition {
 
 namespace Control {
+
+constexpr auto HOSTILE_FLASH_MILLISECONDS = 10000ULL;
+constexpr auto ALERT_BANNER_MILLISECONDS = 8000ULL;
+constexpr auto ALERT_AFTER_RESUME_MILLISECONDS = 5000ULL;
+
+MajorEventAlert majorEventAlert;
+std::array<int, MAX_NATION + 1> lastWarAlertDate {};
+std::array<std::uint64_t, MAX_NATION + 1> hostileFlashUntil {};
+
+void maybeAutoPauseForMajorEvent(
+) {
+  const auto now = SDL_GetTicks64();
+  majorEventAlert.isAutoPaused = false;
+  majorEventAlert.shownUntilTicks = now + ALERT_BANNER_MILLISECONDS;
+
+  if (!config_adv.news_auto_pause_war_rebel
+    || remote.is_enable()
+    || remote.is_replay()
+    || game.game_has_ended
+  ) {
+    return;
+  }
+
+  if (::config.frame_speed > 0) {
+    sys.set_speed(0);
+    majorEventAlert.isAutoPaused = (::config.frame_speed == 0);
+  }
+}
+
+void resetMajorEventState(
+) {
+  majorEventAlert = {};
+  lastWarAlertDate.fill(0);
+  hostileFlashUntil.fill(0);
+}
 
 void graphicalErrorReporter(
   std::string_view message
@@ -98,6 +143,7 @@ void requestFeedback(
 void resetGameState(
 ) {
   entityRepository.reset();
+  Control::resetMajorEventState();
 }
 
 
@@ -106,11 +152,128 @@ namespace Control {
 constexpr auto LAST_FEEDBACK_REQUEST_FILENAME = "last-feedback-request";
 
 
+void clearHostileNationFlash(
+  const int nationRecno
+) {
+  if (nationRecno >= 1 && nationRecno <= MAX_NATION) {
+    hostileFlashUntil[nationRecno] = 0;
+  }
+}
+
+std::optional<MajorEventAlert> currentMajorEventAlert(
+) {
+  if (!majorEventAlert.active) {
+    return std::nullopt;
+  }
+
+  const auto now = SDL_GetTicks64();
+  if (majorEventAlert.isAutoPaused) {
+    if (::config.frame_speed > 0) {
+      majorEventAlert.isAutoPaused = false;
+      majorEventAlert.shownUntilTicks = now + ALERT_AFTER_RESUME_MILLISECONDS;
+    }
+    return majorEventAlert;
+  }
+
+  if (now >= majorEventAlert.shownUntilTicks) {
+    majorEventAlert.active = false;
+    return std::nullopt;
+  }
+
+  return majorEventAlert;
+}
+
+void dismissMajorEventAlert(
+) {
+  majorEventAlert = {};
+}
+
 void finishReplay(
 ) {
   sys.signal_exit_flag = 0;
   ::config.frame_speed = 0;
   box.msg(_("End of replay"));
+}
+
+bool isHostileNationFlashing(
+  const int nationRecno
+) {
+  if (nationRecno < 1 || nationRecno > MAX_NATION) {
+    return false;
+  }
+
+  return SDL_GetTicks64() < hostileFlashUntil[nationRecno];
+}
+
+void notifyRebellionEvent(
+  const int townRecno,
+  const int rebelCount
+) {
+  if (!config.enhancementsAvailable()
+    || !nation_array.player_recno
+    || town_array.is_deleted(townRecno)
+  ) {
+    return;
+  }
+
+  Town* town = town_array[townRecno];
+  if (town->nation_recno != nation_array.player_recno) {
+    return;
+  }
+
+  majorEventAlert = {
+    .message = format(_("Rebellion in %s (%d)!"), town->town_name(), rebelCount),
+    .nationRecno = 0,
+    .targetXLoc = town->center_x,
+    .targetYLoc = town->center_y,
+    .isAutoPaused = false,
+    .active = true,
+    .shownUntilTicks = 0,
+  };
+
+  maybeAutoPauseForMajorEvent();
+}
+
+void notifyWarEvent(
+  const int enemyNationRecno,
+  const bool formalDeclaration,
+  const bool playSound
+) {
+  if (!config.enhancementsAvailable()
+    || !nation_array.player_recno
+    || enemyNationRecno < 1
+    || enemyNationRecno > MAX_NATION
+    || enemyNationRecno == nation_array.player_recno
+    || nation_array.is_deleted(enemyNationRecno)
+  ) {
+    return;
+  }
+
+  if (lastWarAlertDate[enemyNationRecno] == info.game_date) {
+    return;
+  }
+  lastWarAlertDate[enemyNationRecno] = info.game_date;
+  hostileFlashUntil[enemyNationRecno]
+    = SDL_GetTicks64() + HOSTILE_FLASH_MILLISECONDS;
+
+  if (playSound) {
+    se_ctrl.immediate_sound((char*)"DECL_WAR");
+  }
+
+  Nation* enemyNation = nation_array[enemyNationRecno];
+  majorEventAlert = {
+    .message = formalDeclaration
+      ? format(_("War declared by %s!"), enemyNation->nation_name())
+      : format(_("%s attacked us!"), enemyNation->nation_name()),
+    .nationRecno = enemyNationRecno,
+    .targetXLoc = -1,
+    .targetYLoc = -1,
+    .isAutoPaused = false,
+    .active = true,
+    .shownUntilTicks = 0,
+  };
+
+  maybeAutoPauseForMajorEvent();
 }
 
 void migrateLocalDataDirectories(

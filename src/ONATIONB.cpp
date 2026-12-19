@@ -21,6 +21,7 @@
 //Filename    : ONATION.CPP
 //Description : Object Nation - part 1
 
+#include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/polity.hh"
 
 #include <OSTR.h>
@@ -1429,6 +1430,9 @@ void NationBase::being_attacked(int attackNationRecno)
 		{
 			set_relation_status(attackNationRecno, NATION_HOSTILE);
 		}
+
+		if( nation_recno == nation_array.player_recno )
+			Ambition::Control::notifyWarEvent(attackNationRecno, false, true);
 	}
 
 	//---- reset the inter-national peace days counter ----//

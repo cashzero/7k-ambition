@@ -264,6 +264,7 @@ public:
 
 	void	init_player_reply(int talkToNationRecno);
 	void 	player_reply_chat(int withNationRecno);
+	void	view_nation_diplomacy(int withNationRecno);
 	void	process_viewing_spy();
 
 	void  set_rank_data(int onlyHasContact);

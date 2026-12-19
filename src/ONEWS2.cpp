@@ -22,6 +22,8 @@
 //Filename    : ONEWS2.CPP
 //Description : News adding functions
 
+#include "ambition/7kaaInterface/control.hh"
+
 #include <OTOWN.h>
 #include <ONATION.h>
 #include <OTALKRES.h>
@@ -84,6 +86,9 @@ void NewsArray::town_rebel(int townRecno, int rebelCount)
 	//-------- set location ----------//
 
 	newsPtr->set_loc( townPtr->center_x, townPtr->center_y, NEWS_LOC_TOWN, townRecno );
+
+	if( townPtr->nation_recno == nation_array.player_recno )
+		Ambition::Control::notifyRebellionEvent( townRecno, rebelCount );
 }
 //------- End of function NewsArray::town_rebel -----//
 

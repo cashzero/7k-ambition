@@ -1246,6 +1246,15 @@ void printGameSpeed(
   Ambition::displayGameSpeed(speed);
 }
 
+void warAlertHud(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::displayWarAlertHud();
+}
+
 bool printLeadershipStatus(
   Unit* _7kaaUnit,
   const int top,

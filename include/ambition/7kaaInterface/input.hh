@@ -217,6 +217,9 @@ bool detectUnitListScroll(
 bool detectWhatsNewClick(
 );
 
+bool detectWarAlertHudClick(
+);
+
 bool enterAssassinationConfirmationMenu(
 );
 

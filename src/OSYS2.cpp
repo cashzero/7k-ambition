@@ -24,6 +24,7 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/input.hh"
 #include "ambition/7kaaInterface/tooltip.hh"
 
 #include <OVGA.h>
@@ -587,6 +588,7 @@ void Sys::disp_frame()
 		disp_map();
 
 		Ambition::Draw::printGameSpeed(config.frame_speed);
+		Ambition::Draw::warAlertHud();
 
 		blt_virtual_buf();
 
@@ -883,6 +885,9 @@ void Sys::detect_view()
 	//---- no normal news when the game is displaying the news log ----//
 
 	// ##### patch begin Gilbert 31/3 #####//
+	if( Ambition::Input::detectWarAlertHudClick() )
+		return;
+
 	if( news_array.detect() )
 		return;
 	// ##### patch end Gilbert 31/3 #####//

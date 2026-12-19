@@ -118,6 +118,33 @@ void migrateLocalDataDirectories(
   Ambition::Control::migrateLocalDataDirectories();
 }
 
+void notifyRebellionEvent(
+  const int townRecno,
+  const int rebelCount
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Control::notifyRebellionEvent(townRecno, rebelCount);
+}
+
+void notifyWarEvent(
+  const int enemyNationRecno,
+  const bool formalDeclaration,
+  const bool playSound
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Control::notifyWarEvent(
+    enemyNationRecno,
+    formalDeclaration,
+    playSound
+  );
+}
+
 void pasteFromClipboard(
   char* destination,
   const unsigned int maximumSize
