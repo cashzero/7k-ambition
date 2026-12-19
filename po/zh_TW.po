@@ -12855,3 +12855,63 @@ msgstr "供應不到一半會降低忠誠度，超過一半則會提高。"
 #: src/ambition/Ambition_quality_of_life.cc
 msgid "Population growth"
 msgstr "人口成長"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Food: %'d"
+msgstr "糧食：%'d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Current Peasants"
+msgstr "目前農民"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Peasants needed"
+msgstr "所需農民"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Surplus / Deficit"
+msgstr "剩餘／短缺"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Yearly production (%'d x %d)"
+msgstr "每年產量（%'d x %d）"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Yearly consumption (%'d x %d)"
+msgstr "每年消耗（%'d x %d）"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Yearly change"
+msgstr "每年變化"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Treasury: %s"
+msgstr "國庫：%s"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Fixed income"
+msgstr "固定收入"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Fixed expenses"
+msgstr "固定支出"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Fixed balance"
+msgstr "固定收支"
+
+#: src/ambition/Ambition_vga.cc
+msgid "One-off income"
+msgstr "一次性收入"
+
+#: src/ambition/Ambition_vga.cc
+msgid "One-off expenses"
+msgstr "一次性支出"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Total (365 days)"
+msgstr "總盈餘（365 天）"

@@ -33,6 +33,7 @@
 #include "Ambition_config.hh"
 #include "Ambition_loyalty.hh"
 #include "Ambition_tooltip.hh"
+#include "Ambition_vga.hh"
 
 
 namespace _7kaaAmbitionInterface::Tooltip {
@@ -57,6 +58,45 @@ Ambition::UserInterface::Rectangle area(
 void beginFrame(
 ) {
   Ambition::UserInterface::Tooltip::beginFrame();
+}
+
+bool hasAttached(
+) {
+  return Ambition::UserInterface::Tooltip::hasAttached();
+}
+
+void cash(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Nation* _7kaaNation
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::UserInterface::Tooltip::attach(
+    area(x1, y1, x2, y2),
+    [_7kaaNation]() { return Ambition::cashTooltip(_7kaaNation); }
+  );
+}
+
+void food(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Nation* _7kaaNation
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::UserInterface::Tooltip::attach(
+    area(x1, y1, x2, y2),
+    [_7kaaNation]() { return Ambition::foodTooltip(_7kaaNation); }
+  );
 }
 
 void spyLoyalty(

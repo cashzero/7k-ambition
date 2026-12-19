@@ -183,6 +183,12 @@ void eraseAfterFlip(
 );
 
 /**
+ * Whether an Ambition tooltip is attached under the mouse cursor this frame.
+ */
+bool hasAttached(
+);
+
+/**
  * Remove all tooltip state, such as when a game ends.
  */
 void reset(

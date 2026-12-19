@@ -2283,6 +2283,144 @@ void printAssasinationEstimate(
   );
 }
 
+UserInterface::Tooltip::Content cashTooltip(
+  Nation* _7kaaNation
+) {
+  using UserInterface::Tooltip::Content;
+  using UserInterface::Tooltip::Tone;
+
+  Content content;
+  if (!_7kaaNation) {
+    return content;
+  }
+
+  const int cash = static_cast<int>(_7kaaNation->cash);
+  const float fixedIncomeF = _7kaaNation->fixed_income_365days();
+  const float fixedExpenseF = _7kaaNation->fixed_expense_365days();
+  const float totalIncomeF = _7kaaNation->income_365days();
+  const float totalExpenseF = _7kaaNation->expense_365days();
+
+  const int fixedIncome = static_cast<int>(fixedIncomeF);
+  const int fixedExpense = static_cast<int>(fixedExpenseF);
+  const int fixedBalance = static_cast<int>(fixedIncomeF - fixedExpenseF);
+  const int oneOffIncome = static_cast<int>(totalIncomeF - fixedIncomeF);
+  const int oneOffExpense = static_cast<int>(totalExpenseF - fixedExpenseF);
+  const int totalProfit = static_cast<int>(_7kaaNation->profit_365days());
+
+  const auto signedFormat = [](const int amount) {
+    return (amount > 0 ? "+" : "") + format("%'d", amount);
+  };
+  const auto balanceTone = [](const int amount) {
+    return amount > 0 ? Tone::Positive
+      : amount < 0 ? Tone::Negative
+      : Tone::Subdued;
+  };
+  const auto cashString = cash < 0
+    ? format("-$%'d", -cash)
+    : format("$%'d", cash);
+
+  content.title(format(_("Treasury: %s"), cashString.c_str()));
+  content.value(
+    _("Fixed income"),
+    signedFormat(fixedIncome),
+    fixedIncome > 0 ? Tone::Positive : Tone::Subdued
+  );
+  content.value(
+    _("Fixed expenses"),
+    fixedExpense > 0 ? format("-%'d", fixedExpense) : "0",
+    fixedExpense > 0 ? Tone::Negative : Tone::Subdued
+  );
+  content.value(
+    _("Fixed balance"),
+    signedFormat(fixedBalance),
+    balanceTone(fixedBalance)
+  );
+  content.separator();
+  content.value(
+    _("One-off income"),
+    signedFormat(oneOffIncome),
+    oneOffIncome > 0 ? Tone::Positive : Tone::Subdued
+  );
+  content.value(
+    _("One-off expenses"),
+    oneOffExpense > 0 ? format("-%'d", oneOffExpense) : "0",
+    oneOffExpense > 0 ? Tone::Negative : Tone::Subdued
+  );
+  content.value(
+    _("Total (365 days)"),
+    signedFormat(totalProfit),
+    balanceTone(totalProfit)
+  );
+
+  return content;
+}
+
+UserInterface::Tooltip::Content foodTooltip(
+  Nation* _7kaaNation
+) {
+  using UserInterface::Tooltip::Content;
+  using UserInterface::Tooltip::Tone;
+
+  Content content;
+  if (!_7kaaNation) {
+    return content;
+  }
+
+  const int currentPeasants = _7kaaNation->total_jobless_population;
+  const int totalPopulation = _7kaaNation->all_population();
+  const int yearlyProduction = _7kaaNation->yearly_food_production();
+  const int yearlyConsumption = _7kaaNation->yearly_food_consumption();
+  const int yearlyChange = yearlyProduction - yearlyConsumption;
+  const int requiredPeasants = yearlyConsumption > 0
+    ? (yearlyConsumption + PEASANT_FOOD_YEAR_PRODUCTION - 1)
+      / PEASANT_FOOD_YEAR_PRODUCTION
+    : 0;
+  const int peasantBalance = currentPeasants - requiredPeasants;
+
+  const auto signedFormat = [](const int amount) {
+    return (amount > 0 ? "+" : "") + format("%'d", amount);
+  };
+
+  content.title(format(_("Food: %'d"), static_cast<int>(_7kaaNation->food)));
+  content.value(_("Current Peasants"), format("%'d", currentPeasants));
+  content.value(_("Peasants needed"), format("%'d", requiredPeasants));
+  content.value(
+    _("Surplus / Deficit"),
+    signedFormat(peasantBalance),
+    peasantBalance > 0 ? Tone::Positive
+      : peasantBalance < 0 ? Tone::Negative
+      : Tone::Subdued
+  );
+  content.separator();
+  content.value(
+    format(
+      _("Yearly production (%'d x %d)"),
+      currentPeasants,
+      PEASANT_FOOD_YEAR_PRODUCTION
+    ),
+    signedFormat(yearlyProduction),
+    yearlyProduction > 0 ? Tone::Positive : Tone::Subdued
+  );
+  content.value(
+    format(
+      _("Yearly consumption (%'d x %d)"),
+      totalPopulation,
+      PERSON_FOOD_YEAR_CONSUMPTION
+    ),
+    yearlyConsumption > 0 ? format("-%'d", yearlyConsumption) : "0",
+    yearlyConsumption > 0 ? Tone::Negative : Tone::Subdued
+  );
+  content.value(
+    _("Yearly change"),
+    signedFormat(yearlyChange),
+    yearlyChange > 0 ? Tone::Positive
+      : yearlyChange < 0 ? Tone::Negative
+      : Tone::Subdued
+  );
+
+  return content;
+}
+
 void printBribeEstimate(
   const ::Spy* _7kaaSpy,
   Firm* _7kaaFirm,

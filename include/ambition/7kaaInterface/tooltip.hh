@@ -30,6 +30,7 @@
 #pragma once
 
 class Firm;
+class Nation;
 class Spy;
 class Town;
 class Unit;
@@ -40,6 +41,26 @@ namespace _7kaaAmbitionInterface::Tooltip {
 
 /** Call at the start of drawing each frame, before anything attaches. */
 void beginFrame(
+);
+
+/** Whether an Ambition tooltip is attached under the mouse cursor this frame. */
+bool hasAttached(
+);
+
+void cash(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Nation* _7kaaNation
+);
+
+void food(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Nation* _7kaaNation
 );
 
 void spyLoyalty(

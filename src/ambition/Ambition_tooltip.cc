@@ -693,6 +693,11 @@ void eraseAfterFlip(
   shown.reset();
 }
 
+bool hasAttached(
+) {
+  return attached.has_value() && mouseCursorInArea(attached->area);
+}
+
 void reset(
 ) {
   attached.reset();

@@ -948,7 +948,7 @@ void FirmWar::process_queue()
 		return;
 	}
 
-	nationPtr->add_expense( EXPENSE_WEAPON, unit_res[build_unit_id]->build_cost, 1);
+	nationPtr->add_expense( EXPENSE_WEAPON, unit_res[build_unit_id]->build_cost, Ambition::Config::enhancementsAvailable() ? 0 : 1 );
 
 	err_when( build_queue_count > MAX_BUILD_QUEUE );
 

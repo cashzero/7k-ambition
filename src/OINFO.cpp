@@ -40,6 +40,7 @@
 #include <OUNIT.h>
 #include <OINFO.h>
 #include <OOPTMENU.h>
+#include "ambition/7kaaInterface/tooltip.hh"
 #include "gettext.h"
 
 //------------ Define static vars ----------------//
@@ -447,12 +448,14 @@ void Info::disp_heading()
 	char* strPtr = nationPtr->food_str();
 
 	font_mid.disp( 307, 10, strPtr, 445);
+	Ambition::Tooltip::food( 264, 5, 445, 25, nationPtr );
 
 	//------- display cash and profit --------//
 
 	strPtr = nationPtr->cash_str();
 
 	font_mid.disp( 305, 30, strPtr, 445);
+	Ambition::Tooltip::cash( 264, 26, 445, 48, nationPtr );
 
 	//------- display reputation ---------//
 

@@ -1619,7 +1619,7 @@ void Town::update_resistance()
 //
 void Town::collect_yearly_tax()
 {
-	nation_array[nation_recno]->add_income(INCOME_TAX, (float)population * TAX_PER_PERSON );
+	nation_array[nation_recno]->add_income(INCOME_TAX, (float)population * TAX_PER_PERSON, Ambition::Config::enhancementsAvailable() ? 1 : 0 );
 }
 //----------- End of function Town::collect_yearly_tax ---------//
 
@@ -1675,7 +1675,7 @@ void Town::collect_tax(char remoteAction)
 
 	//----------- increase cash ------------//
 
-	nation_array[nation_recno]->add_income(INCOME_TAX, taxCollected );
+	nation_array[nation_recno]->add_income(INCOME_TAX, taxCollected, Ambition::Config::enhancementsAvailable() ? 1 : 0 );
 
 	// ##### patch end Gilbert 5/8 ######//
 

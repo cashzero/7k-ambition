@@ -22,6 +22,7 @@
 //Description : Object Help
 
 #include "ambition/7kaaInterface/control.hh"
+#include "ambition/7kaaInterface/tooltip.hh"
 
 #include <ALL.h>
 #include "OCONFIG.h"
@@ -282,6 +283,15 @@ void Help::rest_scr()
 //
 void Help::disp()
 {
+	//---- Ambition tooltips replace the old blocking Help box on the same area ------//
+
+	if( Ambition::Tooltip::hasAttached() )
+	{
+		help_code[0] = '\0';
+		custom_help_title[0] = '\0';
+		return;
+	}
+
 	//---- first check if we should disp the help now ------//
 
 	if( !should_disp() )

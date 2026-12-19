@@ -60,6 +60,9 @@ namespace UserInterface {
 struct Pixel;
 struct Rectangle;
 struct Size;
+namespace Tooltip {
+class Content;
+}
 }
 
 
@@ -367,6 +370,14 @@ void printAssasinationEstimate(
   const ::Spy* _7kaaSpy,
   const Firm* _7kaaFirm,
   ::Unit* target
+);
+
+UserInterface::Tooltip::Content cashTooltip(
+  Nation* _7kaaNation
+);
+
+UserInterface::Tooltip::Content foodTooltip(
+  Nation* _7kaaNation
 );
 
 void printBribeEstimate(
