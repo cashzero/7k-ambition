@@ -2,6 +2,7 @@ SUBDIRS = 7kaaInterface
 
 noinst_HEADERS = \
 	Ambition_building.hh \
+	Ambition_combobox.hh \
 	Ambition_config.hh \
 	Ambition_control.hh \
 	Ambition_coordinates.hh \

@@ -43,6 +43,7 @@
 #include "vga_util.h"
 #pragma GCC diagnostic pop
 
+#include "Ambition_config.hh"
 #include "Ambition_coordinates.hh"
 #include "Ambition_input.hh"
 #include "Ambition_tooltip.hh"
@@ -759,6 +760,13 @@ void initScrollButton(
     ELASTIC,
     IS_NOT_PUSHED
   );
+}
+
+int infoPaneLeft(
+) {
+  // Mirrors INFO_X1 in OINFO.h.
+  return infoPaneContents().start.left
+    + (Ambition::config.enhancementsAvailable() ? 0 : 1);
 }
 
 int lineCount(
