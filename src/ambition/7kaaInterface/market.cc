@@ -124,11 +124,18 @@ constexpr auto ICON_SIZE = 10;
 constexpr auto NAME_LEFT = 21;
 constexpr auto GAP = 8;
 
-/** The fill of a stock bar when the stock is full or running out. */
-constexpr int BAR_TROUGH = VGA_BROWN + 3;
-constexpr int BAR_FILL = VGA_YELLOW + 2;
-constexpr int BAR_FULL = VGA_YELLOW;
-constexpr int BAR_LOW = V_RED;
+/**
+ * The fill of a stock bar: a body colour with a darker bottom line from the
+ * same palette ramp, as 7kaa draws hit point bars.
+ */
+struct BarColours {
+  int body;
+  int shade;
+};
+/** Gold, the ramp of the hit point bar of a 100-hit-point unit. */
+constexpr BarColours BAR_NORMAL = { VGA_YELLOW + 1, VGA_YELLOW + 3 };
+/** Brick orange: a product that Towns want and that is running out. */
+constexpr BarColours BAR_LOW = { VGA_ORANGE + 1, VGA_ORANGE + 3 };
 
 /** INFO_X1 and INFO_X2. */
 int paneLeft() { return Ambition::UserInterface::infoPaneLeft(); }
@@ -270,42 +277,31 @@ std::string flowText(
   );
 }
 
-int barColour(
+BarColours barColours(
   const FirmMarket* _7kaaMarket,
   const MarketGoods& goods,
   const Kind kind
 ) {
-  if (goods.stock_qty >= _7kaaMarket->max_stock_qty) {
-    return BAR_FULL;
-  }
   if (kind == Kind::Product
     && goods.month_demand > 0
     && goods.stock_qty < _7kaaMarket->max_stock_qty / 10
   ) {
     return BAR_LOW;
   }
-  return BAR_FILL;
+  return BAR_NORMAL;
 }
 
-/** Draw a stock bar, filled in proportion to the stock, onto the front buffer. */
+/**
+ * Fill the inside of a stock bar's sunken box in proportion to the stock, on
+ * the front buffer. The box itself is in the back buffer, drawn on repaint.
+ */
 void drawBar(
   const Rectangle& area,
   const FirmMarket* _7kaaMarket,
   const MarketGoods& goods,
-  const Kind kind,
-  const bool trough
+  const Kind kind
 ) {
-  if (trough) {
-    vga_front.bar(
-      area.start.left,
-      area.start.top,
-      area.end.left,
-      area.end.top,
-      BAR_TROUGH
-    );
-  } else {
-    clearToPanel(area);
-  }
+  clearToPanel(area);
 
   const auto fraction = std::clamp(
     goods.stock_qty / std::max(_7kaaMarket->max_stock_qty, 1.0f),
@@ -313,15 +309,14 @@ void drawBar(
     1.0f
   );
   const auto filled = static_cast<int>(area.width() * fraction + 0.5f);
-  if (filled > 0) {
-    vga_front.bar(
-      area.start.left,
-      area.start.top,
-      area.start.left + filled - 1,
-      area.end.top,
-      barColour(_7kaaMarket, goods, kind)
-    );
+  if (filled <= 0) {
+    return;
   }
+
+  const auto colours = barColours(_7kaaMarket, goods, kind);
+  const auto right = area.start.left + filled - 1;
+  vga_front.bar(area.start.left, area.start.top, right, area.end.top - 1, colours.body);
+  vga_front.bar(area.start.left, area.end.top, right, area.end.top, colours.shade);
 }
 
 /** A small raised button with a cross, to clear a row's goods. */
@@ -610,9 +605,7 @@ void drawRow(
       : _(raw_res[row.type.rawId]->name);
     putText(area.start.left + NAME_LEFT, lineTop, name, row.nameRight);
 
-    if (!fullHD) {
-      vga_util.d3_panel_down(row.bar.start.left, row.bar.start.top, row.bar.end.left, row.bar.end.top);
-    }
+    vga_util.d3_panel_down(row.bar.start.left, row.bar.start.top, row.bar.end.left, row.bar.end.top);
     if (isOwn(_7kaaMarket)) {
       drawClearButton(row.clearButton);
     }
@@ -621,12 +614,12 @@ void drawRow(
   putRightAligned(row.flow, lineTop, flowText(goods, row.type.kind));
 
   if (fullHD) {
-    drawBar(row.bar, _7kaaMarket, goods, row.type.kind, true);
+    drawBar(row.bar.inner(1), _7kaaMarket, goods, row.type.kind);
     clearToPanel(row.stock);
     putText(row.stock.start.left, textTop(row.stock.start.top, row.stock.height()), stockText(_7kaaMarket, goods), row.stock.end.left);
   } else {
     // The bar fills the sunken stock box, with the stock number over it.
-    drawBar(row.stock, _7kaaMarket, goods, row.type.kind, false);
+    drawBar(row.stock, _7kaaMarket, goods, row.type.kind);
     const auto stock = format("%d", static_cast<int>(goods.stock_qty));
     putText(row.stock.end.left - 1 - textWidth(stock) + 1, lineTop, stock, row.stock.end.left);
   }
