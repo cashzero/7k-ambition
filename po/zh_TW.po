@@ -12164,6 +12164,16 @@ msgstr "繁體中文"
 msgid "Added a Traditional Chinese translation."
 msgstr "新增繁體中文翻譯。"
 
+#: src/ambition/version_details.cc
+msgid ""
+"Fixed a Town's quality of life (\"Goods supplied\") counting one kind of "
+"goods again for each linked Market selling it, so that it could go above "
+"100%.  Each kind of goods now gives at most a third, however many Markets "
+"sell it."
+msgstr ""
+"修正城鎮的生活品質（「已供應貨物」）會讓同一種貨物在每個販售它的相連市場各算一"
+"次，以致可能超過 100%。現在無論有幾個市場販售，每種貨物最多只提供三分之一。"
+
 #: src/LocalizedUI.cpp
 msgid "Single Player"
 msgstr "單人遊戲"
@@ -12828,6 +12838,11 @@ msgstr "沒有相連的市場向此城鎮販售貨物。"
 #, c-format
 msgid "%s from %s"
 msgstr "%s（來自 %s）"
+
+#: src/ambition/Ambition_quality_of_life.cc
+#, c-format
+msgid "%s in total (at most %d%%)"
+msgstr "%s合計（最多 %d%%）"
 
 #: src/ambition/Ambition_quality_of_life.cc
 #, c-format

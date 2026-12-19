@@ -24,7 +24,8 @@
  *
  * Explains a Town's quality of life (shown as "Goods supplied") by repeating
  * Town::update_quality_of_life() one Market and product at a time, which this
- * must be kept in step with.
+ * must be kept in step with.  As there, each kind of goods counts at most the
+ * Town's whole demand, however many Markets sell it.
  *
  * Nothing here changes any game state, so it is safe to call from the
  * interface, including in multiplayer.
@@ -57,6 +58,11 @@ struct Breakdown {
   /** The goods the Town wants to buy each month. */
   float demand = 0;
   std::vector<Source> sources;
+  /**
+   * The goods of each kind counted as bought each month, from all Markets
+   * together and at most the demand.  Indexed by the product's raw id - 1.
+   */
+  std::vector<float> productPurchase;
   /** The quality of life as the game would work it out now. */
   int value = 0;
 };

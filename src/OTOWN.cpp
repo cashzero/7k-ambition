@@ -4378,7 +4378,11 @@ void Town::update_quality_of_life()
 	float townDemand = (float) jobless_population * (float) PEASANT_GOODS_MONTH_DEMAND
 							 + (float) worker_population() * (float) WORKER_GOODS_MONTH_DEMAND;
 
-	float totalPurchase = (float) 0;
+	// The purchase of each kind of goods, from all linked markets
+	float productPurchase[MAX_PRODUCT];
+
+	for( int i=0 ; i<MAX_PRODUCT ; i++ )
+		productPurchase[i] = (float) 0;
 
 	for( int i=0 ; i<linked_firm_count ; i++ )
 	{
@@ -4402,19 +4406,33 @@ void Town::update_quality_of_life()
 				continue;
 
 			float monthSaleQty = marketGoods->sale_qty_30days();
+			float& purchase = productPurchase[marketGoods->product_raw_id-1];
 
 			if( monthSaleQty > marketGoods->month_demand )
 			{
-				totalPurchase += townDemand;
+				purchase += townDemand;
 			}
 			else if( marketGoods->month_demand > townDemand )
 			{
-				totalPurchase += monthSaleQty * townDemand / marketGoods->month_demand;
+				purchase += monthSaleQty * townDemand / marketGoods->month_demand;
 			}
 			else
-				totalPurchase += monthSaleQty;
+				purchase += monthSaleQty;
 		}
 	}
+
+	//--- a town buys no more of a kind of goods than it wants ---//
+	//
+	// The demand of the town is shared among the markets selling the
+	// same goods, but a market whose sales exceed its share counts the
+	// whole demand of the town. Without this limit, each such market
+	// counted it again, so that one kind of goods sold by two markets
+	// counted as two kinds, and the quality of life could exceed 100.
+	//
+	float totalPurchase = (float) 0;
+
+	for( int i=0 ; i<MAX_PRODUCT ; i++ )
+		totalPurchase += MIN(productPurchase[i], townDemand);
 
 	//------ return the quality of life ------//
 

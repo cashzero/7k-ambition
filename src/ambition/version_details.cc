@@ -30,6 +30,12 @@ std::vector<VersionUpdates> getVersionDetails(
         },
       },
       {
+        .heading = HEADING_FIXED,
+        .items = {
+          _("Fixed a Town's quality of life (\"Goods supplied\") counting one kind of goods again for each linked Market selling it, so that it could go above 100%.  Each kind of goods now gives at most a third, however many Markets sell it."),
+        },
+      },
+      {
         .heading = HEADING_CHANGED,
         .items = {
           _("Instantly show loyalty target changes for the Generals of Forts and Seats of Power and for units on Ships, the same as for other units."),
