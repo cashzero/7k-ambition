@@ -520,18 +520,19 @@ void displayGameSpeed(
 
 void displayInnGuestDetailsStayingInformation(
   const InnUnit* _7kaaInnGuest,
+  const int top,
   const int refreshFlag
 ) {
-  const auto fieldArea
-    = UserInterface::infoPaneContents()
-    .inner(4)
-    .inner(0, 247, 0, 0)
-    .internal(
-      {
-        .width = 190,
-        .height = 16,
-      }
-    );
+  const auto fieldArea = UserInterface::Rectangle::fromPixel(
+    {
+      .left = UserInterface::infoPaneContents().inner(4).start.left,
+      .top = top,
+    },
+    {
+      .width = 190,
+      .height = 16,
+    }
+  );
 
   font_san.field(
     fieldArea.start.left,

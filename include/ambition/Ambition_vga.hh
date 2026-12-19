@@ -176,6 +176,7 @@ void displayGameSpeed(
 
 void displayInnGuestDetailsStayingInformation(
   const InnUnit* _7kaaInnGuest,
+  const int top,
   const int refreshFlag
 );
 

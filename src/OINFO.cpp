@@ -297,9 +297,9 @@ void Info::disp_panel()
 	//------ keep a copy of bitmap of the panel texture -----//
 
 	if( !info_background_bitmap ) 
-		info_background_bitmap = mem_add( 4 + (INFO_X2-INFO_X1+1)*(INFO_Y2-INFO_Y1+1) );
+		info_background_bitmap = mem_add( 4 + (INFO_X2-INFO_X1+1)*(INFO_EXTENDED_Y2-INFO_Y1+1) );
 
-	vga_back.read_bitmap( INFO_X1, INFO_Y1, INFO_X2, INFO_Y2, info_background_bitmap );
+	vga_back.read_bitmap( INFO_X1, INFO_Y1, INFO_X2, INFO_EXTENDED_Y2, info_background_bitmap );
 }
 //--------- End of function Info::disp_panel ---------//
 

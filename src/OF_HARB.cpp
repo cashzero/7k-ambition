@@ -54,7 +54,22 @@
 #define SHIP_BROWSE_X1 INFO_X1
 #define SHIP_BROWSE_X2 INFO_X2
 #define SHIP_BROWSE_Y1 (INFO_Y1+54 + (Ambition::Config::enhancementsAvailable() ? 19 : 0))
-#define SHIP_BROWSE_Y2 (SHIP_BROWSE_Y1+100 - (Ambition::Config::enhancementsAvailable() ? 8 : 0))
+#define SHIP_BROWSE_Y2 (SHIP_BROWSE_Y1 + SHIP_BROWSE_CLASSIC_HEIGHT + SHIP_BROWSE_EXTRA_HEIGHT)
+
+#define SHIP_REC_HEIGHT 25
+#define SHIP_BROWSE_CLASSIC_HEIGHT (100 - (Ambition::Config::enhancementsAvailable() ? 8 : 0))
+
+// 1080p has room below the classic info pane, so the ship list grows to show
+// all MAX_SHIP_IN_HARBOR ships at once and never needs scrolling. VBrowse
+// keeps a 6-pixel border inside the box and fits one more row for every
+// SHIP_REC_HEIGHT + MIN_INTER_SPACE pixels, without a gap after the last row.
+// Everything below the list, down to the ship being built, moves down by
+// SHIP_BROWSE_EXTRA_HEIGHT.
+#define SHIP_BROWSE_ALL_SHIPS_HEIGHT (2*6 + MAX_SHIP_IN_HARBOR*(SHIP_REC_HEIGHT+VBrowse::MIN_INTER_SPACE) - VBrowse::MIN_INTER_SPACE - 1)
+#define SHIP_BROWSE_EXTRA_HEIGHT (VideoLayout::fullHDEnabled() ? SHIP_BROWSE_ALL_SHIPS_HEIGHT - SHIP_BROWSE_CLASSIC_HEIGHT : 0)
+
+#define SHIP_BUILD_Y1 (MSG_Y1 + SHIP_BROWSE_EXTRA_HEIGHT)
+#define SHIP_BUILD_Y2 (MSG_Y2 + SHIP_BROWSE_EXTRA_HEIGHT)
 
 #define SHIP_DET_X1 INFO_X1
 #define SHIP_DET_X2 INFO_X2
@@ -317,7 +332,7 @@ void FirmHarbor::disp_main_menu(int refreshFlag)
 		Ambition::Draw::harbourShipCount(this, refreshFlag);
 
 		browse_ship.init( SHIP_BROWSE_X1, SHIP_BROWSE_Y1, SHIP_BROWSE_X2, SHIP_BROWSE_Y2,
-								0, 25, ship_count, put_ship_rec );
+								0, SHIP_REC_HEIGHT, ship_count, put_ship_rec );
 
 		browse_ship.open(1);
 
@@ -1205,11 +1220,11 @@ void FirmHarbor::disp_build_info(int refreshFlag)
 		return;
 
 	int dispY1 = INFO_Y1+26;
-	int x=MSG_X1+3, y=MSG_Y1+3;
+	int x=MSG_X1+3, y=SHIP_BUILD_Y1+3;
 
 	if( refreshFlag == INFO_REPAINT )
 	{
-		vga_util.d3_panel_up( MSG_X1, MSG_Y1, MSG_X2, MSG_Y2 );
+		vga_util.d3_panel_up( MSG_X1, SHIP_BUILD_Y1, MSG_X2, SHIP_BUILD_Y2 );
 
 		vga_util.d3_panel_down(x, y, x+UNIT_SMALL_ICON_WIDTH+3, y+UNIT_SMALL_ICON_HEIGHT+3 );
 		vga_front.put_bitmap(x+2, y+2, unit_res[build_unit_id]->get_small_icon_ptr(RANK_SOLDIER) );
@@ -1219,7 +1234,7 @@ void FirmHarbor::disp_build_info(int refreshFlag)
 		(float)(sys.frame_count-start_build_frame_no),
 		(float)unit_res[build_unit_id]->build_days * FRAMES_PER_DAY, VGA_GRAY );
 
-	button_cancel_build.paint(MSG_X2-27, MSG_Y1+2, "V_X-U", "V_X-D");
+	button_cancel_build.paint(MSG_X2-27, SHIP_BUILD_Y1+2, "V_X-U", "V_X-D");
 	button_cancel_build.set_help_code( "CANCELSHP" );
 }
 //----------- End of function FirmHarbor::disp_build_info -----------//

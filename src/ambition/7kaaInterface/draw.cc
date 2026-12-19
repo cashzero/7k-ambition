@@ -1076,13 +1076,18 @@ void innGuestCount(
 
 void innGuestDetailsLeavingInformation(
   const InnUnit* _7kaaInnGuest,
+  const int top,
   const int refreshFlag
 ) {
   if (!Ambition::config.enhancementsAvailable()) {
     return;
   }
 
-  Ambition::displayInnGuestDetailsStayingInformation(_7kaaInnGuest, refreshFlag);
+  Ambition::displayInnGuestDetailsStayingInformation(
+    _7kaaInnGuest,
+    top,
+    refreshFlag
+  );
 }
 
 void innGuestLeavingSoonMark(

@@ -48,6 +48,11 @@ enum { INFO_REPAINT=10, INFO_UPDATE, INFO_SPECIAL };
 #define INFO_X2 (VideoLayout::sidebarOffset() + (Ambition::Config::enhancementsAvailable() ? 789 : 790))
 #define INFO_Y2	589
 
+// In 1080p the sidebar texture runs down to the bottom border of the screen,
+// so a panel that needs more room may draw below INFO_Y2 down to this line.
+// Info::disp() clears the whole area. It equals INFO_Y2 in 800x600.
+#define INFO_EXTENDED_Y2 (INFO_Y2 + VideoLayout::game.height - VideoLayout::classic.height)
+
 #define MSG_X1		INFO_X1
 #define MSG_Y1 	(INFO_Y2-29)
 #define MSG_X2		INFO_X2

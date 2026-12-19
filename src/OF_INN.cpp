@@ -51,7 +51,15 @@
 #define HIRE_BROWSE_X1 INFO_X1
 #define HIRE_BROWSE_X2 INFO_X2
 #define HIRE_BROWSE_Y1 (INFO_Y1+52 + (Ambition::Config::enhancementsAvailable() ? 22 : 0))
-#define HIRE_BROWSE_Y2 (HIRE_BROWSE_Y1+144 - (Ambition::Config::enhancementsAvailable() ? 24 : 0))
+#define HIRE_BROWSE_Y2 (HIRE_BROWSE_Y1 + (VideoLayout::fullHDEnabled() ? HIRE_BROWSE_ALL_GUESTS_HEIGHT : 144 - (Ambition::Config::enhancementsAvailable() ? 24 : 0)))
+
+#define HIRE_REC_HEIGHT 25
+
+// 1080p has room below the classic info pane, so the hire list grows to show
+// all MAX_INN_UNIT guests at once and never needs scrolling. VBrowse keeps a
+// 6-pixel border inside the box and fits one more row for every
+// HIRE_REC_HEIGHT + MIN_INTER_SPACE pixels, without a gap after the last row.
+#define HIRE_BROWSE_ALL_GUESTS_HEIGHT (2*6 + MAX_INN_UNIT*(HIRE_REC_HEIGHT+VBrowse::MIN_INTER_SPACE) - VBrowse::MIN_INTER_SPACE - 1)
 
 #define HIRE_DET_X1 INFO_X1
 #define HIRE_DET_X2 INFO_X2
@@ -161,7 +169,7 @@ void FirmInn::put_info(int refreshFlag)
 		Ambition::Draw::innGuestCount(inn_unit_count, refreshFlag);
 
 		browse_hire.init( HIRE_BROWSE_X1, HIRE_BROWSE_Y1, HIRE_BROWSE_X2, HIRE_BROWSE_Y2,
-								0, 25, inn_unit_count, put_hire_rec );
+								0, HIRE_REC_HEIGHT, inn_unit_count, put_hire_rec );
 
 		browse_hire.open(1);
 
@@ -466,7 +474,7 @@ void FirmInn::disp_unit_info(int dispY1, InnUnit* hireInfoPtr, int refreshFlag)
 
 	font_san.field( x, y+32, _("Hiring Cost"), x1, hireInfoPtr->hire_cost, 2, INFO_X2-10, refreshFlag);
 
-	Ambition::Draw::innGuestDetailsLeavingInformation(hireInfoPtr, refreshFlag);
+	Ambition::Draw::innGuestDetailsLeavingInformation(hireInfoPtr, y+48, refreshFlag);
 }
 //----------- End of function FirmInn::disp_unit_info -----------//
 

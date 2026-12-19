@@ -315,6 +315,7 @@ void innGuestCount(
 
 void innGuestDetailsLeavingInformation(
   const InnUnit* _7kaaInnGuest,
+  const int top,
   const int refreshFlag
 );
 
