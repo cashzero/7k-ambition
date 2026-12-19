@@ -683,6 +683,20 @@ int FirmMarket::is_retail_market()
 //------ End of function FirmMarket::is_raw_market -----//
 
 
+//----- Begin of function FirmMarket::switch_restock -----//
+//
+// Move on to the next restock type, for MSG_F_MARKET_RESTOCK.
+//
+void FirmMarket::switch_restock()
+{
+	if( ++restock_type > RESTOCK_NONE )
+		restock_type = RESTOCK_ANY;
+	if( firm_array.selected_recno == firm_recno )
+		info.disp();
+}
+//------ End of function FirmMarket::switch_restock -----//
+
+
 //------ Begin of function FirmMarket::set_restock -----//
 //
 // <int> restockType - where the market restocks from: RESTOCK_ANY,

@@ -148,6 +148,7 @@ public:
 
 	int		is_raw_market();
 	int		is_retail_market();
+	void		switch_restock();
 	void		set_restock(int restockType);
 
 	//-------------- multiplayer checking codes ---------------//

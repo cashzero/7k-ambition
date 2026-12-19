@@ -707,7 +707,7 @@ void sendRestock(
 
   // message structure : <firm recno> <restock type>
   auto shortPtr = reinterpret_cast<short*>(
-    remote.new_send_queue_msg(MSG_F_MARKET_RESTOCK, 2 * sizeof(short))
+    remote.new_send_queue_msg(MSG_F_MARKET_SET_RESTOCK, 2 * sizeof(short))
   );
   shortPtr[0] = _7kaaMarket->firm_recno;
   shortPtr[1] = restockType;
