@@ -36,17 +36,15 @@
 
 //------------- Define coordinations -----------//
 
-enum { TROOP_BROWSE_X1 = ZOOM_X1+6,
-		 TROOP_BROWSE_Y1 = ZOOM_Y1+6,
-		 TROOP_BROWSE_X2 = REPORT_X2-6,
-		 TROOP_BROWSE_Y2 = TROOP_BROWSE_Y1+240
-	  };
+#define TROOP_BROWSE_X1 (ZOOM_X1+6)
+#define TROOP_BROWSE_Y1 (ZOOM_Y1+6)
+#define TROOP_BROWSE_X2 (ZOOM_X2-6)
+#define TROOP_BROWSE_Y2 (TROOP_BROWSE_Y1+report_row(240))
 
-enum { UNIT_BROWSE_X1 = ZOOM_X1+6,
-		 UNIT_BROWSE_Y1 = TROOP_BROWSE_Y2+6,
-		 UNIT_BROWSE_X2 = REPORT_X2-6,
-		 UNIT_BROWSE_Y2 = REPORT_Y2-6,
-	  };
+#define UNIT_BROWSE_X1 (ZOOM_X1+6)
+#define UNIT_BROWSE_Y1 (TROOP_BROWSE_Y2+6)
+#define UNIT_BROWSE_X2 (ZOOM_X2-6)
+#define UNIT_BROWSE_Y2 (ZOOM_Y2-6)
 
 //----------- Define static variables ----------//
 
@@ -95,12 +93,12 @@ void Info::disp_military(int refreshFlag)
 		font_san.put( x+415, y+13, "Soldiers" );
 		font_san.put( x+485, y+7 , "Status" );
 	#else
-		put_heading( J_L, x    , y, x+200, y+29, _("Commander") );
-		put_heading( J_C, x+200, y, x+285, y+29, _("Leadership") );
-		put_heading( J_L, x+285, y, x+342, y+29, _("Loyalty") );
-		put_heading( J_C, x+342, y, x+406, y+29, _("Hit Points") );
-		put_heading( J_C, x+406, y, x+490, y+29, _("Commanded Soldiers") );
-		put_heading( J_R, x+490, y, TROOP_BROWSE_X2-20, y+29, _("Status") );
+		put_heading( J_L, x    , y, x+report_col(200), y+29, _("Commander") );
+		put_heading( J_C, x+report_col(200), y, x+report_col(285), y+29, _("Leadership") );
+		put_heading( J_L, x+report_col(285), y, x+report_col(342), y+29, _("Loyalty") );
+		put_heading( J_C, x+report_col(342), y, x+report_col(406), y+29, _("Hit Points") );
+		put_heading( J_C, x+report_col(406), y, x+report_col(490), y+29, _("Commanded Soldiers") );
+		put_heading( J_R, x+report_col(490), y, TROOP_BROWSE_X2-20, y+29, _("Status") );
 	#endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -126,7 +124,7 @@ void Info::disp_military(int refreshFlag)
 	vga_back.d3_panel_up(UNIT_BROWSE_X1, UNIT_BROWSE_Y1, UNIT_BROWSE_X2, UNIT_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Unit Type") );
-	font_san.put( x+300, y, _("No. of Units") );
+	font_san.put( x+report_col(300), y, _("No. of Units") );
 
 	Ambition::Draw::militaryReportCostHeadings();
 
@@ -240,7 +238,7 @@ static void disp_troop_total()
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Soldiers Under Command: %s"), misc.format(totalCommandedSoldier) );
 
-	font_san.put( x+160, y, str );
+	font_san.put( x+report_col(160), y, str );
 
 	//------ display soldiers count ------//
 
@@ -249,7 +247,7 @@ static void disp_troop_total()
 #if(defined(FRENCH))
 	font_san.put( x+396, y, str );
 #else
-	font_san.put( x+410, y, str );
+	font_san.put( x+report_col(410), y, str );
 #endif
 }
 //----------- End of static function disp_troop_total -----------//
@@ -359,11 +357,11 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 
 	y+=2;
 
-	font_san.put( x+28 , y, unitPtr->unit_name(), 0, 238 );
-	font_san.put( x+240, y, unitPtr->skill.get_skill(SKILL_LEADING) );
+	font_san.put( x+28 , y, unitPtr->unit_name(), 0, x+report_col_centred(223, 200, 285) );
+	font_san.put( x+report_col_centred(240, 200, 285), y, unitPtr->skill.get_skill(SKILL_LEADING) );
 
 	if( unitPtr->rank_id != RANK_KING )
-		font_san.put( x+295, y, unitPtr->loyalty );
+		font_san.put( x+report_col(285)+10, y, unitPtr->loyalty );
 
 	//--------- display hit points -----------//
 
@@ -373,11 +371,11 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 	str += "/";
 	str += unitPtr->max_hit_points;
 
-	font_san.put( x+352, y, str );
+	font_san.put( x+report_col_centred(352, 342, 406), y, str );
 
 	//---- display the no. of soldiers led by this general ---//
 
-	font_san.put( x+445, y, unitPtr->commanded_soldier_count() );
+	font_san.put( x+report_col_centred(445, 406, 490), y, unitPtr->commanded_soldier_count() );
 
 	//---- display the status of the general ----//
 
@@ -408,8 +406,8 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 #if(defined(FRENCH))
 	font_san.put( x+470, y, statusStr );
 #else
-	// German and US
-	font_san.put( x+486, y, statusStr );
+	// German and US: under the right-aligned heading
+	font_san.put( TROOP_BROWSE_X2-68, y, statusStr );
 #endif
 }
 //----------- End of static function put_troop_rec -----------//
@@ -496,7 +494,7 @@ static void put_unit_rec(int recNo, int x, int y, int refreshFlag)
 	y+=3;
 
 	font_san.put( x   , y, str );
-	font_san.put( x+320, y, misc.format(unitCount,1) );
+	font_san.put( x+report_col(300)+20, y, misc.format(unitCount,1) );
 
 	Ambition::Draw::militaryReportCostLine(y, 16, rc, unitCount);
 }

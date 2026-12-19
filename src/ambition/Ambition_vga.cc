@@ -2410,14 +2410,14 @@ void printMilitaryReportCostHeadings(
   UserInterface::printText(
     font_san,
     _("Unit Cost"),
-    UserInterface::MilitaryReport::UnitList::UnitCost::COLUMN.inner(0, 3),
+    UserInterface::MilitaryReport::UnitList::UnitCost::column().inner(0, 3),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Centre
   );
   UserInterface::printText(
     font_san,
     _("Yearly Expense"),
-    UserInterface::MilitaryReport::UnitList::TotalCost::COLUMN.inner(0, 3),
+    UserInterface::MilitaryReport::UnitList::TotalCost::column().inner(0, 3),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Centre
   );
@@ -2444,7 +2444,7 @@ void printMilitaryReportCostLine(
   const auto totalYearyCost = paidUnitCount * yearlyUnitCost;
 
   const auto unitCostCell = rowArea.intersection(
-    Ambition::UserInterface::MilitaryReport::UnitList::UnitCost::COLUMN_CONTENTS
+    Ambition::UserInterface::MilitaryReport::UnitList::UnitCost::columnContents()
   );
 
   Ambition::UserInterface::printText(
@@ -2463,7 +2463,7 @@ void printMilitaryReportCostLine(
   );
 
   const auto totalCostValueCell = rowArea.intersection(
-    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::VALUE
+    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::value()
   );
 
   Ambition::UserInterface::printText(
@@ -2482,7 +2482,7 @@ void printMilitaryReportCostLine(
   );
 
   const auto totalCostPercentageCell = rowArea.intersection(
-    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::PERCENTAGE
+    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::percentage()
   );
 
   Ambition::UserInterface::printText(
@@ -2529,7 +2529,7 @@ void printMilitaryReportTotalCost(
   }
 
   const auto totalCostCell = rowArea.intersection(
-    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::VALUE
+    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::value()
   );
 
   Ambition::UserInterface::printText(
@@ -2548,7 +2548,7 @@ void printMilitaryReportTotalCost(
   );
 
   const auto typeCostPercentageCell = rowArea.intersection(
-    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::PERCENTAGE
+    Ambition::UserInterface::MilitaryReport::UnitList::TotalCost::percentage()
   );
 
   Ambition::UserInterface::printText(
@@ -2582,11 +2582,11 @@ void printVillagesReportTownPopulations(
 
   const auto rowArea = UserInterface::Rectangle::fromPixel(
     {
-      .left = AREA.start.left,
+      .left = area().start.left,
       .top = top,
     },
     {
-      .width = AREA.width(),
+      .width = area().width(),
       .height = 21,
     }
   );
@@ -2594,7 +2594,7 @@ void printVillagesReportTownPopulations(
   UserInterface::printText(
     font_san,
     format("%'d", villagers),
-    rowArea.intersection(VILLAGERS_COLUMN),
+    rowArea.intersection(villagersColumn()),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Right
   );
@@ -2602,7 +2602,7 @@ void printVillagesReportTownPopulations(
   UserInterface::printText(
     font_san,
     format("%'d", peasants),
-    rowArea.intersection(PEASANTS_COLUMN),
+    rowArea.intersection(peasantsColumn()),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Right
   );
@@ -2618,7 +2618,7 @@ void printVillagesReportUpperTotals(
   UserInterface::printText(
     font_san,
     format("%'d", totalVillagers),
-    UPPER_TOTAL_TEXT_AREA.intersection(VILLAGERS_COLUMN),
+    upperTotalTextArea().intersection(villagersColumn()),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Right
   );
@@ -2626,7 +2626,7 @@ void printVillagesReportUpperTotals(
   UserInterface::printText(
     font_san,
     format("%'d", totalPeasants),
-    UPPER_TOTAL_TEXT_AREA.intersection(PEASANTS_COLUMN),
+    upperTotalTextArea().intersection(peasantsColumn()),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Right
   );
@@ -2638,7 +2638,7 @@ void printVillagesReportUpperTotals(
   UserInterface::printText(
     font_san,
     format(_("Surplus Peasants: %'d"), surplusPeasantCount),
-    SURPLUS_TEXT_AREA,
+    surplusTextArea(),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Left
   );

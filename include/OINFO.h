@@ -53,6 +53,23 @@ enum { INFO_REPAINT=10, INFO_UPDATE, INFO_SPECIAL };
 #define MSG_X2		INFO_X2
 #define MSG_Y2		INFO_Y2
 
+//------- Report layout ---------//
+//
+// Reports fill the zoom window. Their sections and columns were placed for
+// the 800x600 layout; these stretch such a distance to the current window
+// and leave it unchanged at 800x600. Text keeps its size, so offsets within
+// a column (e.g. a number under its heading) are not stretched.
+//
+inline int report_col(int classicOffset) { return VideoLayout::reportColumn(classicOffset); }
+inline int report_row(int classicOffset) { return VideoLayout::reportRow(classicOffset); }
+
+// For text under a heading centred between classicStart and classicEnd:
+// moves a classic offset with the centre of that stretched heading.
+inline int report_col_centred(int classicOffset, int classicStart, int classicEnd)
+{
+	return classicOffset + (report_col(classicStart) + report_col(classicEnd) - classicStart - classicEnd) / 2;
+}
+
 //------- Nation report  detail display mode -------//
 
 enum { MAX_NATION_REPORT_MODE = 5 };

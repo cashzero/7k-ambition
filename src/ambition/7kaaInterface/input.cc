@@ -62,126 +62,59 @@
 
 namespace _7kaaAmbitionInterface::Input {
 
-const std::map<ReportType, Ambition::UserInterface::Rectangle> detectionAreas = {
-  {
-    ReportType::KingdomKingdoms,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 241,
-      }
-    ),
-  },
-  {
-    ReportType::KingdomDiplomaticLogs,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 303,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  { ReportType::News, Ambition::UserInterface::VIEWPORT },
-  {
-    ReportType::VillagesTowns,
-    Ambition::UserInterface::Report::Villages::Towns::AREA.outer(6, 6, 6, 2),
-  },
-  {
-    ReportType::VillagesFirms,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 235,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  {
-    ReportType::EconomyIncomes,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 195,
-      }
-    ),
-  },
-  {
-    ReportType::EconomyExpenses,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 349,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  {
-    ReportType::TradeTraders,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 228,
-      }
-    ),
-  },
-  {
-    ReportType::TradeFirms,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 316,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  {
-    ReportType::MilitaryTroops,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 249,
-      }
-    ),
-  },
-  {
-    ReportType::MilitaryUnits,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 295,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  {
-    ReportType::TechnologyTechnologies,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 230,
-      }
-    ),
-  },
-  {
-    ReportType::TechnologyGods,
-    Ambition::UserInterface::VIEWPORT.internal(
-      {
-        .width = Ambition::UserInterface::VIEWPORT.width(),
-        .height = 229,
-      },
-      Ambition::UserInterface::HorizontalAlignment::Left,
-      Ambition::UserInterface::VerticalAlignment::Bottom
-    ),
-  },
-  { ReportType::Espionage, Ambition::UserInterface::VIEWPORT },
-  { ReportType::Ranking, Ambition::UserInterface::VIEWPORT },
-};
+/* Each report section scrolls when the mouse wheel is turned anywhere over it,
+   its heading and totals included. Reports fill the world view, and the
+   section heights stretch with it as in the 7kaa report layouts (OR_*.cpp). */
+Ambition::UserInterface::Rectangle detectionArea(
+  const ReportType reportType
+) {
+  using VideoLayout::reportRow;
+
+  const auto viewport = Ambition::UserInterface::worldViewport();
+  // The top of the view, down to the given height.
+  const auto upper = [&viewport](const int height) {
+    return viewport.internal({ .width = viewport.width(), .height = height });
+  };
+  // The rest of the view below the given height.
+  const auto lower = [&viewport](const int upperHeight) {
+    return viewport.inner(0, upperHeight, 0, 0);
+  };
+
+  switch (reportType) {
+  case ReportType::KingdomKingdoms:
+    return upper(reportRow(206) + 35);
+  case ReportType::KingdomDiplomaticLogs:
+    return lower(reportRow(206) + 35);
+  case ReportType::VillagesTowns:
+    return Ambition::UserInterface::Report::Villages::Towns::area()
+      .outer(6, 6, 6, 2);
+  case ReportType::VillagesFirms:
+    return lower(reportRow(280) + 29);
+  case ReportType::EconomyIncomes:
+    return upper(reportRow(186) + 9);
+  case ReportType::EconomyExpenses:
+    return lower(reportRow(186) + 9);
+  case ReportType::TradeTraders:
+    return upper(reportRow(220) + 8);
+  case ReportType::TradeFirms:
+    return lower(reportRow(220) + 8);
+  case ReportType::MilitaryTroops:
+    return upper(reportRow(240) + 9);
+  case ReportType::MilitaryUnits:
+    return lower(reportRow(240) + 9);
+  case ReportType::TechnologyTechnologies:
+    return upper(reportRow(220) + 10);
+  case ReportType::TechnologyGods:
+    // Below the technology list and the acquired scrolls, which keep their
+    // height of 80.
+    return lower(reportRow(220) + 95);
+  case ReportType::Espionage:
+  case ReportType::Ranking:
+  case ReportType::News:
+    break;
+  }
+  return viewport;
+}
 
 const std::map<Action, KeyEventType> KEY_EVENT_MAP = {
   { Action::Common_Cancel, KEYEVENT_CANCEL },
@@ -709,7 +642,7 @@ void detectReportScroll(
   Ambition::Input::detectReportScroll(
     browser,
     selectedRecordNumber,
-    detectionAreas.find(reportType)->second
+    detectionArea(reportType)
   );
 }
 

@@ -67,10 +67,6 @@
 #define ZOOM_X2         (ZOOM_X1 + ZOOM_WIDTH - 1)
 #define ZOOM_Y2         (ZOOM_Y1 + ZOOM_HEIGHT - 1)
 
-// Reports and tutorials use the fixed layout of the original artwork.
-#define REPORT_X2       (VideoLayout::classic.width - VideoLayout::sidebarWidth - 1)
-#define REPORT_Y2       (VideoLayout::classic.height - 1)
-
 #define ZOOM_LOC_HEIGHT  32     // in world zoom window
 #define ZOOM_LOC_WIDTH   32
 

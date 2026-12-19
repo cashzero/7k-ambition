@@ -221,15 +221,6 @@ inline Rectangle worldViewport() {
   );
 }
 
-const auto VIEWPORT = BOUNDS.internal(
-  {
-    .width = 576,
-    .height = 544,
-  },
-  HorizontalAlignment::Left,
-  VerticalAlignment::Bottom
-);
-
 constexpr auto TEXT_BOX_PADDING = 13;
 
 extern const Size SCROLL_BUTTON_SIZE;
@@ -365,49 +356,79 @@ const auto LIST_AREA
 
 namespace Report {
 
-const auto AREA = VIEWPORT.inner(6);
+// Reports fill the world view. The sizes below come from the classic
+// 800x600 layout and are stretched by VideoLayout::reportRow() and
+// reportColumn() in the same way as the 7kaa report code (OR_*.cpp).
+inline Rectangle area() {
+  return worldViewport().inner(6);
+}
+
+// 7kaa report text starts 9 pixels into a panel, and its column offsets are
+// measured from there.
+inline int textLeft() {
+  return area().start.left + 9;
+}
 
 namespace Villages {
 
 namespace Towns {
 
-const auto AREA = Report::AREA.internal(
-  {
-    .width = Report::AREA.width(),
-    .height = 301,
-  }
-);
-
-const auto VILLAGERS_COLUMN
-  = AREA
-  .inner(184, 0, 0, 0)
-  .internal({ .width = 14, .height = AREA.height() });
-
-const auto PEASANTS_COLUMN
-  = AREA
-  .inner(250, 0, 0, 0)
-  .internal({ .width = 14, .height = AREA.height() });
-
-const auto UPPER_TOTAL_AREA
-  = AREA
-  .inner(0, 0, 0, 20)
-  .internal(
+// The town list and the population totals below it (OR_TOWN.cpp).
+inline Rectangle area() {
+  return Report::area().internal(
     {
-      .width = AREA.width(),
-      .height = 19,
-    },
-    HorizontalAlignment::Centre,
-    VerticalAlignment::Bottom
+      .width = Report::area().width(),
+      .height = VideoLayout::reportRow(280) + 21,
+    }
   );
-const auto UPPER_TOTAL_TEXT_AREA
-  = UPPER_TOTAL_AREA
-  .inner(2, 2, 3, 3)
-  .inner(7, 0);
+}
 
-const auto SURPLUS_TEXT_AREA
-  = UPPER_TOTAL_TEXT_AREA
-  .inner(360, 0, 0, 0)
-  .internal({ .width = 200, .height = 16 });
+// Number columns end under the "Villagers" and "Peasants" headings, so they
+// keep their place relative to those headings.
+inline Rectangle villagersColumn() {
+  return Rectangle::fromPixel(
+    {
+      .left = textLeft() + VideoLayout::reportColumn(150) + 25,
+      .top = area().start.top,
+    },
+    { .width = 14, .height = area().height() }
+  );
+}
+
+inline Rectangle peasantsColumn() {
+  return Rectangle::fromPixel(
+    {
+      .left = textLeft() + VideoLayout::reportColumn(225) + 16,
+      .top = area().start.top,
+    },
+    { .width = 14, .height = area().height() }
+  );
+}
+
+inline Rectangle upperTotalArea() {
+  return area()
+    .inner(0, 0, 0, 20)
+    .internal(
+      {
+        .width = area().width(),
+        .height = 19,
+      },
+      HorizontalAlignment::Centre,
+      VerticalAlignment::Bottom
+    );
+}
+
+inline Rectangle upperTotalTextArea() {
+  return upperTotalArea()
+    .inner(2, 2, 3, 3)
+    .inner(7, 0);
+}
+
+inline Rectangle surplusTextArea() {
+  return upperTotalTextArea()
+    .inner(VideoLayout::reportColumn(360), 0, 0, 0)
+    .internal({ .width = 200, .height = 16 });
+}
 
 } // namespace Report::Villages::Towns
 
@@ -417,32 +438,50 @@ namespace Rank {
 
 namespace Scores {
 
-const Size SIZE = { .width = Report::AREA.width(), .height = 151 };
-const auto AREA
-  = Report::AREA.inner(0, 226, 0, 0)
-  .internal(SIZE);
+// The score panel below the kingdom list (OR_RANK.cpp).
+inline Rectangle area() {
+  return Report::area()
+    .inner(0, VideoLayout::reportRow(220) + 6, 0, 0)
+    .internal(
+      {
+        .width = Report::area().width(),
+        .height = VideoLayout::reportRow(150) + 1,
+      }
+    );
+}
 
-const auto COMPARISON_AREA = AREA.inner(372, 0, 0, 0);
-const auto COMPARISON_TEXT_AREA = COMPARISON_AREA.inner(6);
+// To the right of the score list, whose text starts 6 pixels into the panel.
+inline Rectangle comparisonArea() {
+  return area().inner(6 + VideoLayout::reportColumn(366), 0, 0, 0);
+}
+
+inline Rectangle comparisonTextArea() {
+  return comparisonArea().inner(6);
+}
 
 constexpr auto COLUMN_GAP = 8;
 
-const auto COMPARISON_SCORE_COLUMN = COMPARISON_TEXT_AREA.internal(
-  { .width = 40, .height = COMPARISON_TEXT_AREA.height() }
-);
-const auto COMPARISON_SCORE_DIFFERENCE_COLUMN
-  = COMPARISON_TEXT_AREA
-  .inner(COMPARISON_SCORE_COLUMN.width() + COLUMN_GAP, 0, 0, 0)
-  .internal({ .width = 56, .height = COMPARISON_TEXT_AREA.height() });
-
-const auto COMPARISON_BUTTON
-  = COMPARISON_TEXT_AREA
-  .outer(0, 0, 0, 4)
-  .internal(
-    { .width = COMPARISON_TEXT_AREA.width(), .height = 40 },
-    HorizontalAlignment::Centre,
-    VerticalAlignment::Bottom
+inline Rectangle comparisonScoreColumn() {
+  return comparisonTextArea().internal(
+    { .width = 40, .height = comparisonTextArea().height() }
   );
+}
+
+inline Rectangle comparisonScoreDifferenceColumn() {
+  return comparisonTextArea()
+    .inner(comparisonScoreColumn().width() + COLUMN_GAP, 0, 0, 0)
+    .internal({ .width = 56, .height = comparisonTextArea().height() });
+}
+
+inline Rectangle comparisonButtonArea() {
+  return comparisonTextArea()
+    .outer(0, 0, 0, 4)
+    .internal(
+      { .width = comparisonTextArea().width(), .height = 40 },
+      HorizontalAlignment::Centre,
+      VerticalAlignment::Bottom
+    );
+}
 
 } // namespace Report::Rank::Scores
 
@@ -454,34 +493,61 @@ namespace MilitaryReport {
 
 namespace UnitList {
 
-const auto AREA = Report::AREA.inner(0, 246, 0, 0);
+// The unit type list below the commander list (OR_MIL.cpp).
+inline Rectangle area() {
+  return Report::area().inner(0, VideoLayout::reportRow(240) + 6, 0, 0);
+}
+
+// A column of the given width centred where the classic layout centred it.
+inline Rectangle centredColumn(
+  const int classicCentre,
+  const int width
+) {
+  return Rectangle::fromPixel(
+    {
+      .left = Report::textLeft()
+        + VideoLayout::reportColumn(classicCentre)
+        - width / 2,
+      .top = area().start.top,
+    },
+    { .width = width, .height = area().height() }
+  );
+}
 
 namespace UnitCost {
 
-const auto COLUMN
-  = AREA.inner(180, 0, 0, 0)
-  .internal({ .width = 100, .height = AREA.height() });
-const auto COLUMN_CONTENTS = COLUMN.internal(
-  { .width = 40, .height = AREA.height() },
-  HorizontalAlignment::Centre
-);
+inline Rectangle column() {
+  return centredColumn(221, 100);
+}
+inline Rectangle columnContents() {
+  return column().internal(
+    { .width = 40, .height = area().height() },
+    HorizontalAlignment::Centre
+  );
+}
 
 } // namespace MilitaryReport::UnitList::UnitCost
 
 namespace TotalCost {
 
-const auto COLUMN
-  = AREA.inner(390, 0, 0, 0)
-  .internal({ .width = 150, .height = AREA.height() });
-const auto COLUMN_CONTENTS = COLUMN.inner(12, 0);
-const auto VALUE = COLUMN_CONTENTS.internal(
-  { .width = 70, .height = AREA.height() },
-  HorizontalAlignment::Left
-);
-const auto PERCENTAGE = COLUMN_CONTENTS.internal(
-  { .width = 50, .height = AREA.height() },
-  HorizontalAlignment::Right
-);
+inline Rectangle column() {
+  return centredColumn(456, 150);
+}
+inline Rectangle columnContents() {
+  return column().inner(12, 0);
+}
+inline Rectangle value() {
+  return columnContents().internal(
+    { .width = 70, .height = area().height() },
+    HorizontalAlignment::Left
+  );
+}
+inline Rectangle percentage() {
+  return columnContents().internal(
+    { .width = 50, .height = area().height() },
+    HorizontalAlignment::Right
+  );
+}
 
 } // namespace MilitaryReport::UnitList::TotalCost
 

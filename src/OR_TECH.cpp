@@ -36,23 +36,21 @@
 
 //------------- Define coordinations -----------//
 
-enum { TECH_BROWSE_X1 = ZOOM_X1+6,
-		 TECH_BROWSE_Y1 = ZOOM_Y1+6,
-		 TECH_BROWSE_X2 = REPORT_X2-6,
-		 TECH_BROWSE_Y2 = TECH_BROWSE_Y1+220
-	  };
+#define TECH_BROWSE_X1 (ZOOM_X1+6)
+#define TECH_BROWSE_Y1 (ZOOM_Y1+6)
+#define TECH_BROWSE_X2 (ZOOM_X2-6)
+#define TECH_BROWSE_Y2 (TECH_BROWSE_Y1+report_row(220))
 
-enum { SCROLL_X1 = ZOOM_X1+6,
-		 SCROLL_Y1 = TECH_BROWSE_Y2+6,
-		 SCROLL_X2 = REPORT_X2-6,
-		 SCROLL_Y2 = SCROLL_Y1+80
-	  };
+// A wider report fits more scrolls on a line, so this keeps its height.
+#define SCROLL_X1 (ZOOM_X1+6)
+#define SCROLL_Y1 (TECH_BROWSE_Y2+6)
+#define SCROLL_X2 (ZOOM_X2-6)
+#define SCROLL_Y2 (SCROLL_Y1+80)
 
-enum { GOD_BROWSE_X1 = ZOOM_X1+6,
-		 GOD_BROWSE_Y1 = SCROLL_Y2+6,
-		 GOD_BROWSE_X2 = REPORT_X2-6,
-		 GOD_BROWSE_Y2 = REPORT_Y2-6
-	  };
+#define GOD_BROWSE_X1 (ZOOM_X1+6)
+#define GOD_BROWSE_Y1 (SCROLL_Y2+6)
+#define GOD_BROWSE_X2 (ZOOM_X2-6)
+#define GOD_BROWSE_Y2 (ZOOM_Y2-6)
 
 //----------- Define static variables ----------//
 
@@ -83,7 +81,7 @@ void Info::disp_tech(int refreshFlag)
 
 	vga_back.d3_panel_up(TECH_BROWSE_X1, TECH_BROWSE_Y1, TECH_BROWSE_X2, TECH_BROWSE_Y1+32 );
 
-	put_heading( J_L, x, y, x+160, y+29, _("Technology") );
+	put_heading( J_L, x, y, x+report_col(160), y+29, _("Technology") );
 
 #if(defined(SPANISH))
 	font_san.put( x+160, y   , "Version" );
@@ -110,10 +108,10 @@ void Info::disp_tech(int refreshFlag)
 	font_san.put( x+462, y+13, "Savoir" );
 #else
 	// German and US
-	put_heading( J_L, x+160, y, x+230, y+29, _("Present Version") );
-	put_heading( J_L, x+230, y, x+320, y+29, _("Researching Version") );
-	put_heading( J_L, x+320, y, x+460, y+29, _("Research Progress") );
-	put_heading( J_L, x+460, y, TECH_BROWSE_X2-20, y+29, _("Tower of Science") );
+	put_heading( J_L, x+report_col(160), y, x+report_col(230), y+29, _("Present Version") );
+	put_heading( J_L, x+report_col(230), y, x+report_col(320), y+29, _("Researching Version") );
+	put_heading( J_L, x+report_col(320), y, x+report_col(460), y+29, _("Research Progress") );
+	put_heading( J_L, x+report_col(460), y, TECH_BROWSE_X2-20, y+29, _("Tower of Science") );
 #endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -141,7 +139,7 @@ void Info::disp_tech(int refreshFlag)
 	vga_back.d3_panel_up(GOD_BROWSE_X1, GOD_BROWSE_Y1, GOD_BROWSE_X2, GOD_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Greater Being") );
-	font_san.put( x+300, y, _("Hit Points") );
+	font_san.put( x+report_col(300), y, _("Hit Points") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -283,7 +281,7 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 	font_san.put( x+28 , y, techInfo->tech_des() );
 
 	if( curLevel > 0 )
-		font_san.put( x+180, y, misc.roman_number(curLevel) );
+		font_san.put( x+report_col(160)+20, y, misc.roman_number(curLevel) );
 
 	//----- if the nation is researching this technology -----//
 
@@ -293,13 +291,15 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 	{
 		err_when( curLevel >= techInfo->max_tech_level );
 
-		font_san.put( x+260, y, misc.roman_number(curLevel+1) );
-		font_san.put( x+480, y, isResearching );		//isResearching tells the no. of towers of science researching this technology
+		font_san.put( x+report_col(230)+30, y, misc.roman_number(curLevel+1) );
+		font_san.put( x+report_col(460)+20, y, isResearching );		//isResearching tells the no. of towers of science researching this technology
 
 		//----- display the research progress bar -----//
 
-		vga_util.d3_panel_down( x+320, y-2, x+440, y+14 );
-		vga_back.indicator( x+321, y-1, x+439, y+13, techInfo->get_progress(info.viewing_nation_recno), (float)100, VGA_GRAY );
+		int barX1 = x+report_col(320), barX2 = x+report_col(440);
+
+		vga_util.d3_panel_down( barX1, y-2, barX2, y+14 );
+		vga_back.indicator( barX1+1, y-1, barX2-1, y+13, techInfo->get_progress(info.viewing_nation_recno), (float)100, VGA_GRAY );
 	}
 }
 //----------- End of static function put_tech_rec -----------//
@@ -328,7 +328,7 @@ static void put_god_rec(int recNo, int x, int y, int refreshFlag)
 	str += "/";
 	str += unitGod->max_hit_points;
 
-	font_san.put( x+300, y, str );
+	font_san.put( x+report_col(300), y, str );
 }
 //----------- End of static function put_god_rec -----------//
 

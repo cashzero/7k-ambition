@@ -77,10 +77,10 @@ void printComparisonScores(
 
   using namespace Ambition::UserInterface::Report::Rank::Scores;
   comparisonButton.paint_text(
-    COMPARISON_BUTTON.start.left,
-    COMPARISON_BUTTON.start.top,
-    COMPARISON_BUTTON.end.left,
-    COMPARISON_BUTTON.end.top,
+    comparisonButtonArea().start.left,
+    comparisonButtonArea().start.top,
+    comparisonButtonArea().end.left,
+    comparisonButtonArea().end.top,
     // Button does not know how to do multi-line text, so we will manually
     // printParagraph() the text on top of the empty button.
     "",
@@ -110,7 +110,7 @@ void printComparisonScores(
   Ambition::UserInterface::printParagraph(
     font_san,
     string,
-    COMPARISON_BUTTON.inner(4),
+    comparisonButtonArea().inner(4),
     2,
     Ambition::UserInterface::Clear::None,
     Ambition::UserInterface::HorizontalAlignment::Centre,
@@ -127,7 +127,7 @@ void printComparisonScores(
     auto comparedTotalScore = 0;
 
     for (auto i = 0 ; i < MAX_RANK_TYPE; i++) {
-      const auto row = COMPARISON_TEXT_AREA.inner(0, i * TEXT_LINE_HEIGHT, 0, 0);
+      const auto row = comparisonTextArea().inner(0, i * TEXT_LINE_HEIGHT, 0, 0);
 
       const auto score = info.get_rank_score(
         i + 1,
@@ -138,7 +138,7 @@ void printComparisonScores(
       Ambition::UserInterface::printText(
         font_san,
         format("%d", score),
-        row.intersection(COMPARISON_SCORE_COLUMN),
+        row.intersection(comparisonScoreColumn()),
         Ambition::UserInterface::Clear::None,
         Ambition::UserInterface::HorizontalAlignment::Right
       );
@@ -152,27 +152,27 @@ void printComparisonScores(
       Ambition::UserInterface::printText(
         font_san,
         format("(%+d)", score - comparedScore),
-        row.intersection(COMPARISON_SCORE_DIFFERENCE_COLUMN)
+        row.intersection(comparisonScoreDifferenceColumn())
       );
     }
 
     constexpr auto TOTAL_ROW_LINE_HEIGHT = 2;
     constexpr auto TOTAL_ROW_LINE_SPACING = 4;
     const auto lineArea
-      = COMPARISON_TEXT_AREA
+      = comparisonTextArea()
       .inner(0, MAX_RANK_TYPE * TEXT_LINE_HEIGHT, 0, 0)
       .internal(
         {
           .width
-            = COMPARISON_SCORE_COLUMN.width()
+            = comparisonScoreColumn().width()
               + COLUMN_GAP
-              + COMPARISON_SCORE_DIFFERENCE_COLUMN.width(),
+              + comparisonScoreDifferenceColumn().width(),
           .height = TOTAL_ROW_LINE_HEIGHT,
         }
       );
     Ambition::UserInterface::drawRectangle(lineArea);
 
-    const auto totalRow = COMPARISON_TEXT_AREA.inner(
+    const auto totalRow = comparisonTextArea().inner(
       0,
       MAX_RANK_TYPE * TEXT_LINE_HEIGHT
         + TOTAL_ROW_LINE_HEIGHT
@@ -184,14 +184,14 @@ void printComparisonScores(
     Ambition::UserInterface::printText(
       font_san,
       format("%d", totalScore),
-      totalRow.intersection(COMPARISON_SCORE_COLUMN),
+      totalRow.intersection(comparisonScoreColumn()),
       Ambition::UserInterface::Clear::None,
       Ambition::UserInterface::HorizontalAlignment::Right
     );
     Ambition::UserInterface::printText(
       font_san,
       format("(%+d)", totalScore - comparedTotalScore),
-      totalRow.intersection(COMPARISON_SCORE_DIFFERENCE_COLUMN)
+      totalRow.intersection(comparisonScoreDifferenceColumn())
     );
   }
 }

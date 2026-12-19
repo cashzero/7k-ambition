@@ -32,17 +32,18 @@
 
 //------------- Define coordinations -----------//
 
-enum { INCOME_BROWSE_X1 = ZOOM_X1+6,
-		 INCOME_BROWSE_Y1 = ZOOM_Y1+6,
-		 INCOME_BROWSE_X2 = REPORT_X2-6,
-		 INCOME_BROWSE_Y2 = INCOME_BROWSE_Y1+186
-	  };
+#define INCOME_BROWSE_X1 (ZOOM_X1+6)
+#define INCOME_BROWSE_Y1 (ZOOM_Y1+6)
+#define INCOME_BROWSE_X2 (ZOOM_X2-6)
+#define INCOME_BROWSE_Y2 (INCOME_BROWSE_Y1+report_row(186))
 
-enum { EXPENSE_BROWSE_X1 = ZOOM_X1+6,
-		 EXPENSE_BROWSE_Y1 = INCOME_BROWSE_Y2+6,
-		 EXPENSE_BROWSE_X2 = REPORT_X2-6,
-		 EXPENSE_BROWSE_Y2 = REPORT_Y2-30,
-	  };
+#define EXPENSE_BROWSE_X1 (ZOOM_X1+6)
+#define EXPENSE_BROWSE_Y1 (INCOME_BROWSE_Y2+6)
+#define EXPENSE_BROWSE_X2 (ZOOM_X2-6)
+#define EXPENSE_BROWSE_Y2 (ZOOM_Y2-30)
+
+// Amounts start 20 pixels into the column under their heading.
+#define AMOUNT_COLUMN report_col(350)
 
 //----------- Define static variables ----------//
 
@@ -67,7 +68,7 @@ void Info::disp_economy(int refreshFlag)
 	vga_back.d3_panel_up(INCOME_BROWSE_X1, INCOME_BROWSE_Y1, INCOME_BROWSE_X2, INCOME_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Income Item") );
-	font_san.put( x+350, y, _("Yearly Income") );
+	font_san.put( x+AMOUNT_COLUMN, y, _("Yearly Income") );
 
 	int incomeCount;		// only display the cheat income if it amount is > 0
 
@@ -100,7 +101,7 @@ void Info::disp_economy(int refreshFlag)
 	vga_back.d3_panel_up(EXPENSE_BROWSE_X1, EXPENSE_BROWSE_Y1, EXPENSE_BROWSE_X2, EXPENSE_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Expense Item") );
-	font_san.put( x+350, y, _("Yearly Expense") );
+	font_san.put( x+AMOUNT_COLUMN, y, _("Yearly Expense") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -165,7 +166,7 @@ static void disp_total()
 	int y=INCOME_BROWSE_Y2-16;
 
 	font_san.put( x, y, _("Total Yearly Income") );
-	font_san.put( x+370, y, misc.format( (int) totalIncome, 2 ) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) totalIncome, 2 ) );
 
 	//---------- display total expense ----------//
 
@@ -175,16 +176,16 @@ static void disp_total()
 	y=EXPENSE_BROWSE_Y2-16;
 
 	font_san.put( x, y, _("Total Yearly Expenses") );
-	font_san.put( x+370, y, misc.format( (int) totalExpense, 2 ) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) totalExpense, 2 ) );
 
 	//----------- display the balance --------//
 
 	y=EXPENSE_BROWSE_Y2+7;
 
-	vga_back.d3_panel_up(EXPENSE_BROWSE_X1, EXPENSE_BROWSE_Y2+4, EXPENSE_BROWSE_X2, REPORT_Y2-6 );
+	vga_back.d3_panel_up(EXPENSE_BROWSE_X1, EXPENSE_BROWSE_Y2+4, EXPENSE_BROWSE_X2, ZOOM_Y2-6 );
 
 	font_san.put( x, y, _("Yearly Balance") );
-	font_san.put( x+370, y, misc.format( (int)(totalIncome-totalExpense), 2 ) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int)(totalIncome-totalExpense), 2 ) );
 }
 //----------- End of static function disp_total -----------//
 
@@ -215,7 +216,7 @@ static void put_income_rec(int recNo, int x, int y, int refreshFlag)
 	Nation* nationPtr = nation_array[info.viewing_nation_recno];
 
 	font_san.put( x    , y, _(income_des_array[recNo-1]) );
-	font_san.put( x+370, y, misc.format( (int) nationPtr->income_365days(recNo-1), 2 ) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->income_365days(recNo-1), 2 ) );
 }
 //----------- End of static function put_income_rec -----------//
 
@@ -254,7 +255,7 @@ static void put_expense_rec(int recNo, int x, int y, int refreshFlag)
 	Nation* nationPtr = nation_array[info.viewing_nation_recno];
 
 	font_san.put( x    , y, _(expense_des_array[recNo-1]) );
-	font_san.put( x+370, y, misc.format( (int) nationPtr->expense_365days(recNo-1), 2 ) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->expense_365days(recNo-1), 2 ) );
 }
 //----------- End of static function put_expense_rec -----------//
 

@@ -40,11 +40,12 @@
 
 //---------- the subtitle area ----------//
 
-enum { TALK_X1 = ZOOM_X1+16,
-		 TALK_Y1 = ZOOM_Y1+252,
-		 TALK_X2 = REPORT_X2-16,
-		 TALK_Y2 = REPORT_Y2-86,
-	  };
+// Inside the detail panel of the Kingdoms report, which starts below its
+// kingdom list and buttons (REPORT_DET_Y1 and REPORT_TALK_Y2 in OR_NAT.cpp).
+#define TALK_X1 (ZOOM_X1+16)
+#define TALK_Y1 (ZOOM_Y1+report_row(206)+46)
+#define TALK_X2 (ZOOM_X2-16)
+#define TALK_Y2 (ZOOM_Y2-86)
 
 enum { TALK_LINE_HEIGHT = 18 };
 

@@ -733,8 +733,8 @@ Pixel fromWorldPoint(
   const auto relative = (worldPoint - viewport.topLeft()) * PIXELS_PER_DISTANCE;
 
   return {
-    .left = static_cast<int>(VIEWPORT.start.left + relative.x),
-    .top = static_cast<int>(VIEWPORT.start.top - relative.y),
+    .left = static_cast<int>(worldViewport().start.left + relative.x),
+    .top = static_cast<int>(worldViewport().start.top - relative.y),
   };
 }
 

@@ -43,23 +43,26 @@
 
 //------------- Define coordinations -----------//
 
-enum { REPORT_BROWSE_X1 = ZOOM_X1+6,
-		 REPORT_BROWSE_Y1 = ZOOM_Y1+6,
-		 REPORT_BROWSE_X2 = REPORT_X2-6,
-		 REPORT_BROWSE_Y2 = REPORT_BROWSE_Y1+206,
+// The diplomacy menu (TALK_X1 etc. in OTALKRES.cpp) follows this layout.
 
-		 REPORT_BUTTON_X1 = ZOOM_X1+8,
-		 REPORT_BUTTON_Y1 = REPORT_BROWSE_Y2+6,
-		 REPORT_BUTTON_WIDTH = 135,
-		 REPORT_BUTTON_Y2 = REPORT_BUTTON_Y1+20,
-		 REPORT_BUTTON_X_SPACE = 130,
+#define REPORT_BROWSE_X1 (ZOOM_X1+6)
+#define REPORT_BROWSE_Y1 (ZOOM_Y1+6)
+#define REPORT_BROWSE_X2 (ZOOM_X2-6)
+#define REPORT_BROWSE_Y2 (REPORT_BROWSE_Y1+report_row(206))
 
-		 REPORT_DET_X1 = ZOOM_X1+6,
-		 REPORT_DET_Y1 = REPORT_BUTTON_Y2+4,
-		 REPORT_DET_X2 = REPORT_X2-6,
-		 REPORT_DET_Y2 = REPORT_Y2-6,
-		 REPORT_TALK_Y2 = REPORT_Y2-86,		// use a shorter height for the diplomacy menu as it needs to let the player looks at the messages received.
-	 };
+#define REPORT_BUTTON_X1 (ZOOM_X1+8)
+#define REPORT_BUTTON_Y1 (REPORT_BROWSE_Y2+6)
+#define REPORT_BUTTON_WIDTH 135
+#define REPORT_BUTTON_Y2 (REPORT_BUTTON_Y1+20)
+
+#define REPORT_DET_X1 (ZOOM_X1+6)
+#define REPORT_DET_Y1 (REPORT_BUTTON_Y2+4)
+#define REPORT_DET_X2 (ZOOM_X2-6)
+#define REPORT_DET_Y2 (ZOOM_Y2-6)
+#define REPORT_TALK_Y2 (ZOOM_Y2-86)		// use a shorter height for the diplomacy menu as it needs to let the player looks at the messages received.
+
+// The value column of the kingdom information
+#define REPORT_DET_VALUE_X (REPORT_DET_X1+6+report_col(334))
 
 //---------- Define report mode strings ---------//
 
@@ -132,10 +135,10 @@ void Info::disp_nation(int refreshFlag)
 
 	vga_back.d3_panel_up(REPORT_BROWSE_X1, REPORT_BROWSE_Y1, REPORT_BROWSE_X2, REPORT_BROWSE_Y1+33 );
 
-	put_heading( J_L, x    , y, x+185, y+29, _("Kingdom") );
+	put_heading( J_L, x    , y, x+report_col(185), y+29, _("Kingdom") );
 
-	put_heading( J_C, x+185, y, x+275, y+29, _("Reputation") );
-	put_heading( J_L, x+275, y, x+345, y+29, _("Status") );
+	put_heading( J_C, x+report_col(185), y, x+report_col(275), y+29, _("Reputation") );
+	put_heading( J_L, x+report_col(275), y, x+report_col(345), y+29, _("Status") );
 
 
 #if(defined(SPANISH))
@@ -166,11 +169,11 @@ void Info::disp_nation(int refreshFlag)
 	font_san.put( x+465, y   , "Handels-" );
 	font_san.put( x+465, y+13, "Betrag" );
 #else
-	put_heading( J_L, x+345, y   , x+405, y+29, _("Allow Attack") );
+	put_heading( J_L, x+report_col(345), y   , x+report_col(405), y+29, _("Allow Attack") );
 
-	put_heading( J_L, x+405, y   , x+465, y+29, _("Trade Treaty") );
+	put_heading( J_L, x+report_col(405), y   , x+report_col(465), y+29, _("Trade Treaty") );
 
-	put_heading( J_L, x+465, y   , REPORT_BROWSE_X2-20, y+29, _("Trade Amount") );
+	put_heading( J_L, x+report_col(465), y   , REPORT_BROWSE_X2-20, y+29, _("Trade Amount") );
 #endif
 
 
@@ -322,22 +325,22 @@ static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 
 	nationPtr->disp_nation_color(x, y+1);
 
-	font_san.put( x+20 , y, nationPtr->nation_name(), 0, x+215 );
-	font_san.put( x+220, y, misc.format((int) nationPtr->reputation) );
+	font_san.put( x+20 , y, nationPtr->nation_name(), 0, x+report_col_centred(215, 185, 275) );
+	font_san.put( x+report_col_centred(220, 185, 275), y, misc.format((int) nationPtr->reputation) );
 
 	//------- display relation parameters --------//
 
 	if( nationRecno != info.viewing_nation_recno )
 	{
-		font_san.put( x+272, y, nationRelation->status_str() );
-		font_san.put( x+355, y, nationRelation->should_attack ? (char*)_("Yes") : (char*)_("No") );
-		font_san.put( x+412, y, nationRelation->trade_treaty ? (char*)_("Yes") : (char*)_("No") );
-		font_san.put( x+465, y, misc.format( (int) viewingNation->total_year_trade(nationRecno),2) );
+		font_san.put( x+report_col(275)-3, y, nationRelation->status_str() );
+		font_san.put( x+report_col(345)+10, y, nationRelation->should_attack ? (char*)_("Yes") : (char*)_("No") );
+		font_san.put( x+report_col(405)+7, y, nationRelation->trade_treaty ? (char*)_("Yes") : (char*)_("No") );
+		font_san.put( x+report_col(465), y, misc.format( (int) viewingNation->total_year_trade(nationRecno),2) );
 
 		if( config.show_ai_info )
 		{
-			font_san.put( x+510, y, misc.format(nationPtr->get_relation(info.viewing_nation_recno)->ai_relation_level) );
-			font_san.put( x+180, y, misc.format( (int) nationPtr->get_relation(info.viewing_nation_recno)->good_relation_duration_rating) );
+			font_san.put( x+report_col(465)+45, y, misc.format(nationPtr->get_relation(info.viewing_nation_recno)->ai_relation_level) );
+			font_san.put( x+report_col_centred(180, 185, 275), y, misc.format( (int) nationPtr->get_relation(info.viewing_nation_recno)->good_relation_duration_rating) );
 		}
 	}
 }
@@ -498,7 +501,7 @@ static void disp_nation_info()
 	Nation* viewingNation = nation_array[info.viewing_nation_recno];
 	NationRelation* nationRelation = viewingNation->get_relation(nationRecno);
 
-	int x1=REPORT_DET_X1+6, x2=REPORT_DET_X1+340, x3=REPORT_DET_X2-10;
+	int x1=REPORT_DET_X1+6, x2=REPORT_DET_VALUE_X, x3=REPORT_DET_X2-10;
 	int y=REPORT_DET_Y1+6;
 
 	//-------- display economic data ----------//
@@ -600,23 +603,23 @@ static void disp_nation_info()
 			nation_array[i]->disp_nation_color(x1, y+1);
 
 			font_san.put( x1+20, y, nation_array[i]->nation_name() );
-			font_san.put( x1+240, y, nationPtr->get_relation(i)->status_str() );
+			font_san.put( x1+report_col(240), y, nationPtr->get_relation(i)->status_str() );
 
 			if( nationPtr->get_relation(i)->trade_treaty )
 			{
-				font_san.put( x1+330, y, _("Trade Treaty") );
+				font_san.put( x1+report_col(330), y, _("Trade Treaty") );
 #if(defined(FRENCH))
 				font_san.put( x1+460, y, misc.format((int)nationPtr->total_year_trade(i),2) );
 #else
 				// German and US
-				font_san.put( x1+450, y, misc.format((int)nationPtr->total_year_trade(i),2) );
+				font_san.put( x1+report_col(450), y, misc.format((int)nationPtr->total_year_trade(i),2) );
 #endif
 			}
 
 			if( config.show_ai_info )
 			{
-				font_san.put( x1+500, y, nationPtr->get_relation(i)->ai_relation_level );
-				font_san.put( x1+530, y, (int) nationPtr->get_relation(i)->good_relation_duration_rating );
+				font_san.put( x1+report_col(450)+50, y, nationPtr->get_relation(i)->ai_relation_level );
+				font_san.put( x1+report_col(450)+80, y, (int) nationPtr->get_relation(i)->good_relation_duration_rating );
 			}
 
 			y+=16;

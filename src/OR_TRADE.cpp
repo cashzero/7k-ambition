@@ -48,29 +48,34 @@
 
 //------------- Define coordinations -----------//
 
-enum { CARAVAN_BROWSE_X1 = ZOOM_X1+6,
-		 CARAVAN_BROWSE_Y1 = ZOOM_Y1+6,
-		 CARAVAN_BROWSE_X2 = REPORT_X2-6,
-		 CARAVAN_BROWSE_Y2 = CARAVAN_BROWSE_Y1+220
-	  };
+#define CARAVAN_BROWSE_X1 (ZOOM_X1+6)
+#define CARAVAN_BROWSE_Y1 (ZOOM_Y1+6)
+#define CARAVAN_BROWSE_X2 (ZOOM_X2-6)
+#define CARAVAN_BROWSE_Y2 (CARAVAN_BROWSE_Y1+report_row(220))
 
-enum { REPORT_BUTTON_X1 = ZOOM_X1+8,
-		 REPORT_BUTTON_Y1 = CARAVAN_BROWSE_Y2+4,
-		 REPORT_BUTTON_WIDTH = 90,
-		 REPORT_BUTTON_Y2 = REPORT_BUTTON_Y1+20,
-		 REPORT_BUTTON_X_SPACE = 130,
-	};
+#define REPORT_BUTTON_X1 (ZOOM_X1+8)
+#define REPORT_BUTTON_Y1 (CARAVAN_BROWSE_Y2+4)
+#define REPORT_BUTTON_WIDTH 90
+#define REPORT_BUTTON_Y2 (REPORT_BUTTON_Y1+20)
 
-enum { FIRM_BROWSE_X1 = ZOOM_X1+6,
-		 FIRM_BROWSE_Y1 = REPORT_BUTTON_Y2+4,
-		 FIRM_BROWSE_X2 = REPORT_X2-6,
-		 FIRM_BROWSE_Y2 = REPORT_Y2-6,
-	  };
+#define FIRM_BROWSE_X1 (ZOOM_X1+6)
+#define FIRM_BROWSE_Y1 (REPORT_BUTTON_Y2+4)
+#define FIRM_BROWSE_X2 (ZOOM_X2-6)
+#define FIRM_BROWSE_Y2 (ZOOM_Y2-6)
+
+// Columns of the caravan and ship lists
+#define STOP_COLUMN(i)   report_col(160+60*(i))
+#define STOP_WIDTH       (report_col(60)-2)		// room for a stop's pick-up icons
+#define GOODS_COLUMN     report_col(340)
+
+// Each market's goods start under the Stock/Sales/Demand heading and take
+// GOODS_WIDTH each; a market wraps them onto more lines in a narrow report.
+#define FIRM_CONTENT_COLUMN report_col(185)
+#define GOODS_WIDTH 115
 
 //----------- Define static variables ----------//
 
 static VBrowseIF browse_caravan, browse_ship, browse_firm;
-static constexpr int GOODS_PER_LINE = 3;
 static char mode_unit, mode_firm;
 static short selected_unit_recno, selected_harbor_recno, unit_x, unit_y, browse_firm_recno, idle_caravans, idle_firms;
 static Button button_copy;
@@ -115,6 +120,7 @@ static int  detect_button();
 static void disp_button();
 static void	disp_total();
 static void put_stop_info(int x, int y, TradeStop* tradeStop);
+static int  goods_per_line();
 
 static int  sort_firm( const void *a, const void *b );
 static int  sort_unit( const void *a, const void *b );
@@ -151,12 +157,12 @@ void Info::disp_trade(int refreshFlag)
 #if(defined(FRENCH))
 	font_san.put( x+75 , y, "Hit Points" );
 #else
-	font_san.put( x+90 , y, _("Hit Points") );
+	font_san.put( x+report_col(90) , y, _("Hit Points") );
 #endif
-	font_san.put( x+160, y, _("Stop 1") );
-	font_san.put( x+220, y, _("Stop 2") );
-	font_san.put( x+280, y, _("Stop 3") );
-	font_san.put( x+340, y, _("Goods Carried") );
+	font_san.put( x+STOP_COLUMN(0), y, _("Stop 1") );
+	font_san.put( x+STOP_COLUMN(1), y, _("Stop 2") );
+	font_san.put( x+STOP_COLUMN(2), y, _("Stop 3") );
+	font_san.put( x+GOODS_COLUMN, y, _("Goods Carried") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -206,10 +212,11 @@ void Info::disp_trade(int refreshFlag)
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Location") );
-	font_san.put( x+185, y, _("Stock/Sales/Demand") );
+	font_san.put( x+FIRM_CONTENT_COLUMN, y, _("Stock/Sales/Demand") );
 	if( selected_unit_recno )
-		font_san.put( x+350, y, _("(In Range of Unit)") );
+		font_san.put( x+report_col(350), y, _("(In Range of Unit)") );
 
+	const int goodsPerLine = goods_per_line();
 	int rows = 1;
 	for( int i=1; i<=report_array2.size(); ++i )
 	{
@@ -217,7 +224,7 @@ void Info::disp_trade(int refreshFlag)
 		if( market )
 		{
 			const int count = MAX_MARKET_GOODS - market->free_slot_count();
-			rows = MAX(rows, (count + GOODS_PER_LINE - 1) / GOODS_PER_LINE);
+			rows = MAX(rows, (count + goodsPerLine - 1) / goodsPerLine);
 		}
 	}
 
@@ -515,7 +522,7 @@ static void disp_total()
 	if( mode_unit == BROWSE_CARAVAN )
 	{
 		snprintf( str, MAX_STR_LEN+1, _("*Idle Caravans: %s"), misc.format(idle_caravans) );
-		font_san.put( x+200, y, str );
+		font_san.put( x+report_col(200), y, str );
 	}
 
 	//-------- display firm total --------//
@@ -530,7 +537,7 @@ static void disp_total()
 	font_san.put( x, y, str );
 
 	snprintf( str, MAX_STR_LEN+1, _("*Idle Locations: %s"), misc.format(idle_firms) );
-	font_san.put( x+200, y, str );
+	font_san.put( x+report_col(200), y, str );
 }
 //----------- End of static function disp_total -----------//
 
@@ -868,22 +875,22 @@ static void put_caravan_rec(int recNo, int x, int y, int refreshFlag)
 	str += "/";
 	str += unitPtr->max_hit_points;
 
-	font_san.put( x+90 , y, str );
+	font_san.put( x+report_col(90) , y, str );
 
 	//------- display pick up type of each stop -------//
 
 	if( unitPtr->stop_defined_num >= 1 )
-		put_stop_info( x+160, y, unitPtr->stop_array );
+		put_stop_info( x+STOP_COLUMN(0), y, unitPtr->stop_array );
 
 	if( unitPtr->stop_defined_num >= 2 )
-		put_stop_info( x+220, y, unitPtr->stop_array+1 );
+		put_stop_info( x+STOP_COLUMN(1), y, unitPtr->stop_array+1 );
 
 	if( unitPtr->stop_defined_num >= 3 )
-		put_stop_info( x+280, y, unitPtr->stop_array+2 );
+		put_stop_info( x+STOP_COLUMN(2), y, unitPtr->stop_array+2 );
 
 	//------- display goods carried -------//
 
-	x += 340;
+	x += GOODS_COLUMN;
 
 	char *bitmapPtr;
 
@@ -948,7 +955,7 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 
 	font_san.put( x    , y, str );
 
-	x+=170;
+	x+=FIRM_CONTENT_COLUMN-15;
 
 	//---------- content info ----------//
 
@@ -957,13 +964,14 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 		FirmMarket* firmPtr2 = firmPtr->cast_to_FirmMarket();
 		MarketGoods* marketGoods = firmPtr2->market_goods_array;
 
+		const int goodsPerLine = goods_per_line();
 		const int startX = x;
 		int displayed = 0;
 		for( int i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
 		{
 			if( !marketGoods->raw_id && !marketGoods->product_raw_id )
 				continue;
-			if( displayed && displayed % GOODS_PER_LINE == 0 )
+			if( displayed && displayed % goodsPerLine == 0 )
 			{
 				x = startX;
 				y += 16;
@@ -989,7 +997,7 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 
 			font_san.put(x, y, str);
 
-			x+=100;
+			x+=GOODS_WIDTH-15;
 		}
 	}
 
@@ -1090,22 +1098,22 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 	str += unitPtr->max_hit_points;
 
 	font_san.put( x    , y, unitPtr->unit_name() );
-	font_san.put( x+90 , y, str );
+	font_san.put( x+report_col(90) , y, str );
 
 	//------- display pick up type of each stop -------//
 
 	if( unitPtr->stop_defined_num >= 1 )
-		put_stop_info( x+160, y, unitPtr->stop_array );
+		put_stop_info( x+STOP_COLUMN(0), y, unitPtr->stop_array );
 
 	if( unitPtr->stop_defined_num >= 2 )
-		put_stop_info( x+220, y, unitPtr->stop_array+1 );
+		put_stop_info( x+STOP_COLUMN(1), y, unitPtr->stop_array+1 );
 
 	if( unitPtr->stop_defined_num >= 3 )
-		put_stop_info( x+280, y, unitPtr->stop_array+2 );
+		put_stop_info( x+STOP_COLUMN(2), y, unitPtr->stop_array+2 );
 
 	//------- display goods carried -------//
 
-	x += 340;
+	x += GOODS_COLUMN;
 
 	char *bitmapPtr;
 
@@ -1147,7 +1155,7 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 //
 static void put_stop_info(int x, int y, TradeStop* tradeStop)
 {
-	int x2=x+58;
+	int x2=x+STOP_WIDTH;
 
 	//----- display the color of the stop ----//
 
@@ -1201,6 +1209,20 @@ static void put_stop_info(int x, int y, TradeStop* tradeStop)
 	}
 }
 //----------- End of static function put_stop_info -----------//
+
+
+//-------- Begin of static function goods_per_line --------//
+//
+// Return how many of a market's goods fit on one line of the firm list.
+//
+static int goods_per_line()
+{
+	int firstX = FIRM_BROWSE_X1+9+FIRM_CONTENT_COLUMN;
+	int lastX  = FIRM_BROWSE_X2-6-SCROLL_BAR_WIDTH-2;		// the right of a list row's text
+
+	return MAX(1, (lastX-firstX) / GOODS_WIDTH);
+}
+//----------- End of static function goods_per_line -----------//
 
 
 //------ Begin of function sort_firm ------//

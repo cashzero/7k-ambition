@@ -36,23 +36,22 @@
 
 //------------- Define coordinations -----------//
 
-enum { TOWN_BROWSE_X1 = ZOOM_X1+6,
-		 TOWN_BROWSE_Y1 = ZOOM_Y1+6,
-		 TOWN_BROWSE_X2 = REPORT_X2-6,
-		 TOWN_BROWSE_Y2 = TOWN_BROWSE_Y1+280
-	  };
+// Ambition::UserInterface::Report::Villages::Towns follows this layout.
 
-enum { POP_TOTAL_X1 = ZOOM_X1+6,
-		 POP_TOTAL_Y1 = TOWN_BROWSE_Y2+2,
-		 POP_TOTAL_X2 = REPORT_X2-6,
-		 POP_TOTAL_Y2 = POP_TOTAL_Y1+18,
-	  };
+#define TOWN_BROWSE_X1 (ZOOM_X1+6)
+#define TOWN_BROWSE_Y1 (ZOOM_Y1+6)
+#define TOWN_BROWSE_X2 (ZOOM_X2-6)
+#define TOWN_BROWSE_Y2 (TOWN_BROWSE_Y1+report_row(280))
 
-enum { FIRM_BROWSE_X1 = ZOOM_X1+6,
-		 FIRM_BROWSE_Y1 = POP_TOTAL_Y2+6,
-		 FIRM_BROWSE_X2 = REPORT_X2-6,
-		 FIRM_BROWSE_Y2 = REPORT_Y2-6,
-	  };
+#define POP_TOTAL_X1 (ZOOM_X1+6)
+#define POP_TOTAL_Y1 (TOWN_BROWSE_Y2+2)
+#define POP_TOTAL_X2 (ZOOM_X2-6)
+#define POP_TOTAL_Y2 (POP_TOTAL_Y1+18)
+
+#define FIRM_BROWSE_X1 (ZOOM_X1+6)
+#define FIRM_BROWSE_Y1 (POP_TOTAL_Y2+6)
+#define FIRM_BROWSE_X2 (ZOOM_X2-6)
+#define FIRM_BROWSE_Y2 (ZOOM_Y2-6)
 
 //----------- Define static variables ----------//
 
@@ -81,10 +80,10 @@ void Info::disp_town(int refreshFlag)
 	vga_back.d3_panel_up(TOWN_BROWSE_X1, TOWN_BROWSE_Y1, TOWN_BROWSE_X2, TOWN_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Village") );
-	font_san.put( x+150, y, _("Villagers") );
-	font_san.put( x+225, y, _("Peasants") );
-	font_san.put( x+295, y, _("Loyalty") );
-	font_san.put( x+355, y, _("Races") );
+	font_san.put( x+report_col(150), y, _("Villagers") );
+	font_san.put( x+report_col(225), y, _("Peasants") );
+	font_san.put( x+report_col(295), y, _("Loyalty") );
+	font_san.put( x+report_col(355), y, _("Races") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -109,14 +108,14 @@ void Info::disp_town(int refreshFlag)
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
 	font_san.put( x	 , y, _("Structure") );
-	font_san.put( x+140, y, _("Unit Cost") );
+	font_san.put( x+report_col(140), y, _("Unit Cost") );
 #if(defined(FRENCH))
 	font_san.put( x+237, y, "No. of Structures" );
 #else
-	font_san.put( x+217, y, _("No. of Structures") );
+	font_san.put( x+report_col(217), y, _("No. of Structures") );
 #endif
-	font_san.put( x+340, y, _("Yearly Expense") );
-	font_san.put( x+450, y, _("Yearly Income") );
+	font_san.put( x+report_col(340), y, _("Yearly Expense") );
+	font_san.put( x+report_col(450), y, _("Yearly Income") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -212,13 +211,13 @@ static void disp_total()
 
 		snprintf( str, MAX_STR_LEN+1, _("Total Villagers: %s"), misc.format(total_population) );
 
-		font_san.put( x+180, y, str );
+		font_san.put( x+report_col(180), y, str );
 
 		//-------------------------------//
 
 		snprintf( str, MAX_STR_LEN+1, _("Total Peasants: %s"), misc.format(total_peasant) );
 
-		font_san.put( x+360, y, str );
+		font_san.put( x+report_col(360), y, str );
 
 	}
 
@@ -237,7 +236,7 @@ static void disp_total()
 
 	snprintf( str, MAX_STR_LEN+1, _("Total Population: %s"), misc.format(viewNation->total_population + viewNation->total_human_count) );
 
-	font_san.put( x+360, y, str );
+	font_san.put( x+report_col(360), y, str );
 
 	//-------- display firm total ---------//
 
@@ -247,9 +246,9 @@ static void disp_total()
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y2-18, FIRM_BROWSE_X2, FIRM_BROWSE_Y2 );
 
 	font_san.put( x	 , y, _("Total") );
-	font_san.put( x+265, y, total_firm_count );
-	font_san.put( x+370, y, misc.format(total_firm_cost,2) );
-	font_san.put( x+470, y, misc.format(total_firm_income,2) );
+	font_san.put( x+report_col(217)+48, y, total_firm_count );
+	font_san.put( x+report_col(340)+30, y, misc.format(total_firm_cost,2) );
+	font_san.put( x+report_col(450)+20, y, misc.format(total_firm_income,2) );
 }
 //----------- End of static function disp_total -----------//
 
@@ -359,15 +358,15 @@ static void put_town_rec(int recNo, int x, int y, int refreshFlag)
 	font_san.put( x    , y, townPtr->town_name() );
 
 	if (!Ambition::Draw::villagesReportTownPopulations(y, townPtr->population, townPtr->jobless_population)) {
-		font_san.put( x+175, y, townPtr->population );
-		font_san.put( x+241, y, townPtr->jobless_population );
+		font_san.put( x+report_col(150)+25, y, townPtr->population );
+		font_san.put( x+report_col(225)+16, y, townPtr->jobless_population );
 	}
 
-	font_san.put( x+309, y, townPtr->average_loyalty() );
+	font_san.put( x+report_col(295)+14, y, townPtr->average_loyalty() );
 
 	//------- display race icons -------//
 
-	x += 350;
+	x += report_col(355)-5;
 
 	int i;
 	int iconSpacing = RACE_ICON_WIDTH+2;
@@ -443,10 +442,10 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 	int firmCount = firmInfo->nation_firm_count_array[info.viewing_nation_recno-1];
 
 	font_san.put( x    , y, _(firmInfo->name) );
-	font_san.put( x+155, y, misc.format(firmInfo->year_cost,2) );
-	font_san.put( x+265, y, firmCount );
-	font_san.put( x+370, y, misc.format(firmInfo->year_cost*firmCount,2) );
-	font_san.put( x+470, y, misc.format(firm_income_array[firmId-1], 2) );
+	font_san.put( x+report_col(140)+15, y, misc.format(firmInfo->year_cost,2) );
+	font_san.put( x+report_col(217)+48, y, firmCount );
+	font_san.put( x+report_col(340)+30, y, misc.format(firmInfo->year_cost*firmCount,2) );
+	font_san.put( x+report_col(450)+20, y, misc.format(firm_income_array[firmId-1], 2) );
 }
 //----------- End of static function put_firm_rec -----------//
 

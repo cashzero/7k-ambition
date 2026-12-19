@@ -1140,11 +1140,11 @@ void militaryReportCostLine(
 
   const auto rowArea = Ambition::UserInterface::Rectangle {
     .start = {
-      .left = Ambition::UserInterface::Report::AREA.start.left,
+      .left = Ambition::UserInterface::Report::area().start.left,
       .top = top,
     },
     .end = {
-      .left = Ambition::UserInterface::Report::AREA.end.left,
+      .left = Ambition::UserInterface::Report::area().end.left,
       .top = top + rowHeight,
     },
   };
@@ -1162,11 +1162,11 @@ void militaryReportTotalCost(
 
   const auto rowArea = Ambition::UserInterface::Rectangle {
     .start = {
-      .left = Ambition::UserInterface::Report::AREA.start.left,
+      .left = Ambition::UserInterface::Report::area().start.left,
       .top = top,
     },
     .end = {
-      .left = Ambition::UserInterface::Report::AREA.end.left,
+      .left = Ambition::UserInterface::Report::area().end.left,
       .top = top + rowHeight,
     },
   };

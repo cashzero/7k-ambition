@@ -36,27 +36,26 @@
 
 //------------- Define coordinations -----------//
 
-enum { NATION_BROWSE_X1 = ZOOM_X1+6,
-		 NATION_BROWSE_Y1 = ZOOM_Y1+6,
-		 NATION_BROWSE_X2 = REPORT_X2-6,
-		 NATION_BROWSE_Y2 = NATION_BROWSE_Y1+220,
-	 };
+// Ambition::UserInterface::Report::Rank::Scores follows this layout.
 
-enum { NATION_SCORE_X1 = ZOOM_X1+6,
-		 NATION_SCORE_Y1 = NATION_BROWSE_Y2+6,
-		 NATION_SCORE_X2 = REPORT_X2-6,
-		 NATION_SCORE_Y2 = NATION_SCORE_Y1+150,
-	 };
+#define NATION_BROWSE_X1 (ZOOM_X1+6)
+#define NATION_BROWSE_Y1 (ZOOM_Y1+6)
+#define NATION_BROWSE_X2 (ZOOM_X2-6)
+#define NATION_BROWSE_Y2 (NATION_BROWSE_Y1+report_row(220))
 
-enum { NATION_GOAL_X1 = ZOOM_X1+6,
-		 NATION_GOAL_Y1 = NATION_SCORE_Y2+6,
-		 NATION_GOAL_X2 = REPORT_X2-6,
-		 NATION_GOAL_Y2 = NATION_GOAL_Y1+110,
-	 };
+#define NATION_SCORE_X1 (ZOOM_X1+6)
+#define NATION_SCORE_Y1 (NATION_BROWSE_Y2+6)
+#define NATION_SCORE_X2 (ZOOM_X2-6)
+#define NATION_SCORE_Y2 (NATION_SCORE_Y1+report_row(150))
 
-enum { PLAY_TIME_X1 = ZOOM_X1+6,
-		 PLAY_TIME_X2 = REPORT_X2-6,
-	 };
+// The goals take the rest of the report above the playing time.
+#define NATION_GOAL_X1 (ZOOM_X1+6)
+#define NATION_GOAL_Y1 (NATION_SCORE_Y2+6)
+#define NATION_GOAL_X2 (ZOOM_X2-6)
+#define NATION_GOAL_Y2 (ZOOM_Y2-45)
+
+#define PLAY_TIME_X1 (ZOOM_X1+6)
+#define PLAY_TIME_X2 (ZOOM_X2-6)
 
 //----------- Define static variables ----------//
 
@@ -87,12 +86,12 @@ void Info::disp_rank(int refreshFlag)
 
 	vga_back.d3_panel_up(NATION_BROWSE_X1, NATION_BROWSE_Y1, NATION_BROWSE_X2, NATION_BROWSE_Y1+32 );
 
-	put_heading( J_L, x    , y, x+180, y+29, _("Kingdom") );
-	put_heading( J_C, x+180, y, x+264, y+29, _("Population") );
-	put_heading( J_L, x+264, y, x+332, y+29, _("Military") );
-	put_heading( J_L, x+332, y, x+406, y+29, _("Economy") );
-	put_heading( J_L, x+406, y, x+484, y+29, _("Reputation") );
-	put_heading( J_L, x+484, y, NATION_BROWSE_X2-20, y+29, _("Fryhtan Battling") );
+	put_heading( J_L, x    , y, x+report_col(180), y+29, _("Kingdom") );
+	put_heading( J_C, x+report_col(180), y, x+report_col(264), y+29, _("Population") );
+	put_heading( J_L, x+report_col(264), y, x+report_col(332), y+29, _("Military") );
+	put_heading( J_L, x+report_col(332), y, x+report_col(406), y+29, _("Economy") );
+	put_heading( J_L, x+report_col(406), y, x+report_col(484), y+29, _("Reputation") );
+	put_heading( J_L, x+report_col(484), y, NATION_BROWSE_X2-20, y+29, _("Fryhtan Battling") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -156,19 +155,19 @@ static void disp_score()
 		totalScore += rankScore;
 
 		font_san.put( x    , y, _(rankStrArray[i]) );
-		font_san.put( x+300, y, rankScore, 1 );
+		font_san.put( x+report_col(300), y, rankScore, 1 );
 	}
 
-	vga_back.bar( x, y, x+340, y+1, V_BLACK );
+	vga_back.bar( x, y, x+report_col(340), y+1, V_BLACK );
 	y+=4;
 
 	//-------- display thte total score --------//
 
 	font_san.put( x    , y+2, _("Total Score") );
-	font_san.put( x+300, y+2, totalScore, 1 );
+	font_san.put( x+report_col(300), y+2, totalScore, 1 );
 	y+=20;
 
-	vga_back.bar( x, y, x+340, y+1, V_BLACK );
+	vga_back.bar( x, y, x+report_col(340), y+1, V_BLACK );
 	y+=4;
 
 	//-------- display the final score ---------//
@@ -423,11 +422,11 @@ static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 
 	font_san.put( x+20, y, nationPtr->nation_name() );
 
-	font_san.put( x+210, y, info.get_rank_pos_str(1, nationRecno) );
-	font_san.put( x+270, y, info.get_rank_pos_str(2, nationRecno) );
-	font_san.put( x+352, y, info.get_rank_pos_str(3, nationRecno) );
-	font_san.put( x+435, y, info.get_rank_pos_str(4, nationRecno) );
-  	font_san.put( x+500, y, info.get_rank_pos_str(5, nationRecno) );
+	font_san.put( x+report_col_centred(210, 180, 264), y, info.get_rank_pos_str(1, nationRecno) );
+	font_san.put( x+report_col(264)+6, y, info.get_rank_pos_str(2, nationRecno) );
+	font_san.put( x+report_col(332)+20, y, info.get_rank_pos_str(3, nationRecno) );
+	font_san.put( x+report_col(406)+29, y, info.get_rank_pos_str(4, nationRecno) );
+  	font_san.put( x+report_col(484)+16, y, info.get_rank_pos_str(5, nationRecno) );
 }
 //----------- End of static function put_nation_rec -----------//
 

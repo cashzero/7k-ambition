@@ -35,11 +35,10 @@
 
 //------------- Define coordinations -----------//
 
-enum { SPY_BROWSE_X1 = ZOOM_X1+6,
-		 SPY_BROWSE_Y1 = ZOOM_Y1+6,
-		 SPY_BROWSE_X2 = REPORT_X2-6,
-		 SPY_BROWSE_Y2 = REPORT_Y2-6,
-	  };
+#define SPY_BROWSE_X1 (ZOOM_X1+6)
+#define SPY_BROWSE_Y1 (ZOOM_Y1+6)
+#define SPY_BROWSE_X2 (ZOOM_X2-6)
+#define SPY_BROWSE_Y2 (ZOOM_Y2-6)
 
 //----------- Define static variables ----------//
 
@@ -72,11 +71,11 @@ void Info::disp_spy(int refreshFlag)
 #else
 	// German and US
 	font_san.put( x	 , y, _("Spy Name") );
-	font_san.put( x+155, y, _("Cloak") );
-	font_san.put( x+205, y, _("Location") );
-	font_san.put( x+330, y, _("Skill") );
-	font_san.put( x+370, y, _("Loyalty") );
-	font_san.put( x+435, y, _("Action") );
+	font_san.put( x+report_col(155), y, _("Cloak") );
+	font_san.put( x+report_col(205), y, _("Location") );
+	font_san.put( x+report_col(330), y, _("Skill") );
+	font_san.put( x+report_col(370), y, _("Loyalty") );
+	font_san.put( x+report_col(435), y, _("Action") );
 #endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -227,11 +226,11 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 
 	//----------- display name -----------//
 
-	font_san.put( x+39, y, race_res[spyPtr->race_id]->get_name(spyPtr->name_id), 0, 185 );
+	font_san.put( x+39, y, race_res[spyPtr->race_id]->get_name(spyPtr->name_id), 0, x+report_col(155)+15 );
 
 	//------- display cloaked nation color ------//
 
-	int tx = x+170;
+	int tx = x+report_col(155)+15;
 
 	if( spyPtr->cloaked_nation_recno==0 )		// independent nation
 	{
@@ -279,11 +278,11 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 			str = "";
 	}
 
-	font_san.put( x+205, y, str );
+	font_san.put( x+report_col(205), y, str );
 
-	font_san.put( x+335, y, spyPtr->spy_skill );
-	font_san.put( x+385, y, spyPtr->spy_loyalty );
-	font_san.put( x+435, y, spyPtr->action_str() );
+	font_san.put( x+report_col(330)+5, y, spyPtr->spy_skill );
+	font_san.put( x+report_col(370)+15, y, spyPtr->spy_loyalty );
+	font_san.put( x+report_col(435), y, spyPtr->action_str() );
 }
 //----------- End of static function put_spy_rec -----------//
 
