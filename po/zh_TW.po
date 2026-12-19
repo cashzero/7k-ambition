@@ -122,6 +122,62 @@ msgstr "正在比較%s的王國%s"
 msgid "Compare %s's Kingdom%s"
 msgstr "比較%s的王國%s"
 
+#: src/ambition/7kaaInterface/market.cc:359
+msgid "Delivered in 30 days"
+msgstr "30 日進貨"
+
+#: src/ambition/7kaaInterface/market.cc:364
+msgid ""
+"Towns do not buy raw materials. Caravans take them from here to factories. "
+"Only deliveries from linked mines and factories count as delivered."
+msgstr ""
+"城鎮不會購買原料，由商隊從這裡載去工廠。只有連結的礦場和工廠直接送來的才算進貨。"
+
+#: src/ambition/7kaaInterface/market.cc:371
+msgid "Sold in 30 days"
+msgstr "30 日銷量"
+
+#: src/ambition/7kaaInterface/market.cc:375
+msgid "Monthly demand"
+msgstr "每月需求"
+
+#: src/ambition/7kaaInterface/market.cc:379
+msgid "Sales in 365 days"
+msgstr "365 日銷售額"
+
+#: src/ambition/7kaaInterface/market.cc:383
+msgid "Made from"
+msgstr "原料來源"
+
+#: src/ambition/7kaaInterface/market.cc:576
+msgid "Products"
+msgstr "製品"
+
+#: src/ambition/7kaaInterface/market.cc:576
+msgid "Raw Materials"
+msgstr "原料"
+
+#: src/ambition/7kaaInterface/market.cc:579
+msgid "Supply"
+msgstr "進貨"
+
+#: src/ambition/7kaaInterface/market.cc:580
+msgid "Sold"
+msgstr "銷量"
+
+#: src/ambition/7kaaInterface/market.cc:580
+msgid "Sold / Demand"
+msgstr "銷量 / 需求"
+
+#: src/ambition/7kaaInterface/market.cc:696
+#, c-format
+msgid "Can hire %d more"
+msgstr "可再雇 %d 隊"
+
+#: src/ambition/7kaaInterface/market.cc:791
+msgid "No goods in stock"
+msgstr "沒有存貨"
+
 #. TRANSLATORS: The name of the running mode.
 #: src/ambition/Ambition_config.cc:114
 msgid "classic"
@@ -10056,11 +10112,9 @@ msgstr "如果你現在點擊市場，就會看到有多少金錢流入你的國
 
 msgid ""
 "A Market can hold every type of Raw Material and Finished Good at once. "
-"Click the page number to see more goods. Supply a variety of Finished Goods "
-"to earn more money. "
+"Supply a variety of Finished Goods to earn more money. "
 msgstr ""
-"同一座市場可以同時存放所有種類的原料和成品。點擊頁碼即可查看其他商品。"
-"供應多種成品可以增加收入。"
+"同一座市場可以同時存放所有種類的原料和成品。供應多種成品可以增加收入。"
 
 msgid ""
 "This may be done either by Mining different Natural Resources and then "

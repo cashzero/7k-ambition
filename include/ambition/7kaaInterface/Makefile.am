@@ -7,6 +7,7 @@ noinst_HEADERS = \
   goods.hh \
   inn.hh \
   input.hh \
+  market.hh \
   menu.hh \
   polity.hh \
   population.hh \

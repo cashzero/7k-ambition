@@ -183,7 +183,7 @@ static MsgProcessFP msg_process_function_array[] =
 	&RemoteMsg::compare_remote_crc,
 	&RemoteMsg::ship_copy_route,
 	&RemoteMsg::firm_request_builder,
-	&RemoteMsg::market_switch_restock,
+	&RemoteMsg::market_set_restock,
 };
 
 //---------- Declare static functions ----------//
@@ -2998,11 +2998,11 @@ void RemoteMsg::firm_request_builder()
 // ------- End of function RemoteMsg::firm_request_builder ---------//
 
 
-// ------- Begin of function RemoteMsg::switch_restock ---------//
-void RemoteMsg::market_switch_restock()
+// ------- Begin of function RemoteMsg::market_set_restock ---------//
+void RemoteMsg::market_set_restock()
 {
 	err_when(id != MSG_F_MARKET_RESTOCK);
-	// packet structure : <firm recno>
+	// packet structure : <firm recno> <restock type>
 	short *shortPtr = (short *)data_buf;
 	if( validate_firm(*shortPtr) )
 	{
@@ -3011,7 +3011,7 @@ void RemoteMsg::market_switch_restock()
 		if(!firmMarket)
 			err_here();
 		else
-			firmMarket->switch_restock();
+			firmMarket->set_restock(shortPtr[1]);
 	}
 }
-// ------- End of function RemoteMsg::switch_restock ---------//
+// ------- End of function RemoteMsg::market_set_restock ---------//

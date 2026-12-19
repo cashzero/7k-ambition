@@ -9,6 +9,7 @@ lib7kaa_ambition_interface_a_SOURCES = \
   inn.cc \
   input.cc \
   lobby.cc \
+  market.cc \
   menu.cc \
   polity.cc \
   population.cc \

@@ -148,7 +148,7 @@ public:
 
 	int		is_raw_market();
 	int		is_retail_market();
-	void		switch_restock();
+	void		set_restock(int restockType);
 
 	//-------------- multiplayer checking codes ---------------//
 	virtual	uint8_t crc8();
@@ -161,8 +161,6 @@ public:
 	void		read_derived_record(FirmMarketGF *r);
 
 private:
-	void		put_market_info(int dispY1, int refreshFlag);
-	void 		disp_income(int dispY1, int refreshFlag);
 	void 		input_goods(int maxInputQty);
 	void 		set_next_output_firm();
 	void		update_trade_link();

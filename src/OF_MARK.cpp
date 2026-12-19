@@ -21,18 +21,9 @@
 //Filename    : OF_MARK.CPP
 //Description : Firm Market Place
 
-#include "ambition/7kaaInterface/building.hh"
-#include "ambition/7kaaInterface/draw.hh"
-#include "ambition/7kaaInterface/goods.hh"
+#include "ambition/7kaaInterface/market.hh"
 
-#include "OCONFIG.h"
 #include <OINFO.h>
-#include "OVGABUF.h"
-#include <vga_util.h>
-#include <OSTR.h>
-#include <OBUTTON.h>
-#include <OBUTT3D.h>
-#include <OFONT.h>
 #include <ORAWRES.h>
 #include <OTOWN.h>
 #include <ONATION.h>
@@ -42,9 +33,6 @@
 #include <OF_MINE.h>
 #include <OF_MARK.h>
 #include <OREMOTE.h>
-#include <OSE.h>
-#include <OMOUSE.h>
-#include "gettext.h"
 
 //------- define static vars -------//
 
@@ -74,14 +62,6 @@ static Point slot_point_array[] =
 	{ 28, 14 },
 };
 
-static Button3D button_hire_caravan;
-static constexpr int GOODS_PER_PAGE = 3;
-static Button button_clear_stock[GOODS_PER_PAGE];
-static Button button_next_page;
-static int displayed_market;
-static int goods_page;
-static int displayed_slots[GOODS_PER_PAGE];
-static Button   button_switch_restock;
 
 //--------- Begin of function FirmMarket::FirmMarket ---------//
 //
@@ -249,28 +229,7 @@ void FirmMarket::put_info(int refreshFlag)
 {
 	disp_basic_info(INFO_Y1, refreshFlag);
 
-	//--- only display market info if the player is allowed to trade with this market ---//
-
-	put_market_info(INFO_Y1+50, refreshFlag);
-
-	//------------------------------------------------//
-
-	if( !config.show_ai_info && nation_recno!=nation_array.player_recno )
-		return;
-
-	disp_income(INFO_Y1+209, refreshFlag );	  // 1-display income figure
-
-	if( refreshFlag == INFO_REPAINT )
-	{
-		button_hire_caravan.paint( INFO_X1, INFO_Y1+251, 'A', "HIRECARA" );
-
-		Ambition::Draw::buttonKeybind(GETKEY(KEYEVENT_FIRM_PATROL), button_hire_caravan);
-	}
-
-	if( can_hire_caravan() )
-		button_hire_caravan.enable();
-	else
-		button_hire_caravan.disable();
+	Ambition::Market::drawPanel(this, refreshFlag);
 }
 //----------- End of function FirmMarket::put_info -----------//
 
@@ -282,68 +241,7 @@ int FirmMarket::detect_info()
 	if( detect_basic_info() )
 		return 1;
 
-	if( button_next_page.detect() )
-	{
-		++goods_page;
-		info.disp();
-		return 1;
-	}
-
-	if( nation_recno != nation_array.player_recno )		// the following controls are only available for player's firms
-		return 0;
-
-	//----- detect clear stock buttons -------//
-
-	for( int row=0; row<GOODS_PER_PAGE; ++row )
-	{
-		if( button_clear_stock[row].detect() )
-		{
-			const int i = displayed_slots[row];
-			if( !remote.is_enable() )
-			{
-				clear_market_goods(i+1);
-				info.disp();
-			}
-			else
-			{
-				// message structure : <firm recno> <zero-based goods index>
-				short *shortPtr = (short *)remote.new_send_queue_msg(MSG_F_MARKET_SCRAP, sizeof(short)+sizeof(short) );
-				shortPtr[0] = firm_recno;
-				shortPtr[1] = i;
-			}
-			se_ctrl.immediate_sound("TURN_OFF");
-			return 1;
-		}
-	}
-
-	if( button_switch_restock.detect() )
-	{
-		if( !remote.is_enable() )
-		{
-			switch_restock();
-		}
-		else
-		{
-			// message structure : <firm recno>
-			short *shortPtr = (short *)remote.new_send_queue_msg(MSG_F_MARKET_RESTOCK, sizeof(short) );
-			shortPtr[0] = firm_recno;
-		}
-		se_ctrl.immediate_sound("TURN_OFF");
-		return 1;
-	}
-
-	//----- detect hire caravan button -------//
-
-	if( button_hire_caravan.detect(GETKEY(KEYEVENT_FIRM_PATROL)) )
-	{
-		hire_caravan(COMMAND_PLAYER);
-
-		Ambition::Building::playCaravanHireSound(this);
-
-		return 1;
-	}
-
-	return 0;
+	return Ambition::Market::detectPanel(this);
 }
 //----------- End of function FirmMarket::detect_info -----------//
 
@@ -407,182 +305,6 @@ short FirmMarket::hire_caravan(char remoteAction)
 		return 0;
 }
 //----------- End of function FirmMarket::hire_caravan -----------//
-
-
-//--------- Begin of function FirmMarket::put_market_info ---------//
-//
-void FirmMarket::put_market_info(int dispY1, int refreshFlag)
-{
-	static char lastNoTrade;
-
-	//--- only display market info if the player is allowed to trade with this market ---//
-
-	char noTrade;
-
-	if( nation_array.player_recno )
-		noTrade = nation_array[nation_recno]->get_relation(nation_array.player_recno)->trade_treaty==0;
-	else
-		noTrade = 0;		// the player has been destroyed
-
-	if( config.show_ai_info )
-		noTrade = 0;
-
-	if( lastNoTrade != noTrade )
-	{
-		lastNoTrade = noTrade;
-
-		if( refreshFlag == INFO_UPDATE )
-		{
-			info.disp();
-			return;
-		}
-	}
-
-	if( refreshFlag == INFO_REPAINT )
-	{
-		button_next_page.reset();
-		for( auto& button : button_clear_stock )
-			button.reset();
-	}
-
-	if( noTrade )
-	{
-		if( refreshFlag == INFO_REPAINT )
-		{
-			vga_util.d3_panel_up( INFO_X1, dispY1, INFO_X2, dispY1+51 );
-			font_san.put_paragraph( INFO_X1, dispY1+8, INFO_X2, dispY1+51, _("You're not permitted to trade with this market."), 4, 1, 1, Font::CENTER_JUSTIFY );
-		}
-
-		return;
-	}
-
-	//-----------------------------------------------------//
-
-	// Page through occupied slots only, raw materials first and then products,
-	// so goods keep their place whichever slot they arrived in. Clearing a row
-	// must use its original index.
-	if( refreshFlag == INFO_REPAINT )
-	{
-		const std::vector<int> slots = Ambition::Goods::stockedMarketSlots(this);
-		const int count = (int) slots.size();
-
-		const int pageCount = (count + GOODS_PER_PAGE - 1) / GOODS_PER_PAGE;
-		if( displayed_market != firm_recno || goods_page >= pageCount )
-			goods_page = 0;
-		displayed_market = firm_recno;
-
-		for( int row=0; row<GOODS_PER_PAGE; ++row )
-		{
-			const int index = goods_page * GOODS_PER_PAGE + row;
-			displayed_slots[row] = index < count ? slots[index] : -1;
-		}
-
-		if( pageCount > 1 )
-		{
-			String label;
-			label = goods_page + 1;
-			label += " / ";
-			label += pageCount;
-			label += "  >";
-			button_next_page.paint_text(INFO_X2-79, INFO_Y1+258, INFO_X2, INFO_Y1+282, label);
-		}
-	}
-
-	String str;
-	int y = dispY1;
-	for( int i=0; i<GOODS_PER_PAGE; ++i, y+=53 )
-	{
-		if( refreshFlag == INFO_REPAINT )
-			vga_util.d3_panel_up( INFO_X1, y, INFO_X2, y+51 );
-
-		if( displayed_slots[i] < 0 )
-			continue;
-
-		MarketGoods* marketGoods = market_goods_array + displayed_slots[i];
-		char* bitmapPtr;
-		if( marketGoods->raw_id )
-		{
-			str = _(raw_res[marketGoods->raw_id]->name);
-			bitmapPtr = raw_res.small_raw_icon(marketGoods->raw_id);
-		}
-		else if( marketGoods->product_raw_id )
-		{
-			str = raw_res.product_name(marketGoods->product_raw_id);
-			bitmapPtr = raw_res.small_product_icon(marketGoods->product_raw_id);
-		}
-		else
-		{
-			button_clear_stock[i].reset();
-			continue;
-		}
-
-		int x = INFO_X1+2;
-
-		if( refreshFlag == INFO_REPAINT )
-		{
-			vga_front.put_bitmap_trans( x+3, y+4, bitmapPtr );
-			font_san.put( x+19, y+4, str );
-
-			if( nation_recno == nation_array.player_recno )
-			{
-				button_clear_stock[i].paint_text( INFO_X2-46, y+2, INFO_X2-3, y+19, _("Clear") );	// Clear Stock
-				button_clear_stock[i].set_help_code( "MK_CLEAR" );
-			}
-		}
-
-		x+=3;
-		int ty=y+18;
-
-		str  = (int) marketGoods->stock_qty;
-		str += "/";
-		str += (int) max_stock_qty;
-
-		font_san.field( x, ty, _("Stock"), x+60, str, x+119, refreshFlag, "MK_STOCK" );
-
-		font_san.field( x, ty+16, _("Sales"), x+60, (int) marketGoods->sales_365days(), 2,
-							 x+104, refreshFlag, "MK_SALES" );
-
-		x+=105;
-
-		// ####### patch begin Gilbert 16/3 #########//
-		//font_san.field( x, ty+16, "Demand", x+70, (int) marketGoods->month_demand, 1,
-		//					 INFO_X2-2, refreshFlag, "MK_DEMAN" );
-		font_san.field( x, ty+16, _("Demand"), x+67, (int) marketGoods->month_demand, 1,
-							 INFO_X2-1, refreshFlag, "MK_DEMAN" );
-		// ####### patch end Gilbert 16/3 #########//
-	}
-}
-//----------- End of function FirmMarket::put_market_info -----------//
-
-
-const char *restocking_msg[] =
-{
-	N_("Any"),
-	N_("Factory"),
-	N_("Mine"),
-	N_("None"),
-};
-//--------- Begin of function FirmMarket::disp_income ---------//
-//
-// Display monthly expense information.
-//
-void FirmMarket::disp_income(int dispY1, int refreshFlag)
-{
-	if( refreshFlag == INFO_REPAINT )
-		vga_util.d3_panel_up( INFO_X1, dispY1, INFO_X2, dispY1+39 );
-
-	int x=INFO_X1+4, y=dispY1+4;
-
-	font_san.field( x, y, _("Yearly Income"), x+110, (int) income_365days(), 2, x+200, refreshFlag, "MK_INCOM" );
-	font_san.field( x, y+16, _("Restock From"), x+110, restocking_msg[restock_type], x+200, refreshFlag, "MK_RSTKF" );
-
-	if( nation_recno == nation_array.player_recno )
-	{
-		button_switch_restock.paint_text( INFO_X2-20, y+18, INFO_X2-3, y+36, ">" );	// change restocking
-		button_switch_restock.set_help_code( "MK_RSTKS" );
-	}
-}
-//----------- End of function FirmMarket::disp_income -----------//
 
 
 //------- Begin of function FirmMarket::draw -----------//
@@ -961,13 +683,18 @@ int FirmMarket::is_retail_market()
 //------ End of function FirmMarket::is_raw_market -----//
 
 
-//----- Begin of function FirmMarket::switch_restock -----//
+//------ Begin of function FirmMarket::set_restock -----//
 //
-void FirmMarket::switch_restock()
+// <int> restockType - where the market restocks from: RESTOCK_ANY,
+//                     RESTOCK_PRODUCT, RESTOCK_RAW or RESTOCK_NONE.
+//
+void FirmMarket::set_restock(int restockType)
 {
-	if( ++restock_type > RESTOCK_NONE )
-		restock_type = RESTOCK_ANY;
+	if( restockType < RESTOCK_ANY || restockType > RESTOCK_NONE )
+		return;
+
+	restock_type = restockType;
 	if( firm_array.selected_recno == firm_recno )
 		info.disp();
 }
-//------ End of function FirmMarket::switch_restock -----//
+//------ End of function FirmMarket::set_restock -----//

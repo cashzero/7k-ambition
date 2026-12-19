@@ -316,7 +316,7 @@ public:
 
 	void	caravan_copy_route();
 	void	firm_request_builder();
-	void	market_switch_restock();
+	void	market_set_restock();
 };
 
 //----------- Define class Remote -----------//
