@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/tooltip.hh"
+#include "ambition/7kaaInterface/trade_stop.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <OVGA.h>
@@ -31,9 +32,7 @@
 #include <OHELP.h>
 #include <OMOUSE.h>
 #include <OCONFIG.h>
-#include <OIMGRES.h>
 #include <ORAWRES.h>
-#include <OPOWER.h>
 #include <OFONT.h>
 #include <OBUTTON.h>
 #include <OBUTT3D.h>
@@ -43,7 +42,6 @@
 #include <ONATION.h>
 #include <OF_MINE.h>
 #include <OF_FACT.h>
-#include <OBUTTCUS.h>
 #include <OSE.h>
 #include <OF_HARB.h>
 #include "gettext.h"
@@ -58,13 +56,7 @@ static short  	   	unit_disp_y1, unit_info_disp_y1, stop_disp_y1;
 static Button3D		button_unload_all;
 static ButtonGroup	button_mode(2);
 static Button			button_auto_trade;
-static Button 			button_set_stop[MAX_STOP_FOR_SHIP];
-static Button 			button_go_stop[MAX_STOP_FOR_SHIP];
-static Button 			button_cancel_stop[MAX_STOP_FOR_SHIP];
 //static Button			button_select_attack;
-static ButtonCustom	button_select_array[MAX_STOP_FOR_SHIP][MAX_GOODS_SELECT_BUTTON];
-
-static void				i_disp_marine_select_button(ButtonCustom *button, int repaintBody);
 
 //--------- Begin of function UnitMarine::disp_info ---------//
 //
@@ -562,9 +554,7 @@ void UnitMarine::disp_unit_info(int dispY1, int refreshFlag)
 //
 void UnitMarine::disp_goods_menu(int dispY1, int refreshFlag)
 {
-	disp_stop(dispY1, refreshFlag);
-
-	disp_goods(dispY1+180, refreshFlag);
+	Ambition::TradeStops::drawShipPanel(this, dispY1, refreshFlag);
 }
 //----------- End of function UnitMarine::disp_goods_menu -----------//
 
@@ -573,265 +563,9 @@ void UnitMarine::disp_goods_menu(int dispY1, int refreshFlag)
 //
 void UnitMarine::detect_goods_menu()
 {
-	detect_stop();
+	Ambition::TradeStops::detectShipPanel(this);
 }
 //---------- End of function UnitMarine::detect_goods_menu ----------//
-
-
-//--------- Begin of function UnitMarine::disp_stop ---------//
-//
-void UnitMarine::disp_stop(int dispY1, int refreshFlag)
-{
-//###### begin trevor 3/10 #######//
-
-	if(refreshFlag!=INFO_REPAINT && refreshFlag!=INFO_UPDATE)
-		return;
-
-	int 	i, x=INFO_X1, y=dispY1, needRefresh;
-	Firm	*firmPtr;
-	static short last_firm_recno_array[MAX_STOP_FOR_CARAVAN];
-
-	for(i=0 ; i<MAX_STOP_FOR_CARAVAN ; i++, y+=60)
-	{
-		//---- compare with the previous display and see if an update is needed ----//
-
-		if( refreshFlag==INFO_REPAINT )
-		{
-			needRefresh = 1;
-		}
-		else if( last_firm_recno_array[i] != stop_array[i].firm_recno )
-		{
-			needRefresh = 1;
-		}
-
-		last_firm_recno_array[i] = stop_array[i].firm_recno;
-
-		//----------------------------------------//
-
-		if( !stop_array[i].firm_recno ||
-			 firm_array.is_deleted(stop_array[i].firm_recno) )
-		{
-			if( refreshFlag == INFO_REPAINT )
-			{
-				vga_util.d3_panel_up(x, y, INFO_X2, y+58);
-#if(defined(FRENCH))
-				button_set_stop[i].paint_text( x+4, y+37, x+90, y+56, "Faire Escale" );
-#else
-				button_set_stop[i].paint_text( x+4, y+37, x+80, y+56, _("Set Stop") );
-#endif
-			}
-		}
-		else
-		{
-			if( refreshFlag == INFO_REPAINT )
-			{
-				vga_util.d3_panel_up(x, y, INFO_X2, y+58);
-
-				//-------- display name of the stop --------//
-
-				firmPtr = firm_array[ stop_array[i].firm_recno ];
-				nation_array[firmPtr->nation_recno]->disp_nation_color(x+4, y+4);
-				font_san.put(x+20, y+4, firmPtr->firm_name());
-				font_san.put(x+4, y+19, _("Pick up:"));
-
-#if(defined(FRENCH))
-				button_set_stop[i].paint_text( x+4, y+37, x+90, y+56, "Faire Escale" );
-#else
-				button_set_stop[i].paint_text( x+4, y+37, x+80, y+56, _("Set Stop") );
-#endif
-
-				button_set_stop[i].set_help_code( "SSETSTOP" );
-
-#if(defined(FRENCH))
-				button_go_stop[i].paint_text( x+94, y+37, x+180, y+56, "Voir Escale" );
-#else
-				button_go_stop[i].paint_text( x+84, y+37, x+180, y+56, _("View Stop") );
-#endif
-				button_go_stop[i].set_help_code( "SGOSTOP" );
-
-				button_cancel_stop[i].paint_text( x+184, y+37, INFO_X2-4, y+56, "X" );
-				button_cancel_stop[i].set_help_code( "SDELSTOP" );
-			}
-
-			disp_goods_select_button(i, y+1, refreshFlag);
-		}
-	}
-//###### end trevor 3/10 #######//
-}
-//---------- End of function UnitMarine::disp_stop ----------//
-
-
-//------ Begin of function UnitMarine::disp_goods_select_button -------//
-//
-void UnitMarine::disp_goods_select_button(int stopNum, int dispY1, int refreshFlag)
-{
-	if(refreshFlag!=INFO_REPAINT && refreshFlag!=INFO_UPDATE)
-		return;
-
-	#define SHIFT_X_OFFSET	73
-	#define SELECT_BUTTON_WIDTH	16
-	#define SELECT_BUTTON_HEIGHT	16
-
-	ShipStop	*stopPtr = &stop_array[stopNum];
-	Firm *harborPtr = firm_array[stopPtr->firm_recno];
-
-	int  x=INFO_X1+SHIFT_X_OFFSET, y=dispY1+17, x1, pick_up_goods = 0;
-	char *pickUpArray = stopPtr->pick_up_array;
-	char isPush;
-
-	//###### begin trevor 3/10 #######//
-
-	for(int i=1 ;i<=MAX_PICK_UP_GOODS; ++i, pickUpArray++)
-	{
-		int rawId = i;
-		if( rawId < 1 || rawId > MAX_RAW )
-			rawId = 0;
-		int productId = i-MAX_RAW;
-		if( productId < 1 || productId > MAX_PRODUCT )
-			productId = 0;
-
-		int stock = -1;
-
-		for(int j=harborPtr->linked_firm_count-1; j>=0 && stock<0; --j)
-		{
-			err_when(firm_array.is_deleted(harborPtr->linked_firm_array[j]));
-			Firm *firmPtr = firm_array[harborPtr->linked_firm_array[j]];
-			if( FirmMarket *firmMarket = firmPtr->cast_to_FirmMarket() )
-			{
-				MarketGoods *marketGoods;
-				if( rawId )
-				{
-					marketGoods = firmMarket->market_raw_array[rawId-1];
-					err_when( marketGoods && marketGoods->raw_id != rawId );
-				}
-				else if( productId )
-				{
-					marketGoods = firmMarket->market_product_array[productId-1];
-					err_when( marketGoods && marketGoods->product_raw_id != productId );
-				}
-				else
-				{
-					err_here();
-					marketGoods = NULL;
-				}
-
-				if( marketGoods )
-				{
-					stock = (int) marketGoods->stock_qty;
-				}
-			}
-			else if( FirmMine *firmMine = firmPtr->cast_to_FirmMine() )
-			{
-				if( rawId && firmMine->raw_id == rawId )
-				{
-					stock = (int) firmMine->stock_qty;
-				}
-			}
-			else if( FirmFactory *firmFactory = firmPtr->cast_to_FirmFactory() )
-			{
-				if( productId && firmFactory->product_raw_id == productId )
-				{
-					stock = (int) firmFactory->stock_qty;
-				}
-				//else if( rawId && firmFactory->product_raw_id == rawId )
-				//{
-				//	stock = (int) firmFactory->raw_stock_qty;
-				//}
-			}
-		}
-
-		x1 = x + i*SELECT_BUTTON_WIDTH;
-
-		if( stock >= 0 )
-		{
-			isPush = stopPtr->pick_up_array[i-1];
-			err_when(isPush && (stopPtr->pick_up_type==AUTO_PICK_UP || stopPtr->pick_up_type==NO_PICK_UP));
-
-			button_select_array[stopNum][i].paint(x1, y, x1+SELECT_BUTTON_WIDTH,
-				y+SELECT_BUTTON_HEIGHT, i_disp_marine_select_button, ButtonCustomPara(this, i),
-				0, isPush); // 0 for inelastic
-			pick_up_goods++;
-		}
-		else
-		{
-			vga_util.blt_buf( x1, y, x1+SELECT_BUTTON_WIDTH, y+SELECT_BUTTON_HEIGHT, 0 );
-		}
-	}
-
-	//---------------- draw the buttons for auto_pick_up and no_pick_up -------------//
-
-	if( pick_up_goods>1 )
-	{
-		x1 = x;
-		isPush = (stopPtr->pick_up_type==AUTO_PICK_UP);
-		button_select_array[stopNum][AUTO_PICK_UP].paint(x1, y, x1+SELECT_BUTTON_WIDTH,
-			y+SELECT_BUTTON_HEIGHT, i_disp_marine_select_button, ButtonCustomPara(this, AUTO_PICK_UP),
-			0, isPush); // 0 for inelastic
-
-		x1 = x+SELECT_BUTTON_WIDTH*NO_PICK_UP;
-		button_select_array[stopNum][NO_PICK_UP].paint(x1, y, x1+SELECT_BUTTON_WIDTH,
-			y+SELECT_BUTTON_HEIGHT, i_disp_marine_select_button, ButtonCustomPara(this, NO_PICK_UP));
-	}
-	else
-	{
-		x1 = x;
-		vga_util.blt_buf( x1, y, x1+SELECT_BUTTON_WIDTH, y+SELECT_BUTTON_HEIGHT, 0 );
-
-		x1 = x+SELECT_BUTTON_WIDTH*NO_PICK_UP;
-		vga_util.blt_buf( x1, y, x1+SELECT_BUTTON_WIDTH, y+SELECT_BUTTON_HEIGHT, 0 );
-	}
-
-	//###### end trevor 3/10 #######//
-}
-//---------- End of function UnitMarine::disp_goods_select_button ----------//
-
-
-//--------- Begin of function UnitMarine::detect_stop ---------//
-//
-void UnitMarine::detect_stop()
-{
-	int i, x=INFO_X1, y=INFO_Y1+54+25;
-
-	for( i=0 ; i<MAX_STOP_FOR_SHIP ; i++, y+=38 )
-	{
-		if( button_set_stop[i].detect() && is_own() )
-			power.issue_command( COMMAND_SET_SHIP_STOP, sprite_recno, i+1 );		// i+1 - stop id., passed as a parameter of the command
-
-		if(i>=stop_defined_num)
-			continue;
-
-		if(button_cancel_stop[i].detect())
-		{
-			if(is_visible())
-			{
-				del_stop(i+1, COMMAND_PLAYER);
-				// ##### begin Gilbert 25/9 ######//
-				se_ctrl.immediate_sound("TURN_ON");
-				// ##### end Gilbert 25/9 ######//
-			}
-		}
-
-		for(int b=0; b<MAX_GOODS_SELECT_BUTTON; ++b)
-		{
-			if(button_select_array[i][b].detect())
-			{
-				// ###### begin Gilbert 25/9 #######//
-				se_ctrl.immediate_sound( 
-					button_select_array[i][b].elastic_flag || button_select_array[i][b].pushed_flag ?
-					(char*)"TURN_ON" : (char*)"TURN_OFF");
-				// ###### end Gilbert 25/9 #######//
-				set_stop_pick_up(i+1, b, COMMAND_PLAYER); // b = 1 - MAX_PICK_UP_GOODS
-			}
-		}
-
-		if( button_go_stop[i].detect() )
-		{
-			Firm* firmPtr = firm_array[stop_array[i].firm_recno];
-			world.go_loc(firmPtr->center_x, firmPtr->center_y);
-		}
-	}
-}
-//---------- End of function UnitMarine::detect_stop ----------//
 
 
 //--------- Begin of function UnitMarine::set_stop_pick_up ---------//
@@ -941,123 +675,9 @@ void UnitMarine::set_stop_pick_up(int stopId, int newPickUpType, int remoteActio
 		break;
 	}
 
-	if( unit_array.selected_recno == sprite_recno )
-	{
-		if(nation_recno==nation_array.player_recno || config.show_ai_info)
-		{
-			int y=INFO_Y1+54;
-			UnitInfo* unitInfo = unit_res[unit_id];
-			if( unitInfo->carry_unit_capacity && unitInfo->carry_goods_capacity )
-				y+=25;
-
-			disp_stop(y, INFO_UPDATE);
-		}
-	}
+	// The stop panel shows the change when the info pane next updates.
 }
 //---------- End of function UnitMarine::set_stop_pick_up ----------//
-
-
-//--------- Begin of function UnitMarine::disp_goods ---------//
-//
-void UnitMarine::disp_goods(int dispY1, int refreshFlag)
-{
-	if( refreshFlag == INFO_REPAINT )
-		vga_util.d3_panel_up( INFO_X1, dispY1, INFO_X2, dispY1+42 );
-
-	int	x=INFO_X1+20, y=dispY1+5;
-	String str;
-
-	int i;
-	for(i=0; i<MAX_RAW; i++, x+=60)
-	{
-		vga_front.d3_panel_up( x, y, x+RAW_SMALL_ICON_WIDTH+5, y+RAW_SMALL_ICON_HEIGHT+5 );
-
-		raw_res.put_small_raw_icon( x+3, y+3, i+1 );
-
-		font_san.disp( x+25, y+2, raw_qty_array[i], 1, x+59 );
-	}
-
-	x =INFO_X1+20;
-	y+=19;
-
-	for( i=0; i<MAX_PRODUCT; i++, x+=60)
-	{
-		vga_front.d3_panel_up( x, y, x+RAW_SMALL_ICON_WIDTH+5, y+RAW_SMALL_ICON_HEIGHT+5 );
-
-		raw_res.put_small_product_icon( x+3, y+3, i+1 );
-
-		font_san.disp( x+25, y+2, product_raw_qty_array[i], 1, x+59 );
-	}
-}
-//---------- End of function UnitMarine::disp_goods ----------//
-
-
-//---------- begin static function i_disp_marine_select_button ---------------//
-
-static void i_disp_marine_select_button(ButtonCustom *button, int repaintBody)
-{
-	int x1 = button->x1;
-	int y1 = button->y1;
-	int x2 = button->x2;
-	int y2 = button->y2;
-	int shift;
-
-	//------------- modify x1,y1, x2,y2 to the button body ---------------//
-	if(button->pushed_flag)
-	{
-		int colorDown = Vga::active_buf->color_down;		// change the color of the body area to yellow to highlight the change
-		Vga::active_buf->color_down = (char) V_YELLOW;
-
-		Vga::active_buf->d3_panel_down(x1, y1, x2, y2);
-
-		Vga::active_buf->color_down = (char) colorDown;
-
-		x1++;
-		y1++;
-		shift = 2;
-	}
-	else
-	{
-		Vga::active_buf->d3_panel_up(x1, y1, x2, y2);
-		x2--;
-		y2--;
-		shift = 3;
-	}
-
-	//-------------- put goods icon ---------------//
-
-	int id = button->custom_para.value;
-	const char *iconName=NULL;
-
-	int x = x1+shift;
-	int y = y1+shift;
-
-	if(id==AUTO_PICK_UP)
-	{
-		iconName = "AUTOPICK";
-	}
-	else if(id==NO_PICK_UP)
-	{
-		iconName = "NOPICK";
-	}
-	else if(id>=PICK_UP_RAW_FIRST && id<=PICK_UP_RAW_LAST)
-	{
-		raw_res.put_small_raw_icon( x, y, id-PICK_UP_RAW_FIRST+1 );
-	}
-	else if(id>=PICK_UP_PRODUCT_FIRST && id<=PICK_UP_PRODUCT_LAST)
-	{
-		raw_res.put_small_product_icon( x, y, id-PICK_UP_PRODUCT_FIRST+1 );
-	}
-	else
-		err_here();
-
-	if( iconName )
-	{
-		help.set_help( x, y, x+9, y+9, iconName );
-		Vga::active_buf->put_bitmap_trans( x, y, image_icon.get_ptr(iconName) );
-	}
-}
-//---------- end static function i_disp_marine_select_button ---------------//
 
 
 //---------- Begin of function UnitMarine::fix_attack_info ----------//

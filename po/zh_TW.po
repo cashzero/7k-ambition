@@ -122,61 +122,81 @@ msgstr "正在比較%s的王國%s"
 msgid "Compare %s's Kingdom%s"
 msgstr "比較%s的王國%s"
 
-#: src/ambition/7kaaInterface/market.cc:359
+#: src/ambition/7kaaInterface/market.cc:344
 msgid "Delivered in 30 days"
 msgstr "30 日進貨"
 
-#: src/ambition/7kaaInterface/market.cc:364
+#: src/ambition/7kaaInterface/market.cc:349
 msgid ""
 "Towns do not buy raw materials. Caravans take them from here to factories. "
 "Only deliveries from linked mines and factories count as delivered."
 msgstr ""
 "城鎮不會購買原料，由商隊從這裡載去工廠。只有連結的礦場和工廠直接送來的才算進貨。"
 
-#: src/ambition/7kaaInterface/market.cc:371
+#: src/ambition/7kaaInterface/market.cc:356
 msgid "Sold in 30 days"
 msgstr "30 日銷量"
 
-#: src/ambition/7kaaInterface/market.cc:375
+#: src/ambition/7kaaInterface/market.cc:360
 msgid "Monthly demand"
 msgstr "每月需求"
 
-#: src/ambition/7kaaInterface/market.cc:379
+#: src/ambition/7kaaInterface/market.cc:364
 msgid "Sales in 365 days"
 msgstr "365 日銷售額"
 
-#: src/ambition/7kaaInterface/market.cc:383
+#: src/ambition/7kaaInterface/market.cc:368
 msgid "Made from"
 msgstr "原料來源"
 
-#: src/ambition/7kaaInterface/market.cc:576
+#: src/ambition/7kaaInterface/market.cc:561
 msgid "Products"
 msgstr "製品"
 
-#: src/ambition/7kaaInterface/market.cc:576
+#: src/ambition/7kaaInterface/market.cc:561
 msgid "Raw Materials"
 msgstr "原料"
 
-#: src/ambition/7kaaInterface/market.cc:579
+#: src/ambition/7kaaInterface/market.cc:564
 msgid "Supply"
 msgstr "進貨"
 
-#: src/ambition/7kaaInterface/market.cc:580
+#: src/ambition/7kaaInterface/market.cc:565
 msgid "Sold"
 msgstr "銷量"
 
-#: src/ambition/7kaaInterface/market.cc:580
+#: src/ambition/7kaaInterface/market.cc:565
 msgid "Sold / Demand"
 msgstr "銷量 / 需求"
 
-#: src/ambition/7kaaInterface/market.cc:696
+#: src/ambition/7kaaInterface/market.cc:679
 #, c-format
 msgid "Can hire %d more"
 msgstr "可再雇 %d 隊"
 
-#: src/ambition/7kaaInterface/market.cc:791
+#: src/ambition/7kaaInterface/market.cc:774
+#: src/ambition/7kaaInterface/trade_stop.cc:1063
 msgid "No goods in stock"
 msgstr "沒有存貨"
+
+#: src/ambition/7kaaInterface/trade_stop.cc:455
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] "已指定 %d 種"
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1100
+msgid "Stock here"
+msgstr "此站存量"
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1130
+msgid "Cargo"
+msgstr "載貨"
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1134
+#, c-format
+msgid "Max %d each"
+msgstr "每種上限 %d"
 
 #. TRANSLATORS: The name of the running mode.
 #: src/ambition/Ambition_config.cc:114
@@ -401,9 +421,17 @@ msgstr ""
 "存檔版本：v%s。\n"
 "目前版本：v%s。"
 
-#: src/ambition/Ambition_trade.cc:148
+#: src/ambition/Ambition_trade.cc:150
 msgid "Caravan is idle."
 msgstr "商隊閒置中。"
+
+#: src/ambition/Ambition_trade.cc:170
+msgid "Clone Caravan"
+msgstr "複製商隊"
+
+#: src/ambition/Ambition_trade.cc:171
+msgid "Same route again"
+msgstr "同樣路線再派一隊"
 
 #. TRANSLATORS: … Your config.txt file can be found here: <config
 #. * directory path and path separator>config.txt …
@@ -586,6 +614,7 @@ msgstr "銅"
 msgid "Iron"
 msgstr "鐵"
 
+#: src/ambition/7kaaInterface/trade_stop.cc:1144
 #: src/ambition/Ambition_vga.cc:1038
 msgid "Empty"
 msgstr "空"
@@ -8526,12 +8555,13 @@ msgstr "附近有敵人"
 msgid "Spy Cloak:"
 msgstr "間諜偽裝："
 
-#: src/OU_CARA.cpp:170 src/OU_CARA.cpp:191 src/OU_MARIF.cpp:615
-#: src/OU_MARIF.cpp:635
+#: src/ambition/7kaaInterface/trade_stop.cc:1034
 msgid "Set Stop"
 msgstr "設定停靠站"
 
-#: src/OU_CARA.cpp:186 src/OU_MARIF.cpp:630
+#: src/ambition/7kaaInterface/trade_stop.cc:710
+#: src/ambition/7kaaInterface/trade_stop.cc:821
+#: src/ambition/7kaaInterface/trade_stop.cc:1060
 msgid "Pick up:"
 msgstr "取貨："
 
@@ -11847,6 +11877,7 @@ msgstr "放棄間諜身分"
 msgid "This causes the spy to give up his spy identity. "
 msgstr "讓這名間諜放棄他的間諜身分。"
 
+#: src/ambition/7kaaInterface/trade_stop.cc:448
 msgid "Automatic"
 msgstr "自動"
 
@@ -11855,6 +11886,7 @@ msgid ""
 "surplus goods from this market or harbor. "
 msgstr "設定此項後，你的商隊與船隻會自動從這個市場或港口取走剩餘的貨物。"
 
+#: src/ambition/7kaaInterface/trade_stop.cc:451
 msgid "Nothing"
 msgstr "不取貨"
 

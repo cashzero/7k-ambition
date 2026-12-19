@@ -15,5 +15,6 @@ noinst_HEADERS = \
   serialisation.hh \
   spy.hh \
   tooltip.hh \
+  trade_stop.hh \
   unit.hh \
   # end

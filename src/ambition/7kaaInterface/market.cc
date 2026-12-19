@@ -149,19 +149,9 @@ int listTop() {
   return Ambition::UserInterface::infoPaneContents().start.top + 52;
 }
 
-/**
- * The top of the Hire Caravan button: the lower button row of the pane, as
- * for the Caravan's Clone button, or near the bottom of the stretched pane in
- * 1080p.
- */
+/** The top of the Hire Caravan button, where the Caravan's Clone button is. */
 int hireButtonTop() {
-  if (VideoLayout::fullHDEnabled()) {
-    return INFO_EXTENDED_Y2
-      - Ambition::UserInterface::BUTTON_SIZE_WITH_SHADOW.height
-      - 5;
-  }
-
-  return Ambition::UserInterface::lowerButtonRow().start.top;
+  return Ambition::UserInterface::bottomButtonRow().start.top;
 }
 
 int textTop(

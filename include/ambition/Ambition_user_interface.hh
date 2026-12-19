@@ -585,6 +585,28 @@ inline Rectangle lowerButtonRow() {
   );
 }
 
+/**
+ * The row for a button at the bottom of the info pane: the lower button row,
+ * or near the bottom of the pane where 1080p stretches it down the sidebar.
+ */
+inline Rectangle bottomButtonRow() {
+  const auto row = lowerButtonRow();
+  if (!VideoLayout::fullHDEnabled()) {
+    return row;
+  }
+
+  const auto stretchedPaneBottom = infoPaneContents().end.top
+    + VideoLayout::game.height
+    - VideoLayout::classic.height;
+  return Rectangle::fromPixel(
+    {
+      row.start.left,
+      stretchedPaneBottom - BUTTON_SIZE_WITH_SHADOW.height - 5,
+    },
+    row.size()
+  );
+}
+
 inline Rectangle assassinationButton() {
   return lowerButtonRow().internal(
     BUTTON_SIZE_WITH_SHADOW,

@@ -5,6 +5,7 @@ src/ambition/7kaaInterface/inn.cc
 src/ambition/7kaaInterface/lobby.cc
 src/ambition/7kaaInterface/market.cc
 src/ambition/7kaaInterface/score.cc
+src/ambition/7kaaInterface/trade_stop.cc
 src/ambition/Ambition_config.cc
 src/ambition/Ambition_control.cc
 src/ambition/Ambition_loyalty.cc

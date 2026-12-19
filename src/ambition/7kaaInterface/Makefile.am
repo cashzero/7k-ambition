@@ -17,6 +17,7 @@ lib7kaa_ambition_interface_a_SOURCES = \
   serialisation.cc \
   spy.cc \
   tooltip.cc \
+  trade_stop.cc \
   unit.cc \
   # end
 

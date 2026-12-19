@@ -187,11 +187,6 @@ public:
 	void	read_derived_record(UnitCaravanGF *r);
 
 private:
-	void 	disp_stop(int dispY1, int refreshFlag);
-	void	detect_stop();
-	void	disp_goods(int dispY1, int refreshFlag);
-	void	disp_goods_select_button(int stopNum, int dispY1, int refreshFlag);
-
 	int 	get_next_stop_id(int curStopId=MAX_STOP_FOR_CARAVAN);
 
 	//-------- for mine ----------//
