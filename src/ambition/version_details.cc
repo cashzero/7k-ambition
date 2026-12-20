@@ -24,15 +24,31 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_ADDED,
         .items = {
-          _("Resting the mouse on a loyalty value now shows a tooltip explaining it: each thing raising or lowering the target loyalty, how quickly loyalty will move towards it, and warnings such as an empty treasury or no food.  This works for units, Generals in Forts and Seats of Power, Soldiers and workers in buildings, units on Ships, Spies, and each race in a Town.  Tooltips do not pause the game, work in multiplayer, and are turned off along with Help in the options."),
-          _("Resting the mouse on a Town's \"Goods supplied\" now shows where its quality of life comes from: the goods its people want each month, what each linked Market supplies, the kinds of goods missing, and its effect on loyalty and population growth."),
-          _("Added a Traditional Chinese translation."),
+          _("Added hover tooltips to loyalty values."),
+          _("Added a hover tooltip to Town \"Goods supplied\"."),
+          _("Added hover tooltips to Food and Treasury."),
+          _("Added Traditional Chinese translation with UTF-8 font and UI support."),
+          _("Added civilian sprites and occupation tools for all ten cultures."),
+          _("Added optional native 1080p gameplay (-1080p or vga_1080p)."),
+          _("Added persistent hostile nation badges and war/rebellion auto-pause."),
         },
       },
       {
         .heading = HEADING_CHANGED,
         .items = {
-          _("Instantly show loyalty target changes for the Generals of Forts and Seats of Power and for units on Ships, the same as for other units."),
+          _("Updated loyalty targets immediately for Generals and units on Ships."),
+          _("Allowed Markets to stock all raw materials and finished goods at once."),
+          _("Redesigned Market, Caravan, and Ship stop panels for all goods types."),
+          _("Expanded reports, News log, Inn, and Harbour lists to fill 1080p view."),
+          _("Tracked taxes as fixed income and war machine builds as one-off expenses."),
+        },
+      },
+      {
+        .heading = HEADING_FIXED,
+        .items = {
+          _("Fixed a crash when hovering an empty caravan list on the Trade Report."),
+          _("Kept tooltip size stable with sharper contrast and CJK line wrapping."),
+          _("Fixed button hotkey labels and menu box positions in 1080p mode."),
         },
       },
     },
