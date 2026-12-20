@@ -9911,8 +9911,7 @@ msgstr ""
 # data/RESOURCE/TUT_TEXT/00008-2BAS_ECO.TXT:104
 msgid ""
 "A Market can hold every type of Raw Material and Finished Good at once. "
-"Click the page number to see more goods. Supply a variety of Finished Goods "
-"to earn more money. "
+"Supply a variety of Finished Goods to earn more money. "
 msgstr ""
 
 # data/RESOURCE/TUT_TEXT/00008-2BAS_ECO.TXT:107

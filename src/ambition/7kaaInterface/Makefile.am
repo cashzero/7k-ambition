@@ -5,9 +5,11 @@ lib7kaa_ambition_interface_a_SOURCES = \
   control.cc \
   diplomacy.cc \
   draw.cc \
+  goods.cc \
   inn.cc \
   input.cc \
   lobby.cc \
+  market.cc \
   menu.cc \
   polity.cc \
   population.cc \
@@ -15,6 +17,7 @@ lib7kaa_ambition_interface_a_SOURCES = \
   serialisation.cc \
   spy.cc \
   tooltip.cc \
+  trade_stop.cc \
   unit.cc \
   # end
 

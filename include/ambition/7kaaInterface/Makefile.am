@@ -4,8 +4,10 @@ noinst_HEADERS = \
   control.hh \
   diplomacy.hh \
   draw.hh \
+  goods.hh \
   inn.hh \
   input.hh \
+  market.hh \
   menu.hh \
   polity.hh \
   population.hh \
@@ -13,5 +15,6 @@ noinst_HEADERS = \
   serialisation.hh \
   spy.hh \
   tooltip.hh \
+  trade_stop.hh \
   unit.hh \
   # end

@@ -568,12 +568,42 @@ inline Rectangle infoPaneContents() {
   return Rectangle::fromPixel({ VideoLayout::sidebarOffset() + 585, 265 }, 205, 325);
 }
 
+/**
+ * The left of the info pane where 7kaa draws it (INFO_X1), which in Classic
+ * mode is one pixel right of infoPaneContents(). The info pane's saved
+ * texture (Info::info_background_bitmap) starts here.
+ */
+int infoPaneLeft(
+);
+
 inline Rectangle lowerButtonRow() {
   const auto pane = infoPaneContents();
   return pane.outer(0, 1).internal(
     { pane.width(), BUTTON_SIZE_WITH_SHADOW.height },
     HorizontalAlignment::Left,
     VerticalAlignment::Bottom
+  );
+}
+
+/**
+ * The row for a button at the bottom of the info pane: the lower button row,
+ * or near the bottom of the pane where 1080p stretches it down the sidebar.
+ */
+inline Rectangle bottomButtonRow() {
+  const auto row = lowerButtonRow();
+  if (!VideoLayout::fullHDEnabled()) {
+    return row;
+  }
+
+  const auto stretchedPaneBottom = infoPaneContents().end.top
+    + VideoLayout::game.height
+    - VideoLayout::classic.height;
+  return Rectangle::fromPixel(
+    {
+      row.start.left,
+      stretchedPaneBottom - BUTTON_SIZE_WITH_SHADOW.height - 5,
+    },
+    row.size()
   );
 }
 

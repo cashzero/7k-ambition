@@ -3,10 +3,12 @@ SUBDIRS = 7kaaInterface
 noinst_LIBRARIES = libambition.a
 libambition_a_SOURCES = \
 	Ambition_building.cc \
+	Ambition_combobox.cc \
 	Ambition_config.cc \
 	Ambition_control.cc \
 	Ambition_coordinates.cc \
 	Ambition_entity.cc \
+	Ambition_goods.cc \
 	Ambition_inn.cc \
 	Ambition_input.cc \
 	Ambition_loyalty.cc \

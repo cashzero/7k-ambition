@@ -168,6 +168,7 @@ enum {
 		 MSG_U_SHIP_COPY_ROUTE,
 		 MSG_FIRM_REQ_BUILDER,
 		 MSG_F_MARKET_RESTOCK,
+		 MSG_F_MARKET_SET_RESTOCK,
 
 		 LAST_REMOTE_MSG_ID			// keep this item last
 	  };
@@ -317,6 +318,7 @@ public:
 	void	caravan_copy_route();
 	void	firm_request_builder();
 	void	market_switch_restock();
+	void	market_set_restock();
 };
 
 //----------- Define class Remote -----------//

@@ -211,11 +211,6 @@ private:
 	void 	disp_goods_menu(int dispY1, int refreshFlag);
 	void 	detect_goods_menu();
 
-	void 	disp_stop(int dispY1, int refreshFlag);
-	void 	detect_stop();
-	void 	disp_goods(int dispY1, int refreshFlag);
-	void	disp_goods_select_button(int stopNum, int dispY1, int refreshFlag);
-
 	void 	disp_unit_list(int dispY1, int refreshFlag);
 	int 	detect_unit_list();
 	void 	disp_unit_info(int dispY1, int refreshFlag);

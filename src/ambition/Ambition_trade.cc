@@ -139,9 +139,11 @@ bool detectReportCaravanCloneButton(
 void drawCaravanCloneButton(
   const UnitCaravan* _7kaaCaravan
 ) {
+  // At the bottom of the pane, where a Market has its Hire Caravan button.
+  const auto row = UserInterface::bottomButtonRow();
+
   if (isCaravanIdle(_7kaaCaravan)) {
-    const auto panelArea
-      = UserInterface::lowerButtonRow().internal({ height: 22 });
+    const auto panelArea = row.internal({ height: 22 });
     UserInterface::drawPanel(panelArea);
     UserInterface::printText(
       font_san,
@@ -158,12 +160,16 @@ void drawCaravanCloneButton(
     return;
   }
 
-  caravanCloneButton.paint(
-    UserInterface::lowerButtonRow().start.left,
-    UserInterface::lowerButtonRow().start.top,
-    'A',
-    "HIRECARA"
-  );
+  caravanCloneButton.paint(row.start.left, row.start.top, 'A', "HIRECARA");
+
+  // The stretched 1080p pane has room to say what the button does.
+  if (VideoLayout::fullHDEnabled()) {
+    const auto textLeft
+      = row.start.left + UserInterface::BUTTON_SIZE_WITH_SHADOW.width + 7;
+    const auto textEnd = row.end.left + 1;
+    font_san.put(textLeft, row.start.top + 3, _("Clone Caravan"), 0, textEnd);
+    font_san.put(textLeft, row.start.top + 21, _("Same route again"), 0, textEnd);
+  }
 
   _7kaaAmbitionInterface::Draw::buttonKeybind(
     GETKEY(KEYEVENT_FIRM_PATROL),
@@ -180,12 +186,7 @@ void drawCaravanCloneButton(
   }
 
   /* Remove the extra lines that the button bitmap has at the bottom. */
-  vga_util.blt_buf(
-    Ambition::UserInterface::lowerButtonRow().start.left,
-    Ambition::UserInterface::lowerButtonRow().end.top + 1,
-    Ambition::UserInterface::lowerButtonRow().end.left,
-    Ambition::UserInterface::lowerButtonRow().end.top + 2
-  );
+  vga_util.blt_buf(row.start.left, row.end.top + 1, row.end.left, row.end.top + 2);
 }
 
 void drawReportCaravanCloneButton(

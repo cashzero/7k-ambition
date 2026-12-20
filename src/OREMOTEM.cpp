@@ -184,6 +184,7 @@ static MsgProcessFP msg_process_function_array[] =
 	&RemoteMsg::ship_copy_route,
 	&RemoteMsg::firm_request_builder,
 	&RemoteMsg::market_switch_restock,
+	&RemoteMsg::market_set_restock,
 };
 
 //---------- Declare static functions ----------//
@@ -2999,6 +3000,10 @@ void RemoteMsg::firm_request_builder()
 
 
 // ------- Begin of function RemoteMsg::switch_restock ---------//
+//
+// Sent by builds before the restock drop-down list. Kept so that their
+// replays still play.
+//
 void RemoteMsg::market_switch_restock()
 {
 	err_when(id != MSG_F_MARKET_RESTOCK);
@@ -3015,3 +3020,22 @@ void RemoteMsg::market_switch_restock()
 	}
 }
 // ------- End of function RemoteMsg::switch_restock ---------//
+
+
+// ------- Begin of function RemoteMsg::market_set_restock ---------//
+void RemoteMsg::market_set_restock()
+{
+	err_when(id != MSG_F_MARKET_SET_RESTOCK);
+	// packet structure : <firm recno> <restock type>
+	short *shortPtr = (short *)data_buf;
+	if( validate_firm(*shortPtr) )
+	{
+		FirmMarket *firmMarket = firm_array[*shortPtr]->cast_to_FirmMarket();
+
+		if(!firmMarket)
+			err_here();
+		else
+			firmMarket->set_restock(shortPtr[1]);
+	}
+}
+// ------- End of function RemoteMsg::market_set_restock ---------//
