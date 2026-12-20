@@ -101,49 +101,7 @@ void FirmMarket::init_derived()
 
 	town_array.distribute_demand();
 
-	//-------- set restock_type for AI only --------//
-
-	if( firm_ai )
-	{
-		Firm *firmPtr, *otherFirm;
-
-		restock_type = RESTOCK_PRODUCT;		// default to product
-
-		for( int i=0 ; i<linked_firm_count ; i++ )
-		{
-			firmPtr = firm_array[ linked_firm_array[i] ];
-
-			//------ if this is our mine -------//
-
-			if( firmPtr->firm_id != FIRM_MINE ||
-				 firmPtr->nation_recno != nation_recno )
-			{
-				continue;
-			}
-
-			//--- if the mine doesn't have links to other market ---//
-
-			int j;
-			for( j=firmPtr->linked_firm_count-1 ; j>=0 ; j-- )
-			{
-				otherFirm = firm_array[ firmPtr->linked_firm_array[j] ];
-
-				if( otherFirm->nation_recno == nation_recno &&
-					 otherFirm->firm_recno 	 != firm_recno &&
-					 otherFirm->firm_id		 == FIRM_MARKET &&
-					 ((FirmMarket*)otherFirm)->is_raw_market() )
-				{
-					break;
-				}
-			}
-
-			if( j<0 )	// if the mine doesn't have any links to other markets
-			{
-				restock_type = RESTOCK_RAW;
-				break;
-			}
-		}
-	}
+	// AI markets keep the default RESTOCK_ANY since a market has a slot for every good.
 }
 //----------- End of function FirmMarket::init_derived -----------//
 

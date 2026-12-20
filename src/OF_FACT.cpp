@@ -156,9 +156,13 @@ void FirmFactory::auto_set_product()
 
 			for( j=0 ; j<MAX_MARKET_GOODS ; j++ )
 			{
-				rawId = firmMarket->market_goods_array[j].raw_id;
+				MarketGoods& marketGoods = firmMarket->market_goods_array[j];
+				rawId = marketGoods.raw_id;
 
 				if( !rawId )
+					continue;
+
+				if( marketGoods.stock_qty == 0 && marketGoods.supply_30days() == 0 )
 					continue;
 
 				//--- if this raw material in this market hasn't been used by any factories yet, then select it ---//

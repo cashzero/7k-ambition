@@ -872,10 +872,14 @@ void Town::update_product_supply()
 
 		for( int j=0 ; j<MAX_MARKET_GOODS ; j++ )
 		{
-			productId = firmPtr->market_goods_array[j].product_raw_id;
+			MarketGoods& marketGoods = firmPtr->market_goods_array[j];
+			productId = marketGoods.product_raw_id;
 
-			if (productId > 1)
+			if( productId >= 1 &&
+				 (marketGoods.stock_qty > 0 || marketGoods.supply_30days() > 0 || marketGoods.sale_qty_30days() > 0) )
+			{
 				has_product_supply[productId-1]++;
+			}
 		}
 	}
 }

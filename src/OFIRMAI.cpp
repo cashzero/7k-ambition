@@ -341,6 +341,9 @@ int Firm::think_build_factory(int rawId)
 	if( !nationPtr->can_ai_build(FIRM_FACTORY) )
 		return 0;
 
+	if( nationPtr->is_build_action_exist(FIRM_FACTORY, center_x, center_y) )
+		return 0;
+
 	//---------------------------------------------------//
 
 	int 			 factoryCount=0;

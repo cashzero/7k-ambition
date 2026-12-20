@@ -91,6 +91,9 @@ int FirmMine::think_build_market()
 	if( !nationPtr->can_ai_build(FIRM_MARKET) )
 		return 0;
 
+	if( nationPtr->is_build_action_exist(FIRM_MARKET, center_x, center_y) )
+		return 0;
+
 	//-- only build one market place next to this mine, check if there is any existing one --//
 
 	FirmMarket* firmPtr;

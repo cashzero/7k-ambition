@@ -183,23 +183,10 @@ int FirmMarket::is_market_linked_to_town(int ownBaseTownOnly)
 //
 void FirmMarket::ai_update_link_status()
 {
-	//---- make sure the restocking type is defined ----//
+	// A market can hold all raw materials and finished products at once, so AI
+	// markets always restock from both mines and factories.
 
-	if( restock_type == RESTOCK_ANY )
-	{
-		MarketGoods* marketGoods = market_goods_array;
-
-		int i;
-		for( i=MAX_MARKET_GOODS ; i>0 ; i--, marketGoods++ )
-		{
-			if( marketGoods->raw_id )
-				break;
-		}
-		if( i>0 )
-			restock_type = RESTOCK_RAW;
-		else
-			restock_type = RESTOCK_PRODUCT;
-	}
+	restock_type = RESTOCK_ANY;
 
 	//---- consider enabling/disabling links to firms ----//
 
@@ -214,12 +201,13 @@ void FirmMarket::ai_update_link_status()
 
 		firmPtr = firm_array[linked_firm_array[i]];
 
-		//-------- check product type ----------//
+		// Harbor links are managed by update_trade_link().
+		if( firmPtr->firm_id == FIRM_HARBOR )
+			continue;
 
-		if( is_retail_market() )
-			rc = firmPtr->firm_id == FIRM_FACTORY;
-		else
-			rc = firmPtr->firm_id == FIRM_MINE || firmPtr->firm_id == FIRM_FACTORY;		// for output raw materials to the factory to manufacture
+		rc = (firmPtr->firm_id == FIRM_MINE || firmPtr->firm_id == FIRM_FACTORY) &&
+			  (firmPtr->nation_recno == nation_recno ||
+				nationPtr->get_relation(firmPtr->nation_recno)->trade_treaty);
 
 		toggle_firm_link( i+1, rc, COMMAND_AI );		// enable the link
 	}
@@ -247,10 +235,23 @@ int FirmMarket::think_del()
 		no_linked_town_since_date = 0;		// reset it
 		return 0;
 	}
-	else
+
+	//---- don't delete if this market is linked to our own mine or factory ----//
+
+	for( int i=0 ; i<linked_firm_count ; i++ )
 	{
-		no_linked_town_since_date = info.game_date;
+		Firm* firmPtr = firm_array[linked_firm_array[i]];
+
+		if( firmPtr->nation_recno == nation_recno &&
+			 (firmPtr->firm_id == FIRM_MINE || firmPtr->firm_id == FIRM_FACTORY) )
+		{
+			no_linked_town_since_date = 0;
+			return 0;
+		}
 	}
+
+	if( !no_linked_town_since_date )
+		no_linked_town_since_date = info.game_date;
 
 	//---- don't delete it if there are still signiciant stockhere ---//
 
@@ -282,19 +283,23 @@ int FirmMarket::think_del()
 //
 int FirmMarket::think_import_new_product()
 {
-	//---- check if the market place has free space for new supply ----//
+	int i, j;
 
-	int			i, j, emptySlot=0;
-	MarketGoods *marketGoods = market_goods_array;
-
-	for( i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
+	auto hasActiveProduct = [this](int productId) -> bool
 	{
-		if( !marketGoods->product_raw_id && !marketGoods->raw_id )
-			emptySlot++;
-	}
+		MarketGoods* goods = market_product_array[productId-1];
+		return goods && (goods->stock_qty > 0 || goods->supply_30days() > 0 || goods->sale_qty_30days() > 0);
+	};
 
-	if( emptySlot==0 )
-		return 0;
+	bool hasAnyProduct = false;
+	for( int productId=1 ; productId<=MAX_PRODUCT ; productId++ )
+	{
+		if( hasActiveProduct(productId) )
+		{
+			hasAnyProduct = true;
+			break;
+		}
+	}
 
 	//--- update what products are needed for this market place ---//
 
@@ -316,7 +321,7 @@ int FirmMarket::think_import_new_product()
 		if( townPtr->region_id != region_id )
 			continue;
 
-		if( !townPtr->is_base_town )		// don't import if it isn't a base town
+		if( townPtr->nation_recno == nation_recno && !townPtr->is_base_town )		// don't import for our own non-base towns
 			continue;
 
 		//------------------------------------------------//
@@ -328,11 +333,14 @@ int FirmMarket::think_import_new_product()
 		//
 		//------------------------------------------------//
 
-		townPtr->update_product_supply();
+		if( townPtr->nation_recno )
+			townPtr->update_product_supply();
 
 		for( j=0 ; j<MAX_PRODUCT ; j++ )
 		{
-			if( !townPtr->has_product_supply[j] )
+			bool townSupplied = townPtr->nation_recno ? (townPtr->has_product_supply[j] != 0) : false;
+
+			if( !townSupplied && !hasActiveProduct(j+1) )
 				needProductSupplyPop[j] += townPtr->population;
 		}
 	}
@@ -345,7 +353,7 @@ int FirmMarket::think_import_new_product()
 	{
 		for( int productId=1 ; productId<=MAX_PRODUCT ; productId++ )
 		{
-			if( needProductSupplyPop[productId-1] >= minTradePop || emptySlot==MAX_MARKET_GOODS )		// if  market is empty, try to import some goods
+			if( needProductSupplyPop[productId-1] >= minTradePop || !hasAnyProduct )		// if market has no products yet, try to import some goods
 			{
 				if( think_import_specific_product(productId) )
 				{
@@ -375,6 +383,26 @@ int FirmMarket::think_import_new_product()
 				{
 					if( needProductSupplyPop[productId-1] >= minTradePop )
 					{
+						// Don't import foreign raw material if this market already gets it locally.
+						MarketGoods* rawGoods = market_raw_array[productId-1];
+						if( rawGoods && rawGoods->supply_30days() > 0 )
+							continue;
+
+						bool hasLocalMine = false;
+						for( j=0 ; j<linked_firm_count ; j++ )
+						{
+							Firm* linkedFirm = firm_array[linked_firm_array[j]];
+							if( linkedFirm->firm_id == FIRM_MINE &&
+								 linkedFirm->nation_recno == nation_recno &&
+								 ((FirmMine*)linkedFirm)->raw_id == productId )
+							{
+								hasLocalMine = true;
+								break;
+							}
+						}
+						if( hasLocalMine )
+							continue;
+
 						if( think_mft_specific_product(productId) )
 						{
 							last_import_new_goods_date = info.game_date;
@@ -551,82 +579,75 @@ int FirmMarket::think_import_specific_product(int productId)
 //
 int FirmMarket::think_export_product()
 {
-	//--- first check if there is any excessive supply for export ---//
-
-	int			exportProductId = 0;
-	MarketGoods *marketGoods = market_goods_array;
-
-	for( int i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
-	{
-		if( marketGoods->product_raw_id )
-		{
-			if( marketGoods->stock_qty > MAX_MARKET_STOCK * 3 / 4 &&
-				 marketGoods->month_demand < marketGoods->supply_30days() / 2 )		// the supply is at least double of the demand
-			{
-				exportProductId = marketGoods->product_raw_id;
-				break;
-			}
-		}
-	}
-
-	if( !exportProductId )
-		return 0;
-
-	//----- locate for towns that do not have the supply of the product ----//
+	//--- check all products with excessive supply for export ---//
 
 	Town*   townPtr;
 	Nation* nationPtr = nation_array[nation_recno];
 
-	for( int townRecno=town_array.size() ; townRecno>0 ; townRecno-- )
+	for( int productId=1 ; productId<=MAX_PRODUCT ; productId++ )
 	{
-		if( town_array.is_deleted(townRecno) )
+		MarketGoods* marketGoods = market_product_array[productId-1];
+
+		if( !marketGoods )
 			continue;
 
-		townPtr = town_array[townRecno];
-
-		if( townPtr->population < 20 - (10*nationPtr->pref_trading_tendency/100) )	// 10 to 20 as the minimum population for considering trade
-			continue;
-
-		if( townPtr->has_product_supply[exportProductId-1] )		// if the town already has the supply of product, return now
-			continue;
-
-		if( townPtr->region_id != region_id )
-			continue;
-
-		if( townPtr->no_neighbor_space )		// if there is no space in the neighbor area for building a new firm.
-			continue;
-
-		if( misc.rects_distance(loc_x1, loc_y1, loc_x2, loc_y2,
-				townPtr->loc_x1, townPtr->loc_y1,
-				townPtr->loc_x2, townPtr->loc_y2) > MAX_WORLD_X_LOC/4 )		// don't consider if it is too far away
-			continue;
-
-      //-----------------------------------------//
-
-		if( townPtr->nation_recno )
+		if( marketGoods->stock_qty <= MAX_MARKET_STOCK * 3 / 4 ||
+			 marketGoods->month_demand >= marketGoods->supply_30days() / 2 )		// the supply is at least double of the demand
 		{
+			continue;
+		}
 
-			if( nationPtr->get_relation_status(townPtr->nation_recno) < NATION_FRIENDLY )		// only build markets to friendly nation's town
+		//----- locate for towns that do not have the supply of the product ----//
+
+		for( int townRecno=town_array.size() ; townRecno>0 ; townRecno-- )
+		{
+			if( town_array.is_deleted(townRecno) )
+				continue;
+
+			townPtr = town_array[townRecno];
+
+			if( townPtr->population < 20 - (10*nationPtr->pref_trading_tendency/100) )	// 10 to 20 as the minimum population for considering trade
+				continue;
+
+			if( townPtr->has_product_supply[productId-1] )		// if the town already has the supply of product, return now
+				continue;
+
+			if( townPtr->region_id != region_id )
+				continue;
+
+			if( townPtr->no_neighbor_space )		// if there is no space in the neighbor area for building a new firm.
+				continue;
+
+			if( misc.rects_distance(loc_x1, loc_y1, loc_x2, loc_y2,
+					townPtr->loc_x1, townPtr->loc_y1,
+					townPtr->loc_x2, townPtr->loc_y2) > MAX_WORLD_X_LOC/4 )		// don't consider if it is too far away
+				continue;
+
+			//-----------------------------------------//
+
+			if( townPtr->nation_recno )
 			{
-				continue;
+				if( nationPtr->get_relation_status(townPtr->nation_recno) < NATION_FRIENDLY )		// only build markets to friendly nation's town
+					continue;
+
+				//--- if it's a nation town, only export if we have trade treaty with it ---//
+
+				if( !nationPtr->get_relation(townPtr->nation_recno)->trade_treaty )
+					continue;
 			}
-			//--- if it's a nation town, only export if we have trade treaty with it ---//
+			else
+			{
+				//--- if it's an independent town, only export if the resistance is low ---//
 
-			if( !nationPtr->get_relation(townPtr->nation_recno)->trade_treaty )
-				continue;
+				if( townPtr->average_resistance(nation_recno) > INDEPENDENT_LINK_RESISTANCE )
+					continue;
+			}
+
+			//----- think about building a new market to the town for exporting our goods -----//
+
+			if( think_build_export_market(townRecno) )
+				return 1;
 		}
-		else
-		{
-			//--- if it's an independent town, only export if the resistance is low ---//
-
-			if( townPtr->average_resistance(nation_recno) > INDEPENDENT_LINK_RESISTANCE )
-				continue;
-		}
-
-		//----- think about building a new market to the town for exporting our goods -----//
-
-		if( think_build_export_market(townRecno) )
-			return 1;
 	}
 
 	return 0;
@@ -746,15 +767,12 @@ int FirmMarket::think_mft_specific_product(int rawId)
 
 			//---------------------------------------------------------------//
 
-			MarketGoods* marketGoods = ((FirmMarket*)firmPtr)->market_goods_array;
+			MarketGoods* marketGoods = ((FirmMarket*)firmPtr)->market_raw_array[rawId-1];
 
-			for( j=0 ; j<MAX_MARKET_GOODS ; j++, marketGoods++ )
+			if( marketGoods && marketGoods->supply_30days() > 0 &&
+				 marketGoods->stock_qty > MAX_MARKET_STOCK / 5 )
 			{
-				if( marketGoods->stock_qty > MAX_MARKET_STOCK / 5 )
-				{
-					if( marketGoods->raw_id == rawId )
-						stockLevel = 100 * (int) marketGoods->stock_qty / MAX_MARKET_STOCK;
-				}
+				stockLevel = 100 * (int) marketGoods->stock_qty / MAX_MARKET_STOCK;
 			}
 		}
 

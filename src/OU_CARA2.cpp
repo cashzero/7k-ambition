@@ -180,13 +180,13 @@ int UnitCaravan::think_del_stop()
 			int j;
 			for( j=PICK_UP_RAW_FIRST ; j<=PICK_UP_RAW_LAST ; j++ )
 			{
-				if( tradeStop->pick_up_array[j] )
+				if( tradeStop->pick_up_array[j-1] )
 					hasPickUp = 1;
 			}
 
 			for( j=PICK_UP_PRODUCT_FIRST ; j<=PICK_UP_PRODUCT_LAST ; j++ )
 			{
-				if( tradeStop->pick_up_array[j] )
+				if( tradeStop->pick_up_array[j-1] )
 					hasPickUp = 1;
 			}
 
@@ -250,17 +250,11 @@ void UnitCaravan::think_set_pick_up_type()
 		return;
 	}
 
-	if( firmPtr2->nation_recno == nation_recno &&		// only when the market is our own, we can use it as a TO market
-		 ((FirmMarket*)firmPtr2)->is_retail_market() )
-	{
+	if( firmPtr2->nation_recno == nation_recno )		// only when the market is our own, we can use it as a TO market
 		think_set_pick_up_type2( 1, 2 );
-	}
 
-	if( firmPtr1->nation_recno == nation_recno &&
-		 ((FirmMarket*)firmPtr1)->is_retail_market() )
-	{
+	if( firmPtr1->nation_recno == nation_recno )
 		think_set_pick_up_type2( 2, 1 );
-	}
 }
 //------- End of function UnitCaravan::think_set_pick_up_type --------//
 
@@ -285,24 +279,31 @@ void UnitCaravan::think_set_pick_up_type2(int fromStopId, int toStopId)
 	TradeStop* tradeStop = stop_array+fromStopId-1;
 
 	int i;
-	for( i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
+	if( toMarket->is_retail_market() && toMarket->is_market_linked_to_town() )
 	{
-		if( !marketGoods->product_raw_id )
-			continue;
+		for( i=0 ; i<MAX_MARKET_GOODS ; i++, marketGoods++ )
+		{
+			if( !marketGoods->product_raw_id )
+				continue;
 
-		//----- only if this market has direct supplies -----//
+			//----- only if this market has direct supplies -----//
 
-		if( marketGoods->supply_30days()==0 )
-			continue;
+			if( marketGoods->supply_30days()==0 )
+				continue;
 
-		//-- when the from market has the product and the to market does not have the product, then trade this good --//
+			//-- when the from market has the product and the to market does not have direct supply of it, then trade this good --//
 
-		int pickUpType = PICK_UP_PRODUCT_FIRST+marketGoods->product_raw_id-1;
+			MarketGoods* toGoods = toMarket->market_product_array[marketGoods->product_raw_id-1];
+			if( toGoods && toGoods->supply_30days() > 0 )
+				continue;
 
-		//------ toggle it if the current flag and the flag we need are different ----//
+			int pickUpType = PICK_UP_PRODUCT_FIRST+marketGoods->product_raw_id-1;
 
-		if( !tradeStop->pick_up_array[pickUpType-1] )
-			set_stop_pick_up(fromStopId, pickUpType, COMMAND_AI);
+			//------ toggle it if the current flag and the flag we need are different ----//
+
+			if( !tradeStop->pick_up_array[pickUpType-1] )
+				set_stop_pick_up(fromStopId, pickUpType, COMMAND_AI);
+		}
 	}
 
 	//---- think about droping existing pick up types -----//

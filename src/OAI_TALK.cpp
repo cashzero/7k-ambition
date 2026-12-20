@@ -693,7 +693,8 @@ int Nation::surplus_supply_rating()
 
 		for( int j=0 ; j<MAX_MARKET_GOODS ; j++, marketGoods++ )
 		{
-			if( marketGoods->raw_id || marketGoods->product_raw_id )
+			if( (marketGoods->raw_id || marketGoods->product_raw_id) &&
+				 (marketGoods->stock_qty > 0 || marketGoods->supply_30days() > 0 || marketGoods->sale_qty_30days() > 0) )
 			{
 				stockQty = (int) marketGoods->stock_qty;
 
