@@ -378,6 +378,9 @@ void FirmFactory::disp_factory_info(int dispY1, int refreshFlag)
 
 	int x=INFO_X1+4, y=dispY1+4;
 
+	// Fonts with wide digits need more room for the values.  4 is the widest digit.
+	int valueX = MIN( x+133, INFO_X2-2-4-font_san.text_width("444 / 500") );
+
 	vga_front.put_bitmap_trans( x+1, y+1, raw_res.small_product_icon(product_raw_id) );
 
 	String str;
@@ -394,20 +397,20 @@ void FirmFactory::disp_factory_info(int dispY1, int refreshFlag)
 
 	y+=16;
 
-	font_san.field( x, y, _("Monthly Production"), x+133, (int) production_30days(), 1, INFO_X2-2, refreshFlag, "FC_PROD" );
+	font_san.field( x, y, _("Monthly Production"), valueX, (int) production_30days(), 1, INFO_X2-2, refreshFlag, "FC_PROD" );
 	y+=16;
 
 	str  = (int) raw_stock_qty;
 	str += " / ";
 	str += (int) max_raw_stock_qty;
-	font_san.field( x, y, _("Raw Material Stock"), x+133, str, INFO_X2-2, refreshFlag, "FC_RAW" );
+	font_san.field( x, y, _("Raw Material Stock"), valueX, str, INFO_X2-2, refreshFlag, "FC_RAW" );
 	y+=16;
 
 	str  = (int) stock_qty;
 	str += " / ";
 	str += (int) max_stock_qty;
 
-	font_san.field( x, y, _("Product Stock"), x+133, str, INFO_X2-2, refreshFlag, "FC_PROD");
+	font_san.field( x, y, _("Product Stock"), valueX, str, INFO_X2-2, refreshFlag, "FC_PROD");
 }
 //----------- End of function FirmFactory::disp_factory_info -----------//
 

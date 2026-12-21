@@ -3478,7 +3478,7 @@ msgstr "取消"
 #: src/ODATE.cpp:229 src/ODATE.cpp:233
 #, c-format
 msgid "%s %d, %d"
-msgstr "%s %d 日，%d 年"
+msgstr "%3$d年%1$s%2$d日"
 
 #: src/ODATE.cpp:252
 msgctxt "Month|Full"
@@ -6574,11 +6574,11 @@ msgstr "單位總數：%s"
 
 #: src/OR_MIL.cpp:391
 msgid "In Fort"
-msgstr "在堡壘中"
+msgstr "在堡壘"
 
 #: src/OR_MIL.cpp:394
 msgid "In Seat"
-msgstr "在權力之座中"
+msgstr "在權力之座"
 
 #: src/OR_MIL.cpp:401 src/OR_SPY.cpp:269
 msgid "On Ship"
@@ -13167,6 +13167,10 @@ msgstr "新增自動設定路線按鈕，替商隊設好產值最高的路線。
 #: src/ambition/version_details.cc
 msgid "Added buttons to the Military report that reward Generals for what they have earned."
 msgstr "軍事報告新增按鈕，可補足將軍應得的獎賞。"
+
+#: src/ambition/version_details.cc
+msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."
+msgstr "修正遊戲速度蓋住報告標題，以及軍事報告的長文字壓到捲軸的問題。"
 
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.

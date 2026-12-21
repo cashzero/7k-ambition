@@ -503,11 +503,14 @@ void displayGameSpeed(
     break;
   }
 
-  font_news.right_put(
-    ZOOM_X2 - 4,
-    ZOOM_Y1 + 4,
-    str
-  );
+  /* It would cover the heading of a report. */
+  if (sys.view_mode == MODE_NORMAL) {
+    font_news.right_put(
+      ZOOM_X2 - 4,
+      ZOOM_Y1 + 4,
+      str
+    );
+  }
 
   if (speed == 0) {
     font_news.center_put(

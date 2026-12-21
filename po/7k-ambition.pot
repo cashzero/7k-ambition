@@ -12146,6 +12146,10 @@ msgstr ""
 msgid "Added buttons to the Military report that reward Generals for what they have earned."
 msgstr ""
 
+#: src/ambition/version_details.cc
+msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."
+msgstr ""
+
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.
 #: src/ambition/Ambition_vga.cc

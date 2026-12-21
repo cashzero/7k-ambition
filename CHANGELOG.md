@@ -42,6 +42,8 @@ speaking, considered to be the player's experience.
 - Fixed Town "Goods supplied" counting the same goods again for each Market.
 - Kept tooltip size stable with sharper contrast and CJK line wrapping.
 - Fixed button hotkey labels and menu box positions in 1080p mode.
+- Fixed the game speed covering report headings, and long texts running into the
+  scroll bar of the Military report.
 
 
 ## [3.2.16] — 2026-12-09

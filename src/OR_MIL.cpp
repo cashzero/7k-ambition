@@ -383,7 +383,8 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 
 	//---- display the no. of soldiers led by this general ---//
 
-	font_san.put( x+report_col_centred(445, 406, 490), y, unitPtr->commanded_soldier_count() );
+	int soldierX = x+report_col_centred(445, 406, 490);
+	font_san.put( soldierX, y, unitPtr->commanded_soldier_count() );
 
 	//---- display the status of the general ----//
 
@@ -414,8 +415,10 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 #if(defined(FRENCH))
 	font_san.put( x+470, y, statusStr );
 #else
-	// German and US: under the right-aligned heading
-	font_san.put( TROOP_BROWSE_X2-68, y, statusStr );
+	// German and US: under the right-aligned heading.  Long translations start
+	// further left, to end before the scroll bar.
+	int statusX = MIN( TROOP_BROWSE_X2-68, browse_troop.ix2-font_san.text_width(statusStr) );
+	font_san.put( MAX(statusX, soldierX+15), y, statusStr, 0, browse_troop.ix2 );
 #endif
 }
 //----------- End of static function put_troop_rec -----------//
