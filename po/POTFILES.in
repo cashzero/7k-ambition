@@ -8,6 +8,7 @@ src/ambition/7kaaInterface/score.cc
 src/ambition/7kaaInterface/trade_stop.cc
 src/ambition/Ambition_config.cc
 src/ambition/Ambition_control.cc
+src/ambition/Ambition_goods.cc
 src/ambition/Ambition_loyalty.cc
 src/ambition/Ambition_news.cc
 src/ambition/Ambition_quality_of_life.cc
@@ -21,6 +22,7 @@ src/ambition/version_details.cc
 src/AM.cpp
 src/CmdLine.cpp
 src/ConfigAdv.cpp
+src/LocalizedUI.cpp
 src/OBOX.cpp
 src/OCONFIG.cpp
 src/ODATE.cpp

@@ -12285,3 +12285,990 @@ msgstr ""
 #, c-format
 msgid "All $%d"
 msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:344
+msgid "Delivered in 30 days"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:349
+msgid ""
+"Towns do not buy raw materials. Caravans take them from here to factories. "
+"Only deliveries from linked mines and factories count as delivered."
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:356
+msgid "Sold in 30 days"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:360
+msgid "Monthly demand"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:364
+msgid "Sales in 365 days"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:368
+msgid "Made from"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:561
+msgid "Raw Materials"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:561
+msgid "Products"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:564
+msgid "Supply"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:565
+msgid "Sold / Demand"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:565
+msgid "Sold"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:679
+#, c-format
+msgid "Can hire %d more"
+msgstr ""
+
+#: src/ambition/7kaaInterface/market.cc:774
+#: src/ambition/7kaaInterface/trade_stop.cc:1066
+msgid "No goods in stock"
+msgstr ""
+
+#: src/ambition/7kaaInterface/trade_stop.cc:458
+#, c-format
+msgid "%d selected"
+msgid_plural "%d selected"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1103
+msgid "Stock here"
+msgstr ""
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1133
+msgid "Cargo"
+msgstr ""
+
+#: src/ambition/7kaaInterface/trade_stop.cc:1137
+#, c-format
+msgid "Max %d each"
+msgstr ""
+
+#: src/ambition/Ambition_config.cc:510
+msgid "Chinese (Traditional)"
+msgstr ""
+
+#: src/ambition/Ambition_control.cc:227
+#, c-format
+msgid "Rebellion in %s (%d)!"
+msgstr ""
+
+#: src/ambition/Ambition_control.cc:268
+#, c-format
+msgid "War declared by %s!"
+msgstr ""
+
+#: src/ambition/Ambition_control.cc:269
+#, c-format
+msgid "%s attacked us!"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:97
+#, c-format
+msgid "Cannot fall below %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:98
+#, c-format
+msgid "Cannot exceed %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:175
+#, c-format
+msgid "Units under command (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:195
+#, c-format
+msgid "Population of %s (%d), shared by %d Forts"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:201
+#, c-format
+msgid "Population of %s (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:210
+#, c-format
+msgid "Soldiers under command (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:215
+#, c-format
+msgid "In command of %s"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:243
+msgid "Target loyalty"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:259
+#, c-format
+msgid "Rises by %d at the next monthly update."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:265
+msgid "Falls by 1 at each monthly update."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:267 src/ambition/Ambition_loyalty.cc:337
+#: src/ambition/Ambition_loyalty.cc:966
+msgid "Has reached its target."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:281
+#, c-format
+msgid "There is no food, so loyalty falls by 1 every %d days."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:305
+#, c-format
+msgid ""
+"The Town updates its target every 15 days.  Until then, loyalty heads "
+"towards %d."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:316
+msgid ""
+"Cannot rise while the Town is linked to enemy Forts but none of your own."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:322
+#, c-format
+msgid "Rises by %.1f every 5 days."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:331
+#, c-format
+msgid "Falls by %.1f every 5 days."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:352
+msgid "Without a General in command, loyalty does not change."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:362 src/ambition/Ambition_loyalty.cc:403
+#: src/ambition/Ambition_loyalty.cc:608
+msgid "Base loyalty"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:364
+#, c-format
+msgid "Leadership of %s (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:368 src/ambition/Ambition_loyalty.cc:615
+#, c-format
+msgid "Own combat level (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:374
+#, c-format
+msgid "Own skill level (%d) above the General's leadership"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:381 src/ambition/Ambition_loyalty.cc:620
+msgid "Led by the King"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:384 src/ambition/Ambition_loyalty.cc:623
+msgid "Same race as the General"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:405 src/ambition/Ambition_loyalty.cc:448
+#: src/ambition/Ambition_loyalty.cc:572
+#, c-format
+msgid "Kingdom reputation (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:408
+#, c-format
+msgid "Kingdom rating (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:410 src/ambition/Ambition_loyalty.cc:462
+#: src/ambition/Ambition_loyalty.cc:569
+msgid "Same race as the King"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:441
+#, c-format
+msgid "%s are %d%% of the population"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:454
+#, c-format
+msgid "Employment (%d of %d without a job)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:505
+#, c-format
+msgid "%s, led by %s"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:512
+#, c-format
+msgid "Enemy %s, led by %s"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:530
+#, c-format
+msgid "Quality of life (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:537
+#, c-format
+msgid "Quality of life (%d) has no effect at %d loyalty or below."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:579
+#, c-format
+msgid "The King's leadership (%d)"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:587 src/ambition/Ambition_reward.cc:351
+msgid "Contribution not yet rewarded"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:599
+msgid "Its General is too far away to lead it, so loyalty falls towards 0."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:600
+msgid "Without a General leading it, loyalty falls towards 0."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:611
+#, c-format
+msgid "Leadership of %s"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:618
+msgid "Own skill level"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:941 src/ambition/Ambition_loyalty.cc:957
+#: src/ambition/Ambition_loyalty.cc:1011 src/ambition/Ambition_loyalty.cc:1036
+#, c-format
+msgid "Loyalty: %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:962
+msgid "Rises by 1 every 60 days."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:964
+msgid "Falls by 1 every 60 days."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:979
+#, c-format
+msgid "%s loyalty: %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1019
+#, c-format
+msgid "Lives in %s, so has the loyalty of its %s residents."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1046
+msgid ""
+"The treasury is empty, so it goes unpaid and loyalty falls by 1 every day."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:151
+#, c-format
+msgid "Goods supplied: %d%%"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:154
+#, c-format
+msgid ""
+"How much of the goods this Town buys each month its linked Markets can sell "
+"to it.  There are %d kinds of goods, so each kind fully supplied gives about "
+"%d%%."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:165
+#, c-format
+msgid "Peasants (%d x %.1f)"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:175
+#, c-format
+msgid "Workers (%d x %d)"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:183
+msgid "Goods wanted each month"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:189
+msgid "No linked Market sells goods to this Town."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:206
+#, c-format
+msgid "%s from %s"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:227
+#, c-format
+msgid "%s in total (at most %d%%)"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:252
+#, c-format
+msgid "Not supplied: %s"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:258
+msgid "The Town updates this every day."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:260
+#, c-format
+msgid "With today's sales it will be %d%%."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:269
+#, c-format
+msgid "Loyalty target of each race above %d"
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:276
+msgid "Less than half supplied lowers loyalty, more than half raises it."
+msgstr ""
+
+#: src/ambition/Ambition_quality_of_life.cc:283
+msgid "Population growth"
+msgstr ""
+
+#: src/ambition/Ambition_trade.cc:170
+msgid "Clone Caravan"
+msgstr ""
+
+#: src/ambition/Ambition_trade.cc:171
+msgid "Same route again"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:870 src/ambition/Ambition_vga.cc:1102
+#, c-format
+msgid "War: %d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:908
+msgid "Click: Go  |  Right-click: Dismiss  |  Space: Resume"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:909
+msgid "Right-click: Dismiss  |  Space: Resume"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:912
+msgid "Click: Go  |  Right-click: Dismiss"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:913
+msgid "Right-click: Dismiss"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:968
+msgid "At War"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:970
+msgid "Since"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:973
+msgid "Duration"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:977
+msgid "Click to open Diplomacy."
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:978
+msgid "No diplomatic contact yet."
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3049
+#, c-format
+msgid "Treasury: %s"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3051
+msgid "Fixed income"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3056
+msgid "Fixed expenses"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3061
+msgid "Fixed balance"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3067
+msgid "One-off income"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3072
+msgid "One-off expenses"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3077
+msgid "Total (365 days)"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3111
+#, c-format
+msgid "Food: %'d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3112
+msgid "Current Peasants"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3113
+msgid "Peasants needed"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3115
+msgid "Surplus / Deficit"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3124
+#, c-format
+msgid "Yearly production (%'d x %d)"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3133
+#, c-format
+msgid "Yearly consumption (%'d x %d)"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc:3141
+msgid "Yearly change"
+msgstr ""
+
+#: src/ambition/version_details.cc:27
+msgid "Added hover tooltips to loyalty values."
+msgstr ""
+
+#: src/ambition/version_details.cc:28
+msgid "Added a hover tooltip to Town \"Goods supplied\"."
+msgstr ""
+
+#: src/ambition/version_details.cc:29
+msgid "Added hover tooltips to Food and Treasury."
+msgstr ""
+
+#: src/ambition/version_details.cc:30
+msgid "Added Traditional Chinese translation with UTF-8 font and UI support."
+msgstr ""
+
+#: src/ambition/version_details.cc:31
+msgid "Added civilian sprites and occupation tools for all ten cultures."
+msgstr ""
+
+#: src/ambition/version_details.cc:32
+msgid "Added optional native 1080p gameplay (-1080p or vga_1080p)."
+msgstr ""
+
+#: src/ambition/version_details.cc:33
+msgid "Added persistent hostile nation badges and war/rebellion auto-pause."
+msgstr ""
+
+#: src/ambition/version_details.cc:46
+msgid "Updated loyalty targets immediately for Generals and units on Ships."
+msgstr ""
+
+#: src/ambition/version_details.cc:47
+msgid "Allowed Markets to stock all raw materials and finished goods at once."
+msgstr ""
+
+#: src/ambition/version_details.cc:48
+msgid "Redesigned Market, Caravan, and Ship stop panels for all goods types."
+msgstr ""
+
+#: src/ambition/version_details.cc:49
+msgid "Expanded reports, News log, Inn, and Harbour lists to fill 1080p view."
+msgstr ""
+
+#: src/ambition/version_details.cc:50
+msgid ""
+"Tracked taxes as fixed income and war machine builds as one-off expenses."
+msgstr ""
+
+#: src/ambition/version_details.cc:56
+msgid "Fixed a crash when hovering an empty caravan list on the Trade Report."
+msgstr ""
+
+#: src/ambition/version_details.cc:57
+msgid ""
+"Fixed Town \"Goods supplied\" counting the same goods again for each Market."
+msgstr ""
+
+#: src/ambition/version_details.cc:58
+msgid "Kept tooltip size stable with sharper contrast and CJK line wrapping."
+msgstr ""
+
+#: src/ambition/version_details.cc:59
+msgid "Fixed button hotkey labels and menu box positions in 1080p mode."
+msgstr ""
+
+#: src/ambition/version_details.cc:66
+msgid "v3.2.16 — 2026-12-09"
+msgstr ""
+
+#: src/LocalizedUI.cpp:228
+msgid "Single Player"
+msgstr ""
+
+#: src/LocalizedUI.cpp:229
+msgid "Multiplayer"
+msgstr ""
+
+#: src/LocalizedUI.cpp:230
+msgid "Encyclopedia"
+msgstr ""
+
+#: src/LocalizedUI.cpp:231
+msgid "Hall of Fame"
+msgstr ""
+
+#: src/LocalizedUI.cpp:232
+msgid "Credits"
+msgstr ""
+
+#: src/LocalizedUI.cpp:233 src/LocalizedUI.cpp:262
+msgid "Quit"
+msgstr ""
+
+#: src/LocalizedUI.cpp:252 src/LocalizedUI.cpp:259 src/LocalizedUI.cpp:286
+msgid "Training"
+msgstr ""
+
+#: src/LocalizedUI.cpp:253
+msgid "New Game"
+msgstr ""
+
+#: src/LocalizedUI.cpp:254 src/LocalizedUI.cpp:261
+msgid "Load Game"
+msgstr ""
+
+#: src/LocalizedUI.cpp:255 src/LocalizedUI.cpp:260
+msgid "Scenario"
+msgstr ""
+
+#: src/LocalizedUI.cpp:283
+msgid "Options (O)"
+msgstr ""
+
+#: src/LocalizedUI.cpp:284
+msgid "Save Game (S)"
+msgstr ""
+
+#: src/LocalizedUI.cpp:285
+msgid "Load Game (L)"
+msgstr ""
+
+#: src/LocalizedUI.cpp:287
+msgid "Retire"
+msgstr ""
+
+#: src/LocalizedUI.cpp:288
+msgid "Quit to Main Menu"
+msgstr ""
+
+#: src/LocalizedUI.cpp:289
+msgid "Quit to Windows"
+msgstr ""
+
+#: src/LocalizedUI.cpp:290
+msgid "Continue Game"
+msgstr ""
+
+#: src/LocalizedUI.cpp:341
+msgid "Sound Effects Volume"
+msgstr ""
+
+#: src/LocalizedUI.cpp:342
+msgid "Music Volume"
+msgstr ""
+
+#: src/LocalizedUI.cpp:343
+msgid "Play Music"
+msgstr ""
+
+#: src/LocalizedUI.cpp:344
+msgid "Help"
+msgstr ""
+
+#: src/LocalizedUI.cpp:345
+msgid "Display News"
+msgstr ""
+
+#: src/LocalizedUI.cpp:346
+msgid "Game Speed"
+msgstr ""
+
+#: src/LocalizedUI.cpp:347
+msgid "Scrolling Speed"
+msgstr ""
+
+#: src/LocalizedUI.cpp:348
+msgid "Reports Background"
+msgstr ""
+
+#: src/LocalizedUI.cpp:349
+msgid "Show Unit Identities"
+msgstr ""
+
+#: src/LocalizedUI.cpp:350
+msgid "Show Unit Paths"
+msgstr ""
+
+#: src/LocalizedUI.cpp:354 src/LocalizedUI.cpp:359
+msgid "Silent"
+msgstr ""
+
+#: src/LocalizedUI.cpp:355 src/LocalizedUI.cpp:360 src/LocalizedUI.cpp:365
+#: src/LocalizedUI.cpp:369 src/LocalizedUI.cpp:506 src/LocalizedUI.cpp:540
+msgid "Low"
+msgstr ""
+
+#: src/LocalizedUI.cpp:356 src/LocalizedUI.cpp:361 src/LocalizedUI.cpp:366
+#: src/LocalizedUI.cpp:370 src/LocalizedUI.cpp:506 src/LocalizedUI.cpp:540
+msgid "High"
+msgstr ""
+
+#: src/LocalizedUI.cpp:364
+msgid "Paused"
+msgstr ""
+
+#: src/LocalizedUI.cpp:380
+msgid "Brief"
+msgstr ""
+
+#: src/LocalizedUI.cpp:380
+msgid "Detailed"
+msgstr ""
+
+#: src/LocalizedUI.cpp:384
+msgid "All"
+msgstr ""
+
+#: src/LocalizedUI.cpp:384
+msgid "Major"
+msgstr ""
+
+#: src/LocalizedUI.cpp:388
+msgid "Opaque"
+msgstr ""
+
+#: src/LocalizedUI.cpp:388
+msgid "Transparent"
+msgstr ""
+
+#: src/LocalizedUI.cpp:392
+msgid "Always"
+msgstr ""
+
+#: src/LocalizedUI.cpp:392
+msgid "Under Cursor"
+msgstr ""
+
+#: src/LocalizedUI.cpp:396
+msgid "Main Map"
+msgstr ""
+
+#: src/LocalizedUI.cpp:396 src/LocalizedUI.cpp:482
+msgid "World Map"
+msgstr ""
+
+#: src/LocalizedUI.cpp:396
+msgid "Both"
+msgstr ""
+
+#: src/LocalizedUI.cpp:421
+msgid "New Single Player Game"
+msgstr ""
+
+#: src/LocalizedUI.cpp:424
+msgid "Basic Options"
+msgstr ""
+
+#: src/LocalizedUI.cpp:425
+msgid "Advanced Options I"
+msgstr ""
+
+#: src/LocalizedUI.cpp:426
+msgid "Advanced Options II"
+msgstr ""
+
+#: src/LocalizedUI.cpp:427
+msgid "Goals"
+msgstr ""
+
+#: src/LocalizedUI.cpp:432
+msgid "Your Nationality"
+msgstr ""
+
+#: src/LocalizedUI.cpp:433
+msgid "Your Color"
+msgstr ""
+
+#: src/LocalizedUI.cpp:436
+msgid "Computer Controlled Kingdoms"
+msgstr ""
+
+#: src/LocalizedUI.cpp:439
+msgid "Terrain"
+msgstr ""
+
+#: src/LocalizedUI.cpp:440
+msgid "Land Mass"
+msgstr ""
+
+#: src/LocalizedUI.cpp:441
+msgid "Your Name"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Level I"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Level II"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Level III"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Level IV"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Level V"
+msgstr ""
+
+#: src/LocalizedUI.cpp:455
+msgid "Custom"
+msgstr ""
+
+#: src/LocalizedUI.cpp:464
+msgid "Standard"
+msgstr ""
+
+#: src/LocalizedUI.cpp:464
+msgid "Snow"
+msgstr ""
+
+#: src/LocalizedUI.cpp:464
+msgid "Badlands"
+msgstr ""
+
+#: src/LocalizedUI.cpp:484
+msgid "Fog of War"
+msgstr ""
+
+#: src/LocalizedUI.cpp:485
+msgid "Human's Treasure"
+msgstr ""
+
+#: src/LocalizedUI.cpp:486
+msgid "Computer's Treasure"
+msgstr ""
+
+#: src/LocalizedUI.cpp:487
+msgid "Computer's Aggressiveness"
+msgstr ""
+
+#: src/LocalizedUI.cpp:489
+msgid "Random Kingdoms"
+msgstr ""
+
+#: src/LocalizedUI.cpp:491
+msgid "Explored"
+msgstr ""
+
+#: src/LocalizedUI.cpp:491
+msgid "Unexplored"
+msgstr ""
+
+#: src/LocalizedUI.cpp:495
+msgid "On"
+msgstr ""
+
+#: src/LocalizedUI.cpp:495
+msgid "Off"
+msgstr ""
+
+#: src/LocalizedUI.cpp:499
+msgid "Very Large"
+msgstr ""
+
+#: src/LocalizedUI.cpp:506
+msgid "Very High"
+msgstr ""
+
+#: src/LocalizedUI.cpp:510
+msgid "Defensive"
+msgstr ""
+
+#: src/LocalizedUI.cpp:510
+msgid "Offensive"
+msgstr ""
+
+#: src/LocalizedUI.cpp:520
+msgid "Natural Resources at Start"
+msgstr ""
+
+#: src/LocalizedUI.cpp:521
+msgid "Natural Resources Nearby?"
+msgstr ""
+
+#: src/LocalizedUI.cpp:522
+msgid "Independent Villages"
+msgstr ""
+
+#: src/LocalizedUI.cpp:523
+msgid "Independent Village Resistance"
+msgstr ""
+
+#: src/LocalizedUI.cpp:524
+msgid "New Villages Emerge?"
+msgstr ""
+
+#: src/LocalizedUI.cpp:525
+msgid "New Kingdoms Emerge?"
+msgstr ""
+
+#: src/LocalizedUI.cpp:526
+msgid "Random Events"
+msgstr ""
+
+#: src/LocalizedUI.cpp:536
+msgid "Few"
+msgstr ""
+
+#: src/LocalizedUI.cpp:536
+msgid "More"
+msgstr ""
+
+#: src/LocalizedUI.cpp:536
+msgid "Many"
+msgstr ""
+
+#: src/LocalizedUI.cpp:544
+msgid "Never"
+msgstr ""
+
+#: src/LocalizedUI.cpp:544
+msgid "Seldom"
+msgstr ""
+
+#: src/LocalizedUI.cpp:544
+msgid "Occasional"
+msgstr ""
+
+#: src/LocalizedUI.cpp:544
+msgid "Frequent"
+msgstr ""
+
+#: src/LocalizedUI.cpp:550
+msgid "A Kingdom will achieve Victory when:"
+msgstr ""
+
+#: src/LocalizedUI.cpp:551
+msgid "It Defeats all other Kingdoms"
+msgstr ""
+
+#: src/LocalizedUI.cpp:555
+msgid ""
+"All Fryhtans have been Destroyed and it achieves the highest Fryhtan "
+"Battling Score"
+msgstr ""
+
+#: src/LocalizedUI.cpp:558
+msgid "It achieves a Population of"
+msgstr ""
+
+#: src/LocalizedUI.cpp:559
+msgid "It reaches an Economic Score of"
+msgstr ""
+
+#: src/LocalizedUI.cpp:560
+msgid "It reaches a Total Score of"
+msgstr ""
+
+#: src/LocalizedUI.cpp:561
+msgid "The Goal must be achieved within"
+msgstr ""
+
+#: src/LocalizedUI.cpp:562
+msgid "Years"
+msgstr ""
+
+#: src/LocalizedUI.cpp:576
+msgid "Start"
+msgstr ""
+
+#: src/LocalizedUI.cpp:578
+msgid "Return"
+msgstr ""
+
+#: src/LocalizedUI.cpp:579
+msgid "Create"
+msgstr ""
+
+#: src/LocalizedUI.cpp:580
+msgid "Join"
+msgstr ""
+
+#: src/LocalizedUI.cpp:581
+msgid "Ready"
+msgstr ""
+
+#: src/LocalizedUI.cpp:582
+msgid "Menu"
+msgstr ""
+
+#: src/LocalizedUI.cpp:583
+msgid "Load"
+msgstr ""
+
+#: src/LocalizedUI.cpp:584
+msgid "Save"
+msgstr ""
+
+#: src/LocalizedUI.cpp:585
+msgid "Save New"
+msgstr ""
+
+#: src/LocalizedUI.cpp:586
+msgid "Delete"
+msgstr ""

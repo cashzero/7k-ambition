@@ -12247,9 +12247,6 @@ msgstr ""
 msgid "Chinese (Traditional)"
 msgstr "繁體中文"
 
-msgid "Added a Traditional Chinese translation."
-msgstr "新增繁體中文翻譯。"
-
 #: src/ambition/version_details.cc
 msgid "Fixed Town \"Goods supplied\" counting the same goods again for each Market."
 msgstr "修正城鎮「已供應貨物」會把同一種貨物在每個市場重複計算的問題。"
@@ -13301,3 +13298,68 @@ msgstr "補足所有將軍作戰應得的獎賞，從忠誠度最低的開始。
 #, c-format
 msgid "All $%d"
 msgstr "全部 $%d"
+
+#: src/ambition/version_details.cc:27
+msgid "Added hover tooltips to loyalty values."
+msgstr "新增忠誠度數值的浮動說明。"
+
+#: src/ambition/version_details.cc:28
+msgid "Added a hover tooltip to Town \"Goods supplied\"."
+msgstr "新增城鎮「已供應貨物」的浮動說明。"
+
+#: src/ambition/version_details.cc:29
+msgid "Added hover tooltips to Food and Treasury."
+msgstr "新增糧食與國庫的浮動說明。"
+
+#: src/ambition/version_details.cc:30
+msgid "Added Traditional Chinese translation with UTF-8 font and UI support."
+msgstr "新增繁體中文翻譯，並支援 UTF-8 字型與介面。"
+
+#: src/ambition/version_details.cc:31
+msgid "Added civilian sprites and occupation tools for all ten cultures."
+msgstr "新增全部十個文化的平民外觀與職業工具。"
+
+#: src/ambition/version_details.cc:32
+msgid "Added optional native 1080p gameplay (-1080p or vga_1080p)."
+msgstr "新增可選用的原生 1080p 遊戲畫面（-1080p 或 vga_1080p）。"
+
+#: src/ambition/version_details.cc:33
+msgid "Added persistent hostile nation badges and war/rebellion auto-pause."
+msgstr "新增持續顯示的敵國標記，以及開戰與叛亂時自動暫停。"
+
+#: src/ambition/version_details.cc:46
+msgid "Updated loyalty targets immediately for Generals and units on Ships."
+msgstr "將軍與船上單位的目標忠誠度改為立即更新。"
+
+#: src/ambition/version_details.cc:47
+msgid "Allowed Markets to stock all raw materials and finished goods at once."
+msgstr "市場可同時存放所有原料與製品。"
+
+#: src/ambition/version_details.cc:48
+msgid "Redesigned Market, Caravan, and Ship stop panels for all goods types."
+msgstr "重新設計市場、商隊與船隻停靠站的面板，涵蓋所有貨物種類。"
+
+#: src/ambition/version_details.cc:49
+msgid "Expanded reports, News log, Inn, and Harbour lists to fill 1080p view."
+msgstr "報告、新聞紀錄、旅館與港口的清單在 1080p 下會填滿畫面。"
+
+#: src/ambition/version_details.cc:50
+msgid ""
+"Tracked taxes as fixed income and war machine builds as one-off expenses."
+msgstr "稅收改計為固定收入，建造戰爭機器改計為一次性支出。"
+
+#: src/ambition/version_details.cc:56
+msgid "Fixed a crash when hovering an empty caravan list on the Trade Report."
+msgstr "修正滑鼠停在貿易報告的空商隊清單上時當機的問題。"
+
+#: src/ambition/version_details.cc:58
+msgid "Kept tooltip size stable with sharper contrast and CJK line wrapping."
+msgstr "浮動說明的大小保持穩定，對比更清楚，並支援中日韓文字換行。"
+
+#: src/ambition/version_details.cc:59
+msgid "Fixed button hotkey labels and menu box positions in 1080p mode."
+msgstr "修正 1080p 模式下按鈕快捷鍵標示與選單框的位置。"
+
+#: src/ambition/version_details.cc:66
+msgid "v3.2.16 — 2026-12-09"
+msgstr "v3.2.16 — 2026-12-09"
