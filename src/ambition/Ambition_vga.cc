@@ -89,6 +89,7 @@
 #include "Ambition_quality_of_life.hh"
 #include "Ambition_spy.hh"
 #include "Ambition_tooltip.hh"
+#include "Ambition_trade_route.hh"
 #include "Ambition_unit.hh"
 #include "Ambition_user_interface.hh"
 #include "format.hh"
@@ -530,10 +531,21 @@ struct HostileBadge {
   UserInterface::Rectangle area;
 };
 
+/** Shows how many of the player's places need attention; a click selects the
+ * next one. */
+struct AttentionBadge {
+  UserInterface::Rectangle area;
+  std::string text;
+  const char* title;
+  const char* description;
+  void (*selectNext)();
+};
+
 struct WarAlertHudLayout {
   std::vector<HostileBadge> badges;
   UserInterface::Rectangle labelArea {};
   bool hasLabel {false};
+  std::vector<AttentionBadge> attentionBadges;
   std::optional<Control::MajorEventAlert> alert;
   UserInterface::Rectangle bannerArea {};
   std::string bannerHint;
@@ -553,6 +565,58 @@ bool nationHasDiplomaticContact(
 
   return nation_array[nation_array.player_recno]
     ->get_relation(nationRecno)->has_contact != 0;
+}
+
+/** The badges to show, from right to left, without their areas. */
+std::vector<AttentionBadge> neededAttentionBadges(
+) {
+  std::vector<AttentionBadge> badges;
+
+  const auto fullTownCount = town_array.count_full(nation_array.player_recno);
+  if (fullTownCount > 0) {
+    badges.push_back({
+      .area = {},
+      // TRANSLATORS: The number of the player's Towns that have reached their
+      // maximum population.  Space is limited.
+      .text = format(_("Full Towns: %d"), fullTownCount),
+      .title = _("Full Towns"),
+      .description = _("These Towns have reached their maximum population."),
+      .selectNext = []() {
+        town_array.disp_next_full(nation_array.player_recno);
+      },
+    });
+  }
+
+  const auto exhaustedMineCount
+    = firm_array.count_exhausted_mine(nation_array.player_recno);
+  if (exhaustedMineCount > 0) {
+    badges.push_back({
+      .area = {},
+      // TRANSLATORS: The number of the player's Mines that have used up their
+      // deposits.  Space is limited.
+      .text = format(_("Exhausted Mines: %d"), exhaustedMineCount),
+      .title = _("Exhausted Mines"),
+      .description = _("These Mines have used up their deposits."),
+      .selectNext = []() {
+        firm_array.disp_next_exhausted_mine(nation_array.player_recno);
+      },
+    });
+  }
+
+  const auto emptyCaravanCount = Trade::emptyCaravanCount();
+  if (emptyCaravanCount > 0) {
+    badges.push_back({
+      .area = {},
+      // TRANSLATORS: The number of the player's Caravans that have been
+      // travelling without loading or unloading any goods.  Space is limited.
+      .text = format(_("Empty Caravans: %d"), emptyCaravanCount),
+      .title = _("Empty Caravans"),
+      .description = _("These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."),
+      .selectNext = &Trade::selectNextEmptyCaravan,
+    });
+  }
+
+  return badges;
 }
 
 WarAlertHudLayout buildWarAlertHudLayout(
@@ -612,6 +676,25 @@ WarAlertHudLayout buildWarAlertHudLayout(
     };
     layout.hasLabel = true;
     badgesLeft = labelLeft;
+    rightEdge = labelLeft - BADGE_GAP - 1;
+  }
+
+  layout.attentionBadges = neededAttentionBadges();
+  int badgeTop = top;
+  for (auto& badge : layout.attentionBadges) {
+    const int width = font_news.text_width(badge.text.c_str()) + 10;
+    if (rightEdge - width + 1 < ZOOM_X1 + 4) {
+      /* No room left on this line. */
+      badgeTop += BADGE_HEIGHT + BADGE_GAP;
+      rightEdge = ZOOM_X2 - 4;
+    }
+    const int left = rightEdge - width + 1;
+    badge.area = {
+      .start = { .left = left, .top = badgeTop },
+      .end = { .left = rightEdge, .top = badgeTop + BADGE_HEIGHT - 1 },
+    };
+    badgesLeft = std::min(badgesLeft, left);
+    rightEdge = left - BADGE_GAP - 1;
   }
 
   layout.alert = Control::currentMajorEventAlert();
@@ -645,10 +728,10 @@ WarAlertHudLayout buildWarAlertHudLayout(
       : ZOOM_Y1 + 24;
 
     if (!(alert.isAutoPaused && ::config.frame_speed == 0)
-      && layout.hasLabel
+      && (layout.hasLabel || !layout.attentionBadges.empty())
       && bannerLeft + bannerWidth - 1 + 8 > badgesLeft
     ) {
-      bannerTop = ZOOM_Y1 + 46;
+      bannerTop = ZOOM_Y1 + 46 + (badgeTop - top);
     }
 
     layout.bannerArea = {
@@ -699,11 +782,41 @@ UserInterface::Tooltip::Content hostileBadgeTooltip(
   return content;
 }
 
+UserInterface::Tooltip::Content attentionBadgeTooltip(
+  const AttentionBadge& badge
+) {
+  using UserInterface::Tooltip::Content;
+  using UserInterface::Tooltip::Tone;
+
+  Content content;
+  content.title(badge.title);
+  content.text(badge.description);
+  content.separator();
+  content.text(_("Click to select the next one."), Tone::Subdued);
+
+  return content;
+}
+
 } // namespace
 
 bool detectWarAlertHudClick(
 ) {
   const auto layout = buildWarAlertHudLayout();
+
+  /* Count every click, as quickly clicking through the places would otherwise
+   * be seen as double clicks, and select whatever is behind the badge. */
+  for (const auto& badge : layout.attentionBadges) {
+    if (mouse.any_click(
+        badge.area.start.left,
+        badge.area.start.top,
+        badge.area.end.left,
+        badge.area.end.top
+      )
+    ) {
+      badge.selectNext();
+      return true;
+    }
+  }
 
   for (const auto& badge : layout.badges) {
     if (mouse.single_click(
@@ -762,7 +875,7 @@ bool detectWarAlertHudClick(
 void displayWarAlertHud(
 ) {
   const auto layout = buildWarAlertHudLayout();
-  if (!layout.hasLabel && !layout.alert) {
+  if (!layout.hasLabel && layout.attentionBadges.empty() && !layout.alert) {
     return;
   }
 
@@ -845,6 +958,36 @@ void displayWarAlertHud(
         [nationRecno]() { return hostileBadgeTooltip(nationRecno); }
       );
     }
+  }
+
+  for (const auto& badge : layout.attentionBadges) {
+    const auto& area = badge.area;
+    vga_front.bar(
+      area.start.left,
+      area.start.top,
+      area.end.left,
+      area.end.top,
+      VGA_DARK_BLUE + 3
+    );
+    vga_front.rect(
+      area.start.left,
+      area.start.top,
+      area.end.left,
+      area.end.top,
+      1,
+      V_LIGHT_BLUE
+    );
+    font_news.center_put(
+      area.start.left,
+      area.start.top,
+      area.end.left,
+      area.end.top,
+      badge.text.c_str()
+    );
+
+    UserInterface::Tooltip::attach(area, [&badge]() {
+      return attentionBadgeTooltip(badge);
+    });
   }
 
   if (layout.alert) {

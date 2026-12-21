@@ -288,6 +288,8 @@ void Polity::processIdleCaravan(
 
   _7kaaCaravan->copy_route(_7kaaCaravanToCopyRecordNumber, COMMAND_PLAYER);
 
+  caravanRouteChanged(_7kaaCaravan->sprite_recno);
+
   if (_7kaaCaravansToRetireRecordNumbers.contains(_7kaaCaravanToCopyRecordNumber)
     && !Utility::contains(
       _7kaaCaravansToCloneRecordNumbers,
@@ -331,6 +333,53 @@ void Polity::replaceCaravan(
 
   _7kaaCaravansToRetireRecordNumbers.insert(_7kaaCaravan->sprite_recno);
   cloneCaravan(_7kaaCaravan);
+}
+
+bool Polity::caravanRetiring(
+  const short _7kaaRecordNumber
+) const {
+  return _7kaaCaravansToRetireRecordNumbers.contains(_7kaaRecordNumber);
+}
+
+void Polity::caravanRouteChanged(
+  const short _7kaaRecordNumber
+) {
+  _7kaaCaravanStopsWithoutTrade.erase(_7kaaRecordNumber);
+}
+
+void Polity::caravanVisitedStop(
+  const short _7kaaRecordNumber,
+  const bool traded
+) {
+  if (traded) {
+    _7kaaCaravanStopsWithoutTrade.erase(_7kaaRecordNumber);
+  } else {
+    _7kaaCaravanStopsWithoutTrade[_7kaaRecordNumber]++;
+  }
+}
+
+std::vector<short> Polity::emptyCaravans(
+) {
+  /** Two round trips between two stops. */
+  constexpr auto STOPS_WITHOUT_TRADE_LIMIT = 4;
+
+  /* 7kaa gives the record numbers of lost caravans to other units. */
+  std::erase_if(_7kaaCaravanStopsWithoutTrade, [this](const auto& entry) {
+    const auto recordNumber = entry.first;
+    return unit_array.is_deleted(recordNumber)
+      || unit_array[recordNumber]->unit_id != UNIT_CARAVAN
+      || unit_array[recordNumber]->nation_recno != _7kaaRecordNumber;
+  });
+
+  std::vector<short> caravans;
+  for (const auto& [recordNumber, count] : _7kaaCaravanStopsWithoutTrade) {
+    if (count >= STOPS_WITHOUT_TRADE_LIMIT
+      && !caravanRetiring(recordNumber)
+    ) {
+      caravans.push_back(recordNumber);
+    }
+  }
+  return caravans;
 }
 
 int Polity::researchTarget(

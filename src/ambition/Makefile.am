@@ -24,6 +24,7 @@ libambition_a_SOURCES = \
 	Ambition_time.cc \
 	Ambition_tooltip.cc \
 	Ambition_trade.cc \
+	Ambition_trade_route.cc \
 	Ambition_unit.cc \
 	Ambition_user_interface.cc \
 	Ambition_version.cc \

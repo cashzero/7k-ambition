@@ -25,6 +25,7 @@
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/goods.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/polity.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <OSTR.h>
@@ -300,6 +301,7 @@ void Info::detect_trade()
 		{
 			UnitCaravan* unitPtr = (UnitCaravan*) unit_array[ get_report_data(browse_caravan.mouse_over()) ];
 			unitPtr->copy_route(unit_array.selected_recno, COMMAND_PLAYER);
+			Ambition::Polity::caravanRouteChanged(unitPtr);
 		}
 		else if( can_copy_ship() )
 		{
@@ -375,6 +377,7 @@ void Info::detect_trade()
 						'S', unitPtr->sprite_id, "ACK");
 				}
 				unitPtr->set_stop(power.command_para, firmPtr->center_x, firmPtr->center_y, COMMAND_PLAYER);              // command_para is the id. of the stop
+				Ambition::Polity::caravanRouteChanged(unitPtr);
 			}
 			power.command_id = 0;
 			return;

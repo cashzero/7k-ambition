@@ -468,6 +468,8 @@ public:
 	#endif
 
 	void  disp_next(int seekDir, int sameNation);
+	void	disp_next_full(int nationRecno);
+	int	count_full(int nationRecno);
 	void  update_town_links();
 };
 

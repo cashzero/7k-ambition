@@ -13108,3 +13108,60 @@ msgstr "顯示將軍可以離開多久，城鎮才會叛變。"
 #: src/ambition/version_details.cc
 msgid "Outlined everyone led by the same General when hovering over a unit."
 msgstr "滑鼠停在單位上時，以外框標示由同一位將軍率領的所有單位。"
+
+#: src/ambition/version_details.cc
+msgid "Added hotkeys for idle units (V, Shift+V) and full Towns (U)."
+msgstr "新增熱鍵：閒置單位（V、Shift+V）與住滿的村莊（U）。"
+
+#. TRANSLATORS: The number of the player's Towns that have reached their
+#. maximum population.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Full Towns: %d"
+msgstr "已滿村莊：%d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Full Towns"
+msgstr "已滿村莊"
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Towns have reached their maximum population."
+msgstr "這些村莊已達到人口上限。"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click to select the next one."
+msgstr "點擊可選取下一個。"
+
+#: src/ambition/version_details.cc
+msgid "Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."
+msgstr "在交戰提示旁新增已滿村莊、枯竭礦場與空跑商隊的提示。"
+
+#. TRANSLATORS: The number of the player's Mines that have used up their
+#. deposits.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Exhausted Mines: %d"
+msgstr "枯竭礦場：%d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Exhausted Mines"
+msgstr "枯竭礦場"
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Mines have used up their deposits."
+msgstr "這些礦場的礦藏已經採盡。"
+
+#. TRANSLATORS: The number of the player's Caravans that have been
+#. travelling without loading or unloading any goods.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Empty Caravans: %d"
+msgstr "空跑商隊：%d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Empty Caravans"
+msgstr "空跑商隊"
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
+msgstr "這些商隊連續幾站都沒有裝卸任何貨物，需要調整路線。"

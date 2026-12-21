@@ -783,6 +783,74 @@ void FirmArray::disp_next(int seekDir, int sameNation)
 //---------- End of function FirmArray::disp_next ----------//
 
 
+//------- Begin of static function is_exhausted_mine -------//
+//
+static bool is_exhausted_mine(int firmRecno, int nationRecno)
+{
+	if( firm_array.is_deleted(firmRecno) )
+		return false;
+
+	Firm* firmPtr = firm_array[firmRecno];
+
+	if( firmPtr->nation_recno != nationRecno || firmPtr->firm_id != FIRM_MINE )
+		return false;
+
+	FirmMine* firmMine = firmPtr->cast_to_FirmMine();
+
+	return firmMine->raw_id && firmMine->reserve_qty == 0;
+}
+//-------- End of static function is_exhausted_mine --------//
+
+
+//----- Begin of function FirmArray::disp_next_exhausted_mine -----//
+//
+// Select the nation's next mine that has used up its deposit, starting from
+// the selected firm.
+//
+void FirmArray::disp_next_exhausted_mine(int nationRecno)
+{
+	int firmRecno = selected_recno;
+
+	for( int i=size() ; i>0 ; i-- )
+	{
+		if( ++firmRecno > size() )
+			firmRecno = 1;
+
+		if( !is_exhausted_mine(firmRecno, nationRecno) )
+			continue;
+
+		Firm* firmPtr = (*this)[firmRecno];
+
+		power.reset_selection();
+		selected_recno = firmRecno;
+		firmPtr->sort_worker();
+
+		world.go_loc( firmPtr->center_x, firmPtr->center_y );
+		return;
+	}
+}
+//------ End of function FirmArray::disp_next_exhausted_mine ------//
+
+
+//------- Begin of function FirmArray::count_exhausted_mine -------//
+//
+// Return the no. of the nation's mines that have used up their deposits.
+//
+int FirmArray::count_exhausted_mine(int nationRecno)
+{
+	int exhaustedCount = 0;
+
+	for( int i=size() ; i>0 ; i-- )
+	{
+		if( is_exhausted_mine(i, nationRecno) )
+			exhaustedCount++;
+	}
+
+	return exhaustedCount;
+}
+//-------- End of function FirmArray::count_exhausted_mine --------//
+
+
 //--------- Begin of function FirmArray::update_firm_links --------//
 //
 // The purpose of this is to initialize links that are missing in

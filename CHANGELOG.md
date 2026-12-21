@@ -21,6 +21,9 @@ speaking, considered to be the player's experience.
 - Added persistent hostile nation badges and war/rebellion auto-pause.
 - Showed how long a General can stay away before a Town rebels.
 - Outlined everyone led by the same General when hovering over a unit.
+- Added hotkeys for idle units (V, Shift+V) and full Towns (U).
+- Added badges for full Towns, exhausted Mines, and empty Caravans beside the
+  war badges.
 
 ### Changed
 

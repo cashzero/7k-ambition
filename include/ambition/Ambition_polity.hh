@@ -26,8 +26,10 @@
 #pragma once
 
 #include <boost/serialization/deque.hpp>
+#include <boost/serialization/map.hpp>
 #include <boost/serialization/set.hpp>
 #include <deque>
+#include <map>
 #include <memory>
 #include <set>
 #include <vector>
@@ -102,6 +104,28 @@ public:
     UnitCaravan* _7kaaCaravan
   );
 
+  /** Whether a caravan is about to be replaced by a clone. */
+  bool caravanRetiring(
+    const short _7kaaRecordNumber
+  ) const;
+
+  /** Start counting anew how often a caravan has not traded. */
+  void caravanRouteChanged(
+    const short _7kaaRecordNumber
+  );
+
+  void caravanVisitedStop(
+    const short _7kaaRecordNumber,
+    const bool traded
+  );
+
+  /**
+   * The caravans that have been to so many stops in a row without trading that
+   * their route needs a change, in the order of their record numbers.
+   */
+  std::vector<short> emptyCaravans(
+  );
+
   int researchTarget(
   ) const;
 
@@ -110,6 +134,11 @@ public:
   );
 
 protected:
+  /**
+   * How many stops in a row a caravan has left with the goods it came with, by
+   * its 7kaa record number.
+   */
+  std::map<short, int> _7kaaCaravanStopsWithoutTrade;
   std::deque<short> _7kaaCaravansToCloneRecordNumbers;
   std::set<short> _7kaaCaravansToRetireRecordNumbers;
   Time::Stamp dissolvedAt;
@@ -142,9 +171,12 @@ protected:
       archive & BOOST_SERIALIZATION_NVP(_7kaaCaravansToCloneRecordNumbers);
       archive & BOOST_SERIALIZATION_NVP(_7kaaCaravansToRetireRecordNumbers);
     }
+    if (version >= 2) {
+      archive & BOOST_SERIALIZATION_NVP(_7kaaCaravanStopsWithoutTrade);
+    }
   }
 };
 
 } // namespace Ambition
 
-BOOST_CLASS_VERSION(Ambition::Polity, 1)
+BOOST_CLASS_VERSION(Ambition::Polity, 2)

@@ -12095,3 +12095,60 @@ msgstr ""
 #: src/ambition/version_details.cc
 msgid "Outlined everyone led by the same General when hovering over a unit."
 msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Added hotkeys for idle units (V, Shift+V) and full Towns (U)."
+msgstr ""
+
+#. TRANSLATORS: The number of the player's Towns that have reached their
+#. maximum population.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Full Towns: %d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Full Towns"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Towns have reached their maximum population."
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click to select the next one."
+msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."
+msgstr ""
+
+#. TRANSLATORS: The number of the player's Mines that have used up their
+#. deposits.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Exhausted Mines: %d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Exhausted Mines"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Mines have used up their deposits."
+msgstr ""
+
+#. TRANSLATORS: The number of the player's Caravans that have been
+#. travelling without loading or unloading any goods.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Empty Caravans: %d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Empty Caravans"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
+msgstr ""

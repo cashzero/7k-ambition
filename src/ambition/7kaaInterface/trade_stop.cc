@@ -34,6 +34,7 @@
 
 #define _AMBITION_IMPLEMENTATION
 #include "7kaaInterface/trade_stop.hh"
+#include "7kaaInterface/polity.hh"
 
 #include <algorithm>
 #include <array>
@@ -221,6 +222,7 @@ void setPickUp(
 ) {
   if (trader.caravan) {
     trader.caravan->set_stop_pick_up(stopId, pickUpId, COMMAND_PLAYER);
+    Polity::caravanRouteChanged(trader.caravan);
   } else {
     trader.ship->set_stop_pick_up(stopId, pickUpId, COMMAND_PLAYER);
   }
@@ -232,6 +234,7 @@ void deleteStop(
 ) {
   if (trader.caravan) {
     trader.caravan->del_stop(stopId, COMMAND_PLAYER);
+    Polity::caravanRouteChanged(trader.caravan);
   } else {
     trader.ship->del_stop(stopId, COMMAND_PLAYER);
   }

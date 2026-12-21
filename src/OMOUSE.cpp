@@ -199,6 +199,9 @@ void Mouse::init_key()
 	bind_key(KEYEVENT_GOTO_SHIP, "H");
 	bind_key(KEYEVENT_GOTO_CAMP, "N");
 	reset_key(KEYEVENT_GOTO_SELECTED);
+	bind_key(KEYEVENT_GOTO_IDLE_BUILDER, "V");
+	bind_key(KEYEVENT_GOTO_IDLE_UNIT, "shift+V");
+	bind_key(KEYEVENT_GOTO_FULL_TOWN, "U");
 
 	bind_key(KEYEVENT_CHEAT_ENABLE1, "shift+1");
 	bind_key(KEYEVENT_CHEAT_ENABLE2, "shift+2");

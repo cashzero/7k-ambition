@@ -34,9 +34,31 @@
 #include "Ambition_config.hh"
 #include "Ambition_polity.hh"
 #include "Ambition_trade.hh"
+#include "Ambition_trade_route.hh"
 
 
 namespace _7kaaAmbitionInterface::Polity {
+
+void caravanRouteChanged(
+  const UnitCaravan* _7kaaCaravan
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Trade::caravanRouteChanged(_7kaaCaravan);
+}
+
+void caravanVisitedStop(
+  const UnitCaravan* _7kaaCaravan,
+  const bool traded
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Trade::caravanVisitedStop(_7kaaCaravan, traded);
+}
 
 void checkCaravanForReplacement(
   UnitCaravan* _7kaaCaravan

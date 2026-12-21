@@ -78,6 +78,8 @@ public:
 			{ return get_ptr(recNo) == NULL; }
 
 	void  disp_next(int seekDir, int sameNation);
+	void  disp_next_exhausted_mine(int nationRecno);
+	int   count_exhausted_mine(int nationRecno);
 
 	void  update_firm_links();
 };

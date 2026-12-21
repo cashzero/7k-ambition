@@ -888,6 +888,70 @@ void TownArray::disp_next(int seekDir, int sameNation)
 //----------- End of function TownArray::disp_next --------//
 
 
+//-------- Begin of static function is_full_town --------//
+//
+static bool is_full_town(int townRecno, int nationRecno)
+{
+	if( town_array.is_deleted(townRecno) )
+		return false;
+
+	Town* townPtr = town_array[townRecno];
+
+	return townPtr->nation_recno == nationRecno &&
+			 townPtr->population >= MAX_TOWN_POPULATION;
+}
+//--------- End of static function is_full_town ---------//
+
+
+//--------- Begin of function TownArray::disp_next_full --------//
+//
+// Select the nation's next town that has reached its maximum population,
+// starting from the selected town.
+//
+void TownArray::disp_next_full(int nationRecno)
+{
+	int townRecno = selected_recno;
+
+	for( int i=size() ; i>0 ; i-- )
+	{
+		if( ++townRecno > size() )
+			townRecno = 1;
+
+		if( !is_full_town(townRecno, nationRecno) )
+			continue;
+
+		Town* townPtr = (*this)[townRecno];
+
+		power.reset_selection();
+		selected_recno = townRecno;
+
+		world.go_loc( townPtr->center_x, townPtr->center_y );
+		return;
+	}
+}
+//----------- End of function TownArray::disp_next_full --------//
+
+
+//--------- Begin of function TownArray::count_full --------//
+//
+// Return the no. of the nation's towns that have reached their maximum
+// population.
+//
+int TownArray::count_full(int nationRecno)
+{
+	int fullCount = 0;
+
+	for( int i=size() ; i>0 ; i-- )
+	{
+		if( is_full_town(i, nationRecno) )
+			fullCount++;
+	}
+
+	return fullCount;
+}
+//----------- End of function TownArray::count_full --------//
+
+
 //-------- Begin of static function random_race --------//
 //
 // Uses misc.random() for random race

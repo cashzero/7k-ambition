@@ -53,6 +53,8 @@
 #include <KEY.h>
 #include <OMOUSECR.h>
 #include <OUNIT.h>
+#include <OU_CARA.h>
+#include <OU_MARI.h>
 #include <OSITE.h>
 #include <OSPATH.h>
 #include <OSPREUSE.h>
@@ -108,6 +110,8 @@ static void locate_ship();
 static void locate_camp();
 static int  locate_ship_in_harbor();
 static int  locate_visible_ship();
+static bool is_unit_idle(Unit* unitPtr);
+static void locate_idle_unit(bool isBuilder);
 static int  detect_scenario_cheat_key(unsigned scanCode, unsigned skeyState);
 static int  get_mouse_loc_in_zoom_map(int &x, int &y);
 static char random_race();
@@ -1786,6 +1790,24 @@ void Sys::detect_letter_key(unsigned scanCode, unsigned skeyState)
    {
       locate_camp();
    }
+
+   else if( ISKEY(KEYEVENT_GOTO_IDLE_BUILDER) )
+   {
+      if( Ambition::Config::enhancementsAvailable() )
+         locate_idle_unit(true);
+   }
+
+   else if( ISKEY(KEYEVENT_GOTO_IDLE_UNIT) )
+   {
+      if( Ambition::Config::enhancementsAvailable() )
+         locate_idle_unit(false);
+   }
+
+   else if( ISKEY(KEYEVENT_GOTO_FULL_TOWN) )
+   {
+      if( Ambition::Config::enhancementsAvailable() && nation_array.player_recno )
+         town_array.disp_next_full(nation_array.player_recno);
+   }
 }
 //--------- End of function Sys::detect_letter_key ---------//
 
@@ -3183,6 +3205,90 @@ static void locate_camp()
    }
 }
 //--------- End of function locate_camp ---------------//
+
+
+//-------- Start of function is_unit_idle -------------//
+//
+// Whether the unit is standing on the map with nothing to do.
+//
+static bool is_unit_idle(Unit* unitPtr)
+{
+   // a unit with a mode is on duty, such as defending a town or constructing a building
+
+   if( !unitPtr->is_visible() || unitPtr->unit_mode || unitPtr->way_point_count > 0 )
+      return false;
+
+   //--- caravans and ships stop at each end of their trade routes, but aren't idle ---//
+
+   if( unitPtr->unit_id == UNIT_CARAVAN )
+   {
+      if( ((UnitCaravan*)unitPtr)->stop_defined_num >= 2 )
+         return false;
+   }
+   else if( unit_res[unitPtr->unit_id]->unit_class == UNIT_CLASS_SHIP )
+   {
+      if( ((UnitMarine*)unitPtr)->stop_defined_num >= 2 )
+         return false;
+   }
+
+   return unitPtr->is_ai_all_stop();
+}
+//--------- End of function is_unit_idle ---------------//
+
+
+//-------- Start of function locate_idle_unit -------------//
+//
+// Select the player's next idle unit, starting from the selected one.
+//
+// <bool> isBuilder - true  : only look for construction workers
+//                    false : only look for all other units
+//
+static void locate_idle_unit(bool isBuilder)
+{
+   if( !nation_array.player_recno )
+      return;
+
+   int unitRecno = unit_array.selected_recno;
+
+   for( int i=unit_array.size() ; i>0 ; i-- )
+   {
+      if( ++unitRecno > unit_array.size() )
+         unitRecno = 1;
+
+      if( unit_array.is_deleted(unitRecno) )
+         continue;
+
+      Unit* unitPtr = unit_array[unitRecno];
+
+      if( unitPtr->nation_recno != nation_array.player_recno ||
+          (unitPtr->skill.skill_id == SKILL_CONSTRUCTION) != isBuilder ||
+          !is_unit_idle(unitPtr) )
+      {
+         continue;
+      }
+
+      //--- stop at a squad only once, by skipping the soldiers standing by with their leader ---//
+
+      int leaderRecno = unitPtr->leader_unit_recno;
+
+      if( leaderRecno && leaderRecno != unitRecno &&
+          !unit_array.is_deleted(leaderRecno) &&
+          unit_array[leaderRecno]->nation_recno == nation_array.player_recno &&
+          is_unit_idle(unit_array[leaderRecno]) )
+      {
+         continue;
+      }
+
+      power.reset_selection();
+      unitPtr->selected_flag = 1;
+      unit_array.selected_recno = unitRecno;
+      unit_array.selected_count = 1;
+
+      world.go_loc( unitPtr->cur_x_loc(), unitPtr->cur_y_loc() );
+      return;
+   }
+}
+//--------- End of function locate_idle_unit ---------------//
 
 
 //-------- Start of function get_mouse_loc_in_zoom_map -------------//

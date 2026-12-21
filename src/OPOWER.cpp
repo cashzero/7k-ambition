@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/polity.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <OMOUSE.h>
@@ -357,6 +358,7 @@ int Power::detect_frame()
 											'S', unitPtr->sprite_id, "ACK");
 									}
 									unitPtr->set_stop(command_para, curXLoc, curYLoc, COMMAND_PLAYER);		// command_para is the id. of the stop
+									Ambition::Polity::caravanRouteChanged(unitPtr);
 								}
 							}
 							command_id = 0;

@@ -32,6 +32,21 @@ class UnitCaravan;
 
 namespace _7kaaAmbitionInterface::Polity {
 
+/** The player has changed the route of a caravan. */
+void caravanRouteChanged(
+  const UnitCaravan* _7kaaCaravan
+);
+
+/**
+ * A caravan has unloaded and loaded at a stop.
+ *
+ * @param traded Whether this changed what it carries.
+ */
+void caravanVisitedStop(
+  const UnitCaravan* _7kaaCaravan,
+  const bool traded
+);
+
 void checkCaravanForReplacement(
   UnitCaravan* _7kaaCaravan
 );

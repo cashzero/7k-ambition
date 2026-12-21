@@ -983,6 +983,10 @@ void UnitCaravan::caravan_on_way()
 		//-------------------------------------------------------//
 		// load/unload goods
 		//-------------------------------------------------------//
+		short rawQtyBefore[MAX_RAW], productQtyBefore[MAX_PRODUCT];
+		memcpy(rawQtyBefore, raw_qty_array, sizeof(rawQtyBefore));
+		memcpy(productQtyBefore, product_raw_qty_array, sizeof(productQtyBefore));
+
 		if(nation_array[nation_recno]->get_relation(firmPtr->nation_recno)->trade_treaty)
 		{
 			switch(firmPtr->firm_id)
@@ -1009,6 +1013,10 @@ void UnitCaravan::caravan_on_way()
 							break;
 			}
 		}
+
+		Ambition::Polity::caravanVisitedStop(this,
+			memcmp(rawQtyBefore, raw_qty_array, sizeof(rawQtyBefore)) != 0 ||
+			memcmp(productQtyBefore, product_raw_qty_array, sizeof(productQtyBefore)) != 0);
 
 		//-------------------------------------------------------//
 		// action_para is used to store the firm_recno of the market

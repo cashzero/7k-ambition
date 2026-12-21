@@ -33,6 +33,8 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Added persistent hostile nation badges and war/rebellion auto-pause."),
           _("Showed how long a General can stay away before a Town rebels."),
           _("Outlined everyone led by the same General when hovering over a unit."),
+          _("Added hotkeys for idle units (V, Shift+V) and full Towns (U)."),
+          _("Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."),
         },
       },
       {
