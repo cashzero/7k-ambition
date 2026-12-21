@@ -362,6 +362,18 @@ void outsideLeadershipIcon(
   Unit* _7kaaUnit
 );
 
+/**
+ * How long a General or King who is outside can stay away from their home Fort
+ * before one of its Towns rebels.
+ *
+ * @return Whether there was anything to print.
+ */
+bool printAbsenceStatus(
+  Unit* _7kaaUnit,
+  const int top,
+  const int refreshFlag
+);
+
 void printAssasinationEstimate(
   const ::Spy* _7kaaSpy,
   const Firm* _7kaaFirm,
@@ -458,6 +470,15 @@ bool shouldDrawShipWash(
 
 bool shouldDrawUnitIcon(
   const Unit* _7kaaUnit
+);
+
+/**
+ * Whether to outline a Unit because the mouse points at another Unit of the
+ * player that has the same leader.
+ */
+bool shouldOutlineTeammate(
+  const Unit* _7kaaUnit,
+  const Unit* _7kaaPointedUnit
 );
 
 void tradeReportcaravanCloneButton(

@@ -129,6 +129,12 @@ public:
     ::Unit* _7kaaUnit
   );
 
+  /** Whether both Units are led by, or are, the same General or King. */
+  static bool isSameTeam(
+    const ::Unit* _7kaaUnitA,
+    const ::Unit* _7kaaUnitB
+  );
+
   static int ledUnitCount(
     const ::Unit* _7kaaUnit
   );

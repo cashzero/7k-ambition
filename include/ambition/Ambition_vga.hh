@@ -397,6 +397,12 @@ void printHarbourShipCount(
   const int refreshFlag
 );
 
+bool printAbsenceStatus(
+  ::Unit *_7kaaUnit,
+  const int top,
+  const int refreshFlag
+);
+
 bool printLeadershipStatus(
   ::Unit *_7kaaUnit,
   const int top,

@@ -13062,3 +13062,49 @@ msgstr "左鍵：前往  ｜  右鍵：關閉"
 #: src/ambition/Ambition_vga.cc
 msgid "Right-click: Dismiss"
 msgstr "右鍵：關閉"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Return within %d day"
+msgid_plural "Return within %d days"
+msgstr[0] "須在 %d 天內返回"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Return right away"
+msgstr "須立即返回"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Town rebels in %d day"
+msgid_plural "Town rebels in %d days"
+msgstr[0] "城鎮將於 %d 天後叛變"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "No need to return"
+msgstr "無須返回"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Towns linked to the home Fort"
+msgstr "與所屬堡壘連結的城鎮"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "A Fort only adds to the loyalty of its Towns while it has a commander.  A Town rebels when two thirds of its residents have a loyalty of 29 or below."
+msgstr "堡壘有指揮官駐守時，才會提升所連結城鎮的忠誠度。當三分之二的居民忠誠度降到 29 以下時，城鎮就會叛變。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Allow for the time it takes to travel back.  Assumes that nothing else changes."
+msgstr "請預留返回途中所需的時間。此為假設其他情況不變時的估計。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "If nothing changes, the Town rebels in about %d day."
+msgid_plural "If nothing changes, the Town rebels in about %d days."
+msgstr[0] "若情況不變，城鎮將於大約 %d 天後叛變。"
+
+#: src/ambition/version_details.cc
+msgid "Showed how long a General can stay away before a Town rebels."
+msgstr "顯示將軍可以離開多久，城鎮才會叛變。"
+
+#: src/ambition/version_details.cc
+msgid "Outlined everyone led by the same General when hovering over a unit."
+msgstr "滑鼠停在單位上時，以外框標示由同一位將軍率領的所有單位。"

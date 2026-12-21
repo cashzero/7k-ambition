@@ -243,6 +243,10 @@ void Unit::disp_main_menu(int refreshFlag)
 		y += 20;
 	}
 
+	if (Ambition::Draw::printAbsenceStatus(this, y, refreshFlag)) {
+		y += 20;
+	}
+
 	//---------------------------------//
 
 	if( is_own_spy() )

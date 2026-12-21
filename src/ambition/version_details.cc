@@ -31,6 +31,8 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Added civilian sprites and occupation tools for all ten cultures."),
           _("Added optional native 1080p gameplay (-1080p or vga_1080p)."),
           _("Added persistent hostile nation badges and war/rebellion auto-pause."),
+          _("Showed how long a General can stay away before a Town rebels."),
+          _("Outlined everyone led by the same General when hovering over a unit."),
         },
       },
       {

@@ -155,7 +155,7 @@ public:
 	int 	should_show_info();
 
 	virtual void draw(const int outlined = 0) override;
-	void	draw_outlined();
+	void	draw_outlined(const int outlined = 2) override;
 	void  update_abs_pos(SpriteFrame* =0);
 
 	float	actual_damage();

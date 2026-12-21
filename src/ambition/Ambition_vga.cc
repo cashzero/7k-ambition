@@ -83,6 +83,7 @@
 #include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_inn.hh"
+#include "Ambition_loyalty.hh"
 #include "Ambition_polity.hh"
 #include "Ambition_population.hh"
 #include "Ambition_quality_of_life.hh"
@@ -2861,6 +2862,47 @@ void printHarbourShipCount(
     field.end.left,
     refreshFlag
   );
+}
+
+bool printAbsenceStatus(
+  ::Unit *_7kaaUnit,
+  const int top,
+  const int refreshFlag
+) {
+  const auto absence = Loyalty::ofAbsence(_7kaaUnit);
+  if (!absence) {
+    return false;
+  }
+
+  constexpr auto PANEL_HEIGHT = 17;
+  const auto PANEL = UserInterface::Rectangle {
+    .start = {
+      .left = UserInterface::infoPaneContents().start.left,
+      .top = top,
+    },
+    .end = {
+      .left = UserInterface::infoPaneContents().end.left,
+      .top = top + PANEL_HEIGHT,
+    },
+  };
+
+  if (refreshFlag == INFO_REPAINT) {
+    drawPanel(PANEL);
+  }
+
+  printText(
+    font_san,
+    Loyalty::describe(absence->mostUrgent()),
+    PANEL.inner(4, 1),
+    UserInterface::Clear::EntireArea
+  );
+
+  UserInterface::Tooltip::attach(
+    PANEL,
+    [_7kaaUnit]() { return Loyalty::absenceTooltip(_7kaaUnit); }
+  );
+
+  return true;
 }
 
 bool printLeadershipStatus(

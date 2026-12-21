@@ -26,6 +26,7 @@
 #include "Ambition_loyalty.hh"
 
 #include <algorithm>
+#include <array>
 #include <utility>
 
 #define _AMBITION_IMPLEMENTATION
@@ -35,11 +36,13 @@
 #include "OFIRM.h"
 #include "OFIRMA.h"
 #include "OFIRMID.h"
+#include "OINFO.h"
 #include "OMISC.h"
 #include "ONATIONA.h"
 #include "ORACERES.h"
 #include "OSKILL.h"
 #include "OSPY.h"
+#include "OSYS.h"
 #include "OTOWN.h"
 #include "OUNIT.h"
 #pragma GCC diagnostic pop
@@ -415,7 +418,8 @@ Breakdown ofSpy(
 
 Breakdown ofTownRace(
   Town* _7kaaTown,
-  const int _7kaaRaceId
+  const int _7kaaRaceId,
+  ::Unit* returningLeader
 ) {
   Breakdown breakdown;
 
@@ -465,11 +469,22 @@ Breakdown ofTownRace(
     }
 
     const auto _7kaaFirm = firm_array[_7kaaTown->linked_firm_array[i]];
-    if (_7kaaFirm->firm_id != FIRM_CAMP || !_7kaaFirm->overseer_recno) {
+    if (_7kaaFirm->firm_id != FIRM_CAMP) {
       continue;
     }
 
-    const auto overseer = unit_array[_7kaaFirm->overseer_recno];
+    ::Unit* overseer = nullptr;
+    if (_7kaaFirm->overseer_recno) {
+      overseer = unit_array[_7kaaFirm->overseer_recno];
+    } else if (returningLeader
+      && returningLeader->home_camp_firm_recno == _7kaaFirm->firm_recno
+    ) {
+      overseer = returningLeader;
+    }
+    if (!overseer) {
+      continue;
+    }
+
     const auto campNation = nation_array[_7kaaFirm->nation_recno];
 
     auto influence = overseer->skill.get_skill(SKILL_LEADING) / 3;
@@ -618,6 +633,281 @@ Breakdown ofUnit(
 }
 
 
+namespace {
+
+/** What the loyalty of a Town does while nothing changes. */
+struct TownConditions {
+  std::array<int, MAX_RACE> targets = {};
+  bool loyaltyCanRise = true;
+};
+
+TownConditions townConditions(
+  Town* _7kaaTown,
+  ::Unit* returningLeader = nullptr
+) {
+  TownConditions conditions;
+
+  for (auto i = 0; i < MAX_RACE; i++) {
+    if (_7kaaTown->race_pop_array[i]) {
+      conditions.targets[i]
+        = ofTownRace(_7kaaTown, i + 1, returningLeader).target;
+    }
+  }
+
+  /* As in Town::update_loyalty(). */
+  conditions.loyaltyCanRise = returningLeader
+    || _7kaaTown->has_linked_own_camp
+    || !_7kaaTown->has_linked_enemy_camp;
+
+  return conditions;
+}
+
+/** As in Town::think_rebel(). */
+bool wouldRebel(
+  const Town* _7kaaTown,
+  const std::array<float, MAX_RACE>& loyalties,
+  const int date
+) {
+  constexpr auto DAYS_BETWEEN_REBELLIONS = 3 * 30;
+  constexpr auto DAYS_AFTER_BEING_ATTACKED = 10;
+  if (date < _7kaaTown->last_rebel_date + DAYS_BETWEEN_REBELLIONS
+    || date < _7kaaTown->last_being_attacked_date + DAYS_AFTER_BEING_ATTACKED
+  ) {
+    return false;
+  }
+
+  auto discontented = 0;
+  for (auto i = 0; i < MAX_RACE; i++) {
+    if (loyalties[i] <= REBEL_LOYALTY) {
+      discontented += _7kaaTown->race_pop_array[i];
+    }
+  }
+
+  return discontented > 0 && discontented >= _7kaaTown->population * 2 / 3;
+}
+
+/** A change of conditions, when a leader returns to a Fort. */
+struct Return {
+  int day;
+  TownConditions conditions;
+};
+
+/**
+ * Plays the loyalty of a Town forward, in the same steps as Town::next_day().
+ *
+ * @param conditions The current conditions, which last until any return.
+ * @return In how many days the Town rebels, if it does.
+ */
+std::optional<int> rebellionDay(
+  const Town* _7kaaTown,
+  TownConditions conditions,
+  const std::optional<Return>& leaderReturn = std::nullopt
+) {
+  /* Loyalty falls by at least 0.5 every 5 days, so by now it has long reached
+   * its target. */
+  constexpr auto DAYS_TO_FORESEE = 3 * 365;
+
+  std::array<float, MAX_RACE> loyalties;
+  std::array<int, MAX_RACE> headings;
+  std::copy_n(_7kaaTown->race_loyalty_array, MAX_RACE, loyalties.begin());
+  std::copy_n(_7kaaTown->race_target_loyalty_array, MAX_RACE, headings.begin());
+
+  /* Each Town has its own time of the day, as in TownArray::process(), which
+   * may still be to come today. */
+  auto framesUntilProcessed = 1;
+  while ((sys.frame_count + framesUntilProcessed) % FRAMES_PER_DAY
+    != static_cast<uint32_t>(_7kaaTown->town_recno % FRAMES_PER_DAY)
+  ) {
+    framesUntilProcessed++;
+  }
+  const auto framesLeftToday = FRAMES_PER_DAY - sys.day_frame_count;
+  const auto firstDay = framesUntilProcessed <= framesLeftToday ? 0 : 1;
+
+  for (auto day = firstDay; day <= DAYS_TO_FORESEE; day++) {
+    const auto date = info.game_date + day;
+    const auto dayMatches = [&](const int interval) {
+      return date % interval == _7kaaTown->town_recno % interval;
+    };
+
+    if (leaderReturn && leaderReturn->day == day) {
+      /* The target changes at once, as in FirmCamp::update_influence(). */
+      conditions = leaderReturn->conditions;
+      headings = conditions.targets;
+    } else if (dayMatches(15)) {
+      headings = conditions.targets;
+    }
+
+    if (dayMatches(5)) {
+      for (auto i = 0; i < MAX_RACE; i++) {
+        const auto difference = headings[i] - loyalties[i];
+        const auto change = std::max(std::abs(difference) / 30, 0.5f);
+        if (difference > 0 && conditions.loyaltyCanRise) {
+          loyalties[i] = std::min(loyalties[i] + change, 100.0f);
+        } else if (difference < 0) {
+          loyalties[i] = std::max(loyalties[i] - change, 0.0f);
+        }
+      }
+    }
+
+    if (dayMatches(15) && wouldRebel(_7kaaTown, loyalties, date)) {
+      return day;
+    }
+  }
+
+  return std::nullopt;
+}
+
+Absence::TownOutcome townOutcome(
+  Town* _7kaaTown,
+  ::Unit* leader,
+  const bool canReturn
+) {
+  using Outcome = Absence::Outcome;
+
+  const auto away = townConditions(_7kaaTown);
+  const auto rebellion = rebellionDay(_7kaaTown, away);
+  if (!rebellion) {
+    return { _7kaaTown->town_recno, Outcome::Stable, 0 };
+  }
+
+  const auto back = townConditions(_7kaaTown, leader);
+  const auto rebelsDespiteReturn = [&](const int day) {
+    return rebellionDay(_7kaaTown, away, Return{ day, back }).has_value();
+  };
+
+  /* Count from tomorrow, as the Town may already be done with today. */
+  constexpr auto TOMORROW = 1;
+  if (!canReturn || rebelsDespiteReturn(TOMORROW)) {
+    return { _7kaaTown->town_recno, Outcome::Rebellion, *rebellion };
+  }
+
+  /* Returning just before the rebellion can be too late, as loyalty first has
+   * to rise again.  Find the last day that is not. */
+  auto inTime = TOMORROW;
+  auto tooLate = *rebellion + 1;
+  while (tooLate - inTime > 1) {
+    const auto day = (inTime + tooLate) / 2;
+    if (rebelsDespiteReturn(day)) {
+      tooLate = day;
+    } else {
+      inTime = day;
+    }
+  }
+
+  /* Be there the day before, as the Town may come early in the day. */
+  return { _7kaaTown->town_recno, Outcome::MustReturn, inTime - 1 };
+}
+
+} // namespace
+
+
+std::optional<Absence> ofAbsence(
+  ::Unit* _7kaaUnit
+) {
+  if (_7kaaUnit->rank_id == RANK_SOLDIER
+    || !_7kaaUnit->home_camp_firm_recno
+    || firm_array.is_deleted(_7kaaUnit->home_camp_firm_recno)
+  ) {
+    return std::nullopt;
+  }
+
+  const auto _7kaaFirm = firm_array[_7kaaUnit->home_camp_firm_recno];
+
+  Absence absence;
+  for (auto i = 0; i < _7kaaFirm->linked_town_count; i++) {
+    const auto _7kaaTown = town_array[_7kaaFirm->linked_town_array[i]];
+    if (_7kaaFirm->linked_town_enable_array[i] != LINK_EE
+      || _7kaaTown->nation_recno != _7kaaUnit->nation_recno
+    ) {
+      continue;
+    }
+
+    absence.towns.push_back(
+      townOutcome(_7kaaTown, _7kaaUnit, !_7kaaFirm->overseer_recno)
+    );
+  }
+  if (absence.towns.empty()) {
+    return std::nullopt;
+  }
+
+  /* What can still be prevented comes first, then what cannot. */
+  const auto urgency = [](const Absence::TownOutcome& town) {
+    return std::pair(
+      town.outcome == Absence::Outcome::MustReturn ? 0
+        : town.outcome == Absence::Outcome::Rebellion ? 1
+        : 2,
+      town.days
+    );
+  };
+  std::ranges::stable_sort(absence.towns, {}, urgency);
+
+  return absence;
+}
+
+std::string describe(
+  const Absence::TownOutcome& town
+) {
+  switch (town.outcome) {
+  case Absence::Outcome::Stable:
+    break;
+  case Absence::Outcome::MustReturn:
+    return town.days
+      ? format(
+        ngettext("Return within %d day", "Return within %d days", town.days),
+        town.days
+      ) : _("Return right away");
+  case Absence::Outcome::Rebellion:
+    return format(
+      ngettext("Town rebels in %d day", "Town rebels in %d days", town.days),
+      town.days
+    );
+  }
+
+  return _("No need to return");
+}
+
+std::optional<int> daysUntilRebellion(
+  Town* _7kaaTown
+) {
+  if (!_7kaaTown->nation_recno) {
+    return std::nullopt;
+  }
+
+  return rebellionDay(_7kaaTown, townConditions(_7kaaTown));
+}
+
+
+Content absenceTooltip(
+  ::Unit* _7kaaUnit
+) {
+  Content content;
+  const auto absence = ofAbsence(_7kaaUnit);
+  if (!absence) {
+    return content;
+  }
+
+  content.title(_("Towns linked to the home Fort"));
+  for (const auto& town : absence->towns) {
+    content.value(
+      town_array[town._7kaaTownRecordNumber]->town_name(),
+      describe(town),
+      town.outcome == Absence::Outcome::Stable ? Tone::Positive : Tone::Negative
+    );
+  }
+  content.separator();
+  content.text(
+    _("A Fort only adds to the loyalty of its Towns while it has a commander.  A Town rebels when two thirds of its residents have a loyalty of 29 or below."),
+    Tone::Subdued
+  );
+  content.text(
+    _("Allow for the time it takes to travel back.  Assumes that nothing else changes."),
+    Tone::Subdued
+  );
+
+  return content;
+}
+
+
 Content campWorkerTooltip(
   Firm* _7kaaFirm,
   const Worker* _7kaaWorker
@@ -669,6 +959,20 @@ Content townRaceTooltip(
     )
   );
   addTownRace(content, _7kaaTown, _7kaaRaceId);
+
+  if (const auto days = daysUntilRebellion(_7kaaTown)) {
+    content.text(
+      format(
+        ngettext(
+          "If nothing changes, the Town rebels in about %d day.",
+          "If nothing changes, the Town rebels in about %d days.",
+          *days
+        ),
+        *days
+      ),
+      Tone::Negative
+    );
+  }
 
   return content;
 }

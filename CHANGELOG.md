@@ -19,6 +19,8 @@ speaking, considered to be the player's experience.
 - Added civilian sprites and occupation tools for all ten cultures.
 - Added optional native 1080p gameplay (-1080p or vga_1080p).
 - Added persistent hostile nation badges and war/rebellion auto-pause.
+- Showed how long a General can stay away before a Town rebels.
+- Outlined everyone led by the same General when hovering over a unit.
 
 ### Changed
 

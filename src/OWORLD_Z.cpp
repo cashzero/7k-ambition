@@ -94,6 +94,7 @@ static int sort_display_function( const void *a, const void *b );
 
 enum { OBJECT_UNIT,
 		 OBJECT_POINTED_UNIT,
+		 OBJECT_TEAMMATE_UNIT,
 		 OBJECT_BULLET,
 		 OBJECT_FIRM,
 		 OBJECT_TOWN,
@@ -1342,8 +1343,10 @@ void ZoomMatrix::draw_objects()
 	int			 innerY, drawY;
 	int			 dispFire = 0;
 	// ####### begin Gilbert 31/7 ########//
-	char			 pMobileType;           // pointing mobileType
+	char			 pMobileType = 0;       // pointing mobileType
 	Location*	 pLoc = power.test_detect(mouse.cur_x, mouse.cur_y, &pMobileType);
+	const int	 pointedUnitRecno = pLoc ? pLoc->has_unit(pMobileType) : 0;
+	Unit*			 pointedUnit = pointedUnitRecno ? unit_array[pointedUnitRecno] : NULL;
    // ####### end Gilbert 31/7 ########//
 
 	for( yLoc=zoomYLoc1 ; yLoc<=zoomYLoc2 ; yLoc++ )
@@ -1405,6 +1408,10 @@ void ZoomMatrix::draw_objects()
 				{
 					displaySort.object_type = OBJECT_POINTED_UNIT;
 					// BUGHERE : this part may fails if sprite size > 1x1
+				}
+				else if( pointedUnit && Ambition::Draw::shouldOutlineTeammate(unitPtr, pointedUnit) )
+				{
+					displaySort.object_type = OBJECT_TEAMMATE_UNIT;
 				}
 
 				if( !unitPtr->is_shealth() )
@@ -1821,6 +1828,10 @@ void ZoomMatrix::draw_objects_now(DynArray* unitArray, int displayLayer)
 
 			case OBJECT_POINTED_UNIT:
 				unit_array[displaySortPtr->object_recno]->draw_outlined();
+				break;
+
+			case OBJECT_TEAMMATE_UNIT:
+				unit_array[displaySortPtr->object_recno]->draw_outlined(3);
 				break;
 
 			case OBJECT_BULLET:

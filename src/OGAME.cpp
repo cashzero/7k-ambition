@@ -383,7 +383,8 @@ void Game::init_remap_table()
 //--------- Begin of function Game::get_color_remap_table --------//
 //
 // <int> nationRecno  - 0 for independent nation
-// <int> selectedFlag - whether display outline around the bitmap
+// <int> selectedFlag - outline around the bitmap: 0-none, 1-selected,
+//                      2-pointed by the mouse, 3-teammate of the pointed unit
 //
 char* Game::get_color_remap_table(int nationRecno, int selectedFlag)
 {
@@ -402,6 +403,7 @@ char* Game::get_color_remap_table(int nationRecno, int selectedFlag)
    //--------- set outline color ---------//
 
 	#define FIRST_CYCLE_COLOR     0xEF
+	#define TEAMMATE_OUTLINE_COLOR (VGA_GRAY + 15)	// white
 	#define CYCLE_COLOR_COUNT     1
    #define CYCLE_FRAME_INTERVAL  3
 
@@ -435,6 +437,13 @@ char* Game::get_color_remap_table(int nationRecno, int selectedFlag)
    ) {
       colorRemapTable[OUTLINE_CODE] = VGA_YELLOW + 1;
       colorRemapTable[OUTLINE_SHADOW_CODE] = VGA_YELLOW + 1;
+   }
+
+   if (Ambition::Config::enhancementsAvailable()
+       && selectedFlag == 3
+   ) {
+      colorRemapTable[OUTLINE_CODE] = TEAMMATE_OUTLINE_COLOR;
+      colorRemapTable[OUTLINE_SHADOW_CODE] = TEAMMATE_OUTLINE_COLOR;
    }
 
    return colorRemapTable;

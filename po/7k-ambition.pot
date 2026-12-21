@@ -12046,3 +12046,52 @@ msgid ""
 "Click this button to change the type of linked buildings this market may "
 "restock from. This allows you to control this market's purpose. "
 msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Return within %d day"
+msgid_plural "Return within %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Return right away"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Town rebels in %d day"
+msgid_plural "Town rebels in %d days"
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "No need to return"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Towns linked to the home Fort"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "A Fort only adds to the loyalty of its Towns while it has a commander.  A Town rebels when two thirds of its residents have a loyalty of 29 or below."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Allow for the time it takes to travel back.  Assumes that nothing else changes."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "If nothing changes, the Town rebels in about %d day."
+msgid_plural "If nothing changes, the Town rebels in about %d days."
+msgstr[0] ""
+msgstr[1] ""
+
+#: src/ambition/version_details.cc
+msgid "Showed how long a General can stay away before a Town rebels."
+msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Outlined everyone led by the same General when hovering over a unit."
+msgstr ""
