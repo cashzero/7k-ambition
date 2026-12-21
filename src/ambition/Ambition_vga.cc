@@ -31,6 +31,7 @@
 #include <cstring>
 #include <numeric>
 #include <ranges>
+#include <string_view>
 #include <SDL_events.h>
 #include <SDL_timer.h>
 
@@ -83,10 +84,12 @@
 #include "Ambition_control.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_inn.hh"
+#include "Ambition_loyalty.hh"
 #include "Ambition_polity.hh"
 #include "Ambition_population.hh"
 #include "Ambition_quality_of_life.hh"
 #include "Ambition_spy.hh"
+#include "Ambition_team.hh"
 #include "Ambition_tooltip.hh"
 #include "Ambition_unit.hh"
 #include "Ambition_user_interface.hh"
@@ -2507,6 +2510,50 @@ void drawOutsideLeadershipIcon(
   );
 }
 
+void drawTeamMarker(
+  const ::Unit* _7kaaUnit
+) {
+  const auto marker = Team::marker(_7kaaUnit);
+  if (!marker) {
+    return;
+  }
+
+  /* O: outline, C: team colour, S: team colour or stripe. */
+  constexpr std::array<std::string_view, 11> PENNANT = {
+    "OOOOOOO..",
+    "OCCCCCOO.",
+    "OCCCCCCOO",
+    "OSSSSSSSO",
+    "OCCCCCCOO",
+    "OCCCCCOO.",
+    "OOOOOOO..",
+    "OO.......",
+    "OO.......",
+    "OO.......",
+    "OO.......",
+  };
+
+  auto dataPtr = sys.common_data_buf;
+  *((short*)dataPtr) = PENNANT.front().size();
+  *(((short*)dataPtr) + 1) = PENNANT.size();
+  dataPtr += sizeof(short) * 2;
+  for (const auto row : PENNANT) {
+    for (const auto pixel : row) {
+      *dataPtr++
+        = pixel == 'O' ? V_BLACK
+        : pixel == 'C' ? marker->colour
+        : pixel == 'S' ? (marker->striped ? V_BLACK : marker->colour)
+        : TRANSPARENT_CODE;
+    }
+  }
+
+  world.zoom_matrix->put_bitmap_clip(
+    ZOOM_X1 + _7kaaUnit->cur_x - World::view_top_x,
+    calculateUnitIconY(ZOOM_Y1 + _7kaaUnit->cur_y - World::view_top_y - 23),
+    sys.common_data_buf
+  );
+}
+
 void drawTownTrainingProgressBar(
   const Town* town
 ) {
@@ -2861,6 +2908,47 @@ void printHarbourShipCount(
     field.end.left,
     refreshFlag
   );
+}
+
+bool printAbsenceStatus(
+  ::Unit *_7kaaUnit,
+  const int top,
+  const int refreshFlag
+) {
+  const auto absence = Loyalty::ofAbsence(_7kaaUnit);
+  if (!absence) {
+    return false;
+  }
+
+  constexpr auto PANEL_HEIGHT = 17;
+  const auto PANEL = UserInterface::Rectangle {
+    .start = {
+      .left = UserInterface::infoPaneContents().start.left,
+      .top = top,
+    },
+    .end = {
+      .left = UserInterface::infoPaneContents().end.left,
+      .top = top + PANEL_HEIGHT,
+    },
+  };
+
+  if (refreshFlag == INFO_REPAINT) {
+    drawPanel(PANEL);
+  }
+
+  printText(
+    font_san,
+    Loyalty::describe(absence->mostUrgent()),
+    PANEL.inner(4, 1),
+    UserInterface::Clear::EntireArea
+  );
+
+  UserInterface::Tooltip::attach(
+    PANEL,
+    [_7kaaUnit]() { return Loyalty::absenceTooltip(_7kaaUnit); }
+  );
+
+  return true;
 }
 
 bool printLeadershipStatus(

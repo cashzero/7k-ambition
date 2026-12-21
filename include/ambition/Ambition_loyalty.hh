@@ -31,12 +31,17 @@
  * - Town::update_target_loyalty() for Town residents, and
  * - Spy::update_loyalty() for Spies.
  *
+ * Also foresees rebellions, by repeating what Town::next_day() does to loyalty.
+ * This must be kept in step with it, Town::update_loyalty(), and
+ * Town::think_rebel().
+ *
  * Nothing here changes any game state, so it is safe to call from the
  * interface, including in multiplayer.
  */
 
 #pragma once
 
+#include <optional>
 #include <string>
 #include <vector>
 
@@ -80,9 +85,14 @@ Breakdown ofSpy(
   const Spy* _7kaaSpy
 );
 
+/**
+ * @param returningLeader If set, what the target would be with this General or
+ * King back in command of their home Fort, unless it has another commander.
+ */
 Breakdown ofTownRace(
   Town* _7kaaTown,
-  const int _7kaaRaceId
+  const int _7kaaRaceId,
+  ::Unit* returningLeader = nullptr
 );
 
 /**
@@ -93,6 +103,66 @@ Breakdown ofUnit(
   ::Unit* _7kaaUnit
 );
 
+
+/** What becomes of the Towns that a General or King has left behind. */
+struct Absence {
+  enum class Outcome {
+    /** The Town will not rebel, however long the leader stays away. */
+    Stable,
+    /** The Town will rebel unless the leader returns in time. */
+    MustReturn,
+    /** The Town will rebel even if the leader returns right away. */
+    Rebellion,
+  };
+
+  struct TownOutcome {
+    short _7kaaTownRecordNumber;
+    Outcome outcome;
+    /**
+     * For MustReturn, how many days there are left to be back in the Fort.  For
+     * Rebellion, how many days until it happens.  Otherwise 0.
+     */
+    int days;
+  };
+
+  /** The Towns linked to the home Fort, the most urgent first.  Never empty. */
+  std::vector<TownOutcome> towns;
+
+  const TownOutcome& mostUrgent(
+  ) const {
+    return towns.front();
+  }
+};
+
+/**
+ * How long a General or King who is outside can stay away from their home Fort,
+ * which is the one that they last left.
+ *
+ * @return Nothing if there is no such Fort, or if it has no open links to Towns
+ * of the same nation.
+ */
+std::optional<Absence> ofAbsence(
+  ::Unit* _7kaaUnit
+);
+
+/** What the leader has to do about a Town, in a few words. */
+std::string describe(
+  const Absence::TownOutcome& town
+);
+
+/**
+ * In how many days a Town will rebel if nothing changes.
+ *
+ * @return Nothing if it will not.
+ */
+std::optional<int> daysUntilRebellion(
+  Town* _7kaaTown
+);
+
+
+UserInterface::Tooltip::Content absenceTooltip(
+  ::Unit* _7kaaUnit
+);
 
 UserInterface::Tooltip::Content campWorkerTooltip(
   Firm* _7kaaFirm,

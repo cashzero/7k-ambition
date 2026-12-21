@@ -20,6 +20,7 @@ noinst_HEADERS = \
 	Ambition_repository.hh \
 	Ambition_serialisation.hh \
 	Ambition_spy.hh \
+	Ambition_team.hh \
 	Ambition_time.hh \
 	Ambition_tooltip.hh \
 	Ambition_trade.hh \

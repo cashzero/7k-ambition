@@ -241,6 +241,7 @@ void Mouse::init_key()
 	bind_key(KEYEVENT_SPEED_SET_TO_UNLIMITED, "\\");
 
 	bind_key(KEYEVENT_UNIT_REWARD, "W");
+	bind_key(KEYEVENT_UNIT_SELECT_TEAM, "V");
 
 	bind_key(KEYEVENT_SPY_ASSASSINATE, "A");
 	bind_key(KEYEVENT_SPY_BRIBE, "B");

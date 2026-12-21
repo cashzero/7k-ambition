@@ -343,6 +343,7 @@ void Unit::draw_skill_icon()
 	}
 
 	Ambition::Draw::outsideLeadershipIcon(this);
+	Ambition::Draw::teamMarker(this);
 
 	if( !race_id )		// only for human units
 		return;

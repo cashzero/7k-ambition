@@ -34,6 +34,7 @@
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/unit.hh"
 
 #include <ALL.h>
 #include <OAUDIO.h>
@@ -1668,6 +1669,11 @@ void Sys::detect_letter_key(unsigned scanCode, unsigned skeyState)
    else if( ISKEY(KEYEVENT_SEL_GROUP_9) )
    {
       group_select.select_grouped_units(9);
+   }
+
+   else if( ISKEY(KEYEVENT_UNIT_SELECT_TEAM) )
+   {
+      Ambition::Unit::selectWholeTeams();
    }
 
    //---- keys for toggling map mode ----//

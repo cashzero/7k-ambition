@@ -345,6 +345,10 @@ void drawOutsideLeadershipIcon(
   const ::Unit* _7kaaUnit
 );
 
+void drawTeamMarker(
+  const ::Unit* _7kaaUnit
+);
+
 void drawTownTrainingProgressBar(
   const Town* town
 );
@@ -394,6 +398,12 @@ void printBribeEstimate(
 
 void printHarbourShipCount(
   const FirmHarbor* _7kaaHarbour,
+  const int refreshFlag
+);
+
+bool printAbsenceStatus(
+  ::Unit *_7kaaUnit,
+  const int top,
   const int refreshFlag
 );
 

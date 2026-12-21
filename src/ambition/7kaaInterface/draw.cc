@@ -1212,6 +1212,22 @@ void outsideLeadershipIcon(
   }
 }
 
+bool printAbsenceStatus(
+  Unit* _7kaaUnit,
+  const int top,
+  const int refreshFlag
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  if (!_7kaaUnit->is_own() || _7kaaUnit->is_own_spy()) {
+    return false;
+  }
+
+  return Ambition::printAbsenceStatus(_7kaaUnit, top, refreshFlag);
+}
+
 void printAssasinationEstimate(
   const ::Spy* _7kaaSpy,
   const Firm* _7kaaFirm,
@@ -1608,6 +1624,20 @@ bool shouldDrawUnitIcon(
   }
 
   return _7kaaUnit->action_mode != ACTION_DIE;
+}
+
+void teamMarker(
+  Unit* _7kaaUnit
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  if (!_7kaaUnit->should_show_info()) {
+    return;
+  }
+
+  Ambition::drawTeamMarker(_7kaaUnit);
 }
 
 void tradeReportcaravanCloneButton(
