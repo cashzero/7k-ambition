@@ -37,7 +37,6 @@
 #include "Ambition_config.hh"
 #include "Ambition_coordinates.hh"
 #include "Ambition_error_handling.hh"
-#include "Ambition_team.hh"
 #include "Ambition_time.hh"
 #include "Ambition_trade.hh"
 #include "Ambition_unit.hh"
@@ -314,15 +313,6 @@ void selectUnits(
   }
 
   info.disp();
-}
-
-void selectWholeTeams(
-) {
-  if (!Ambition::config.enhancementsAvailable()) {
-    return;
-  }
-
-  Ambition::Team::selectWhole();
 }
 
 bool toggleWaypoint(

@@ -12089,13 +12089,5 @@ msgstr[0] ""
 msgstr[1] ""
 
 #: src/ambition/version_details.cc
-msgid "Added a hotkey (`V`) to select everyone led by the same General."
-msgstr ""
-
-#: src/ambition/version_details.cc
-msgid "Added coloured pennants showing which General leads each unit."
-msgstr ""
-
-#: src/ambition/version_details.cc
 msgid "Showed how long a General can stay away before a Town rebels."
 msgstr ""

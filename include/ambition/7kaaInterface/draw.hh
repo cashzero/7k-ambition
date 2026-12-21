@@ -472,11 +472,6 @@ bool shouldDrawUnitIcon(
   const Unit* _7kaaUnit
 );
 
-/** A pennant in the colour of the General or King who leads the Unit. */
-void teamMarker(
-  Unit* _7kaaUnit
-);
-
 void tradeReportcaravanCloneButton(
   const char browserMode,
   VBrowseIF& caravanBrowser

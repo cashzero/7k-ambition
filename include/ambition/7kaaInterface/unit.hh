@@ -131,10 +131,6 @@ void selectUnits(
   const std::vector<short> _7kaaUnitRecordNumbers
 );
 
-/** Extend the selection to everyone led by the same Generals or King. */
-void selectWholeTeams(
-);
-
 bool toggleWaypoint(
   const std::vector<short> _7kaaUnitRecordNumbers,
   const short _7kaaX,

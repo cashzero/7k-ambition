@@ -345,10 +345,6 @@ void drawOutsideLeadershipIcon(
   const ::Unit* _7kaaUnit
 );
 
-void drawTeamMarker(
-  const ::Unit* _7kaaUnit
-);
-
 void drawTownTrainingProgressBar(
   const Town* town
 );

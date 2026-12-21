@@ -53,7 +53,6 @@
 #include "Ambition_config.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_repository.hh"
-#include "Ambition_team.hh"
 #include "Ambition_user_interface.hh"
 #include "format.hh"
 
@@ -145,7 +144,6 @@ void resetGameState(
 ) {
   entityRepository.reset();
   Control::resetMajorEventState();
-  Team::resetMarkers();
 }
 
 

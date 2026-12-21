@@ -21,7 +21,6 @@ libambition_a_SOURCES = \
 	Ambition_repository.cc \
 	Ambition_serialisation.cc \
 	Ambition_spy.cc \
-	Ambition_team.cc \
 	Ambition_time.cc \
 	Ambition_tooltip.cc \
 	Ambition_trade.cc \

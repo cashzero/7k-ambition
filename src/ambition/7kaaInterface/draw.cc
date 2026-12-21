@@ -1626,20 +1626,6 @@ bool shouldDrawUnitIcon(
   return _7kaaUnit->action_mode != ACTION_DIE;
 }
 
-void teamMarker(
-  Unit* _7kaaUnit
-) {
-  if (!Ambition::config.enhancementsAvailable()) {
-    return;
-  }
-
-  if (!_7kaaUnit->should_show_info()) {
-    return;
-  }
-
-  Ambition::drawTeamMarker(_7kaaUnit);
-}
-
 void tradeReportcaravanCloneButton(
   const char browserMode,
   VBrowseIF& caravanBrowser

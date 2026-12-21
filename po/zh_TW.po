@@ -13102,13 +13102,5 @@ msgid_plural "If nothing changes, the Town rebels in about %d days."
 msgstr[0] "若情況不變，城鎮將於大約 %d 天後叛變。"
 
 #: src/ambition/version_details.cc
-msgid "Added a hotkey (`V`) to select everyone led by the same General."
-msgstr "新增快捷鍵（`V`），可選取由同一位將軍率領的所有單位。"
-
-#: src/ambition/version_details.cc
-msgid "Added coloured pennants showing which General leads each unit."
-msgstr "新增彩色三角旗，標示每個單位由哪位將軍率領。"
-
-#: src/ambition/version_details.cc
 msgid "Showed how long a General can stay away before a Town rebels."
 msgstr "顯示將軍可以離開多久，城鎮才會叛變。"
