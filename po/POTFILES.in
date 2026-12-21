@@ -12,6 +12,7 @@ src/ambition/Ambition_loyalty.cc
 src/ambition/Ambition_news.cc
 src/ambition/Ambition_quality_of_life.cc
 src/ambition/Ambition_remote.cc
+src/ambition/Ambition_reward.cc
 src/ambition/Ambition_serialisation.cc
 src/ambition/Ambition_trade.cc
 src/ambition/Ambition_trade_route.cc

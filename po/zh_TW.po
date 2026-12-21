@@ -13164,6 +13164,10 @@ msgstr "這些礦場的礦藏已經採盡。"
 msgid "Added an Auto Route button that sets the best trade route for a Caravan."
 msgstr "新增自動設定路線按鈕，替商隊設好產值最高的路線。"
 
+#: src/ambition/version_details.cc
+msgid "Added buttons to the Military report that reward Generals for what they have earned."
+msgstr "軍事報告新增按鈕，可補足將軍應得的獎賞。"
+
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.
 #: src/ambition/Ambition_vga.cc
@@ -13217,3 +13221,45 @@ msgstr "每月淨產值"
 #: src/ambition/Ambition_trade_route.cc
 msgid "There and back"
 msgstr "來回一趟"
+
+#. TRANSLATORS: The number of rewards, and the cost of each of them.
+#: src/ambition/Ambition_reward.cc
+#, c-format
+msgid "Cost (%d x $%d)"
+msgstr "花費（%d x $%d）"
+
+#: src/ambition/Ambition_reward.cc
+msgid "You do not have the money for a reward."
+msgstr "你的錢不夠獎賞一次。"
+
+#: src/ambition/Ambition_reward.cc
+#, c-format
+msgid "You only have the money for $%d of this."
+msgstr "你的錢只夠付其中的 $%d。"
+
+#: src/ambition/Ambition_reward.cc
+msgid "Reward General"
+msgstr "獎賞將軍"
+
+#: src/ambition/Ambition_reward.cc
+msgid "Pays what this General has earned by fighting, so that it no longer lowers their loyalty."
+msgstr "補足這位將軍作戰應得的獎賞，忠誠度就不會再因此被扣。"
+
+#: src/ambition/Ambition_reward.cc
+msgid "Reward All Generals"
+msgstr "獎賞所有將軍"
+
+#: src/ambition/Ambition_reward.cc
+msgid "Generals not fully rewarded"
+msgstr "獎賞不足的將軍"
+
+#: src/ambition/Ambition_reward.cc
+msgid "Pays what your Generals have earned by fighting, the least loyal first."
+msgstr "補足所有將軍作戰應得的獎賞，從忠誠度最低的開始。"
+
+#. TRANSLATORS: A button to reward all Generals, with the total cost.  Space is
+#. limited.
+#: src/ambition/Ambition_reward.cc
+#, c-format
+msgid "All $%d"
+msgstr "全部 $%d"

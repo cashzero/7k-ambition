@@ -19,6 +19,7 @@ libambition_a_SOURCES = \
 	Ambition_quality_of_life.cc \
 	Ambition_remote.cc \
 	Ambition_repository.cc \
+	Ambition_reward.cc \
 	Ambition_serialisation.cc \
 	Ambition_spy.cc \
 	Ambition_time.cc \

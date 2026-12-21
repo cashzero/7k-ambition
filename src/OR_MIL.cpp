@@ -21,6 +21,7 @@
 //Filename    : OINFOMIL.CPP
 //Description : Economy information screen
 
+#include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
 
@@ -95,7 +96,9 @@ void Info::disp_military(int refreshFlag)
 	#else
 		put_heading( J_L, x    , y, x+report_col(200), y+29, _("Commander") );
 		put_heading( J_C, x+report_col(200), y, x+report_col(285), y+29, _("Leadership") );
-		put_heading( J_L, x+report_col(285), y, x+report_col(342), y+29, _("Loyalty") );
+		// the button to reward all generals takes the lower half of the heading
+		int rewardAll = Ambition::Draw::militaryReportRewardAllButton( x+report_col(285)+26, y+11 );
+		put_heading( J_L, x+report_col(285), rewardAll ? y-12 : y, x+report_col(342), y+29, _("Loyalty") );
 		put_heading( J_C, x+report_col(342), y, x+report_col(406), y+29, _("Hit Points") );
 		put_heading( J_C, x+report_col(406), y, x+report_col(490), y+29, _("Commanded Soldiers") );
 		put_heading( J_R, x+report_col(490), y, TROOP_BROWSE_X2-20, y+29, _("Status") );
@@ -154,7 +157,7 @@ void Info::detect_military()
 
 	//------- detect the troop report -------//
 
-	if( browse_troop.detect() )
+	if( !Ambition::Input::detectMilitaryReportRewardButtons() && browse_troop.detect() )
 	{
 		browse_troop_recno = browse_troop.recno();
 
@@ -361,7 +364,12 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 	font_san.put( x+report_col_centred(240, 200, 285), y, unitPtr->skill.get_skill(SKILL_LEADING) );
 
 	if( unitPtr->rank_id != RANK_KING )
-		font_san.put( x+report_col(285)+10, y, unitPtr->loyalty );
+	{
+		// leave room for the button before the hit points
+		int loyaltyX = x+report_col(285)+(Ambition::Config::enhancementsAvailable() ? 2 : 10);
+		font_san.put( loyaltyX, y, unitPtr->loyalty );
+		Ambition::Draw::militaryReportRewardButton( unitPtr, loyaltyX+24, y );
+	}
 
 	//--------- display hit points -----------//
 

@@ -36,6 +36,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Added hotkeys for idle units (V, Shift+V) and full Towns (U)."),
           _("Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."),
           _("Added an Auto Route button that sets the best trade route for a Caravan."),
+          _("Added buttons to the Military report that reward Generals for what they have earned."),
         },
       },
       {

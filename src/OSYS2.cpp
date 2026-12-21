@@ -744,6 +744,9 @@ void Sys::update_view()
 		//
 		//-------------------------------------------//
 
+		if( view_mode == MODE_MILITARY && !in_game_menu.is_active() )
+			Ambition::Draw::militaryReportRewardTooltips();
+
 		// ####### begin Gilbert 5/11 #######//
 		if( report_disp_frame_no )
 		{

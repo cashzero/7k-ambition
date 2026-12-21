@@ -348,6 +348,26 @@ void militaryReportCostLine(
   const int unitCount
 );
 
+/** Must be called every frame while the Military report is open. */
+void militaryReportRewardTooltips(
+);
+
+/**
+ * Must be called each time the Military report is drawn, before its Generals.
+ *
+ * @return Whether there is a button.
+ */
+bool militaryReportRewardAllButton(
+  const int centre,
+  const int top
+);
+
+void militaryReportRewardButton(
+  const ::Unit* _7kaaUnit,
+  const int left,
+  const int top
+);
+
 void militaryReportTotalCost(
   const int top,
   const int rowHeight

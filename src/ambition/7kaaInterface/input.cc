@@ -55,6 +55,7 @@
 #include "Ambition_error_handling.hh"
 #include "Ambition_input.hh"
 #include "Ambition_news.hh"
+#include "Ambition_reward.hh"
 #include "Ambition_spy.hh"
 #include "Ambition_trade.hh"
 #include "Ambition_trade_route.hh"
@@ -640,6 +641,15 @@ bool detectSailAll(
   info.disp();
 
   return true;
+}
+
+bool detectMilitaryReportRewardButtons(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  return Ambition::Reward::detectButtons();
 }
 
 void detectReportScroll(

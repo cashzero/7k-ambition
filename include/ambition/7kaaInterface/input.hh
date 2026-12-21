@@ -159,6 +159,10 @@ bool detectSailAll(
   FirmHarbor* _7kaaHarbour
 );
 
+/** @return Whether the mouse is over a reward button of the Military report. */
+bool detectMilitaryReportRewardButtons(
+);
+
 void detectReportScroll(
   const ReportType reportType,
   VBrowseIF& browser,

@@ -49,6 +49,7 @@
 #include "Ambition_coordinates.hh"
 #include "Ambition_minimap.hh"
 #include "Ambition_remote.hh"
+#include "Ambition_reward.hh"
 #include "Ambition_trade.hh"
 #include "Ambition_trade_route.hh"
 #include "Ambition_user_interface.hh"
@@ -1167,6 +1168,39 @@ void militaryReportCostLine(
   };
 
   Ambition::printMilitaryReportCostLine(rowArea, unitID, unitCount);
+}
+
+void militaryReportRewardTooltips(
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Reward::attachTooltips();
+}
+
+bool militaryReportRewardAllButton(
+  const int centre,
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  Ambition::Reward::beginReport();
+  return Ambition::Reward::drawAllButton(centre, top);
+}
+
+void militaryReportRewardButton(
+  const ::Unit* _7kaaUnit,
+  const int left,
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Reward::drawGeneralButton(_7kaaUnit, left, top);
 }
 
 void militaryReportTotalCost(
