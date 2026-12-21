@@ -27,6 +27,7 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/control.hh"
 #include "ambition/7kaaInterface/draw.hh"
+#include "ambition/7kaaInterface/input.hh"
 #include "ambition/7kaaInterface/tooltip.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
@@ -425,6 +426,9 @@ int FirmCamp::detect_info()
 	if( !should_show_info() )
 		return 0;
 
+	if( Ambition::Input::detectAbsentCommanderClick(this, INFO_Y1+54) )
+		return 1;
+
 	//------ detect the overseer button -----//
 
 	int rc = mouse.any_click(INFO_X1+6, INFO_Y1+58, INFO_X1+5+UNIT_LARGE_ICON_WIDTH, INFO_Y1+57+UNIT_LARGE_ICON_HEIGHT, LEFT_BUTTON) ? 1 
@@ -545,7 +549,10 @@ void FirmCamp::disp_camp_info(int dispY1, int refreshFlag)
 		vga_util.d3_panel_up( INFO_X1, dispY1, INFO_X2, dispY1+46);
 
 	if( !overseer_recno )
+	{
+		Ambition::Draw::absentCommander(this, dispY1, refreshFlag);
 		return;
+	}
 
 	//------------ display overseer info -------------//
 
@@ -1009,6 +1016,7 @@ int FirmCamp::mobilize_overseer()
 	if( unitRecno )
 	{
 		unit_array[unitRecno]->home_camp_firm_recno = firm_recno;
+		Ambition::Building::commanderLeft(this, unitRecno);
 		return unitRecno;
 	}
 	else

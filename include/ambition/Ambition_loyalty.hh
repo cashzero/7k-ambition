@@ -159,6 +159,24 @@ std::optional<int> daysUntilRebellion(
   Town* _7kaaTown
 );
 
+/** A Town that will rebel if nothing changes. */
+struct Rebellion {
+  short _7kaaTownRecordNumber;
+  /** In how many days it happens. */
+  int days;
+};
+
+/**
+ * The Towns of a nation that will rebel soon if nothing changes, the first to
+ * rebel first.
+ *
+ * @param withinDays How far to look ahead.
+ */
+std::vector<Rebellion> imminentRebellions(
+  const int _7kaaNationRecordNumber,
+  const int withinDays
+);
+
 
 UserInterface::Tooltip::Content absenceTooltip(
   ::Unit* _7kaaUnit

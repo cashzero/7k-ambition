@@ -876,6 +876,29 @@ std::optional<int> daysUntilRebellion(
   return rebellionDay(_7kaaTown, townConditions(_7kaaTown));
 }
 
+std::vector<Rebellion> imminentRebellions(
+  const int _7kaaNationRecordNumber,
+  const int withinDays
+) {
+  std::vector<Rebellion> rebellions;
+
+  for (auto i = 1; i <= town_array.size(); i++) {
+    if (town_array.is_deleted(i)
+      || town_array[i]->nation_recno != _7kaaNationRecordNumber
+    ) {
+      continue;
+    }
+
+    const auto days = daysUntilRebellion(town_array[i]);
+    if (days && *days <= withinDays) {
+      rebellions.push_back({ static_cast<short>(i), *days });
+    }
+  }
+
+  std::ranges::stable_sort(rebellions, {}, &Rebellion::days);
+  return rebellions;
+}
+
 
 Content absenceTooltip(
   ::Unit* _7kaaUnit

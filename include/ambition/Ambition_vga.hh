@@ -34,6 +34,7 @@
 
 class Button3D;
 class Firm;
+class FirmCamp;
 class FirmHarbor;
 class Font;
 class InnUnit;
@@ -158,6 +159,21 @@ void copyFrontBufferToBack(
 
 void delayFrame(
   const unsigned long long int deadlineSdlTicks64 = 0
+);
+
+/** Go to and select the commander shown by displayAbsentCommander(). */
+bool detectAbsentCommanderClick(
+  FirmCamp* _7kaaFort,
+  const int top
+);
+
+/**
+ * In the empty panel for the commander of a Fort, show the one who left it.
+ */
+void displayAbsentCommander(
+  FirmCamp* _7kaaFort,
+  const int top,
+  const int refreshFlag
 );
 
 void displayAssassinationConfirmationMenu(

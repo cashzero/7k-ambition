@@ -50,6 +50,7 @@
 #include "OTOWN.h"
 #pragma GCC diagnostic pop
 
+#include "Ambition_building.hh"
 #include "Ambition_config.hh"
 #include "Ambition_error_handling.hh"
 #include "Ambition_repository.hh"
@@ -144,6 +145,7 @@ void resetGameState(
 ) {
   entityRepository.reset();
   Control::resetMajorEventState();
+  Building::resetCommandersLeft();
 }
 
 

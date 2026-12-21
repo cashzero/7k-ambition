@@ -37,6 +37,9 @@
 #include "boost-macros.hh"
 
 
+class FirmCamp;
+
+
 namespace Ambition {
 
 class Building : public Entity {
@@ -103,6 +106,31 @@ public:
   );
   static std::shared_ptr<Building> getBy7kaaTownRecordNumber(
     const int _7kaaTownRecordNumber
+  );
+
+  /**
+   * The General or King who left a Fort of the same nation that now has no
+   * commander, and who can be told to return to it.
+   *
+   * A former commander who has not taken over another Fort since then still
+   * belongs to this one, so there can be several.  The last one to leave comes
+   * first.  As that is not saved, in a loaded game it is one from the last
+   * patrol, and then the one with the most leadership.
+   *
+   * @return Null if the Fort has a commander, or if nobody left it.
+   */
+  static ::Unit* absentCommander(
+    FirmCamp* _7kaaFort
+  );
+
+  /** Remember that a commander has just left a Fort. */
+  static void commanderLeft(
+    const FirmCamp* _7kaaFort,
+    const short _7kaaUnitRecordNumber
+  );
+
+  /** Forget who left, such as when another game starts. */
+  static void resetCommandersLeft(
   );
 
   static std::vector<int> countLinks(

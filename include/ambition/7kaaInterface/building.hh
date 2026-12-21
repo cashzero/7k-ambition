@@ -28,6 +28,7 @@
 #include <vector>
 
 class Firm;
+class FirmCamp;
 class FirmMarket;
 class FirmResearch;
 class Town;
@@ -45,6 +46,12 @@ void clearRallyPoint(
 
 void clearTrainingQueue(
   const Town* _7kaaTown
+);
+
+/** Tell that the commander has just left a Fort. */
+void commanderLeft(
+  const FirmCamp* _7kaaFort,
+  const short _7kaaUnitRecordNumber
 );
 
 bool dequeueProduction(

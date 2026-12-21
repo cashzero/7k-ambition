@@ -13122,6 +13122,40 @@ msgstr "滑鼠停在單位上時，以外框標示由同一位將軍率領的所
 msgid "Added hotkeys for idle units (V, Shift+V) and full Towns (U)."
 msgstr "新增熱鍵：閒置單位（V、Shift+V）與住滿的村莊（U）。"
 
+#. TRANSLATORS: The number of the player's Towns that are about to rebel.
+#. Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Unrest: %d"
+msgstr "即將叛亂：%d"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Towns about to rebel"
+msgstr "即將叛亂的村莊"
+
+#: src/ambition/Ambition_vga.cc
+msgid "If nothing changes, these Towns will rebel."
+msgstr "若情況不變，這些村莊將會叛亂。"
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "And %d more"
+msgid_plural "And %d more"
+msgstr[0] "還有 %d 個"
+
+#. TRANSLATORS: Where the commander of a Fort is, when outside.
+#: src/ambition/Ambition_vga.cc
+msgid "Away"
+msgstr "外出中"
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click to go to the commander who left this Fort."
+msgstr "點擊前往離開此堡壘的指揮官。"
+
+#: src/ambition/version_details.cc
+msgid "Showed who left a Fort without a commander, to click and go there."
+msgstr "堡壘沒有指揮官時，顯示離開的將領，點擊即可前往。"
+
 #. TRANSLATORS: The number of the player's Towns that have reached their
 #. maximum population.  Space is limited.
 #: src/ambition/Ambition_vga.cc
@@ -13142,8 +13176,8 @@ msgid "Click to select the next one."
 msgstr "點擊可選取下一個。"
 
 #: src/ambition/version_details.cc
-msgid "Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."
-msgstr "在交戰提示旁新增已滿村莊、枯竭礦場與空跑商隊的提示。"
+msgid "Added badges for Towns about to rebel, full Towns, exhausted Mines, and empty Caravans beside the war badges."
+msgstr "在交戰提示旁新增即將叛亂村莊、已滿村莊、枯竭礦場與空跑商隊的提示。"
 
 #. TRANSLATORS: The number of the player's Mines that have used up their
 #. deposits.  Space is limited.

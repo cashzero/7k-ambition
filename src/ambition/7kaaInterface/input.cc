@@ -34,6 +34,7 @@
 #include "KEY.h"
 #include "OBUTT3D.h"
 #include "OFIRMA.h"
+#include "OF_CAMP.h"
 #include "OF_HARB.h"
 #include "OGETA.h"
 #include "OINFO.h"
@@ -318,6 +319,17 @@ bool detectBuildingMenu(
   }
 
   return false;
+}
+
+bool detectAbsentCommanderClick(
+  FirmCamp* _7kaaFort,
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable() || !_7kaaFort->own_firm()) {
+    return false;
+  }
+
+  return Ambition::detectAbsentCommanderClick(_7kaaFort, top);
 }
 
 bool detectCaravanBestRouteButton(

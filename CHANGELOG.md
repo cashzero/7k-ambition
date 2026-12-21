@@ -20,10 +20,11 @@ speaking, considered to be the player's experience.
 - Added optional native 1080p gameplay (-1080p or vga_1080p).
 - Added persistent hostile nation badges and war/rebellion auto-pause.
 - Showed how long a General can stay away before a Town rebels.
+- Showed who left a Fort without a commander, to click and go there.
 - Outlined everyone led by the same General when hovering over a unit.
 - Added hotkeys for idle units (V, Shift+V) and full Towns (U).
-- Added badges for full Towns, exhausted Mines, and empty Caravans beside the
-  war badges.
+- Added badges for Towns about to rebel, full Towns, exhausted Mines, and empty
+  Caravans beside the war badges.
 - Added an Auto Route button that sets the best trade route for a Caravan.
 - Added buttons to the Military report that reward Generals for what they have
   earned.

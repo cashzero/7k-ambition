@@ -91,6 +91,17 @@ void clearTrainingQueue(
   }
 }
 
+void commanderLeft(
+  const FirmCamp* _7kaaFort,
+  const short _7kaaUnitRecordNumber
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Building::commanderLeft(_7kaaFort, _7kaaUnitRecordNumber);
+}
+
 bool dequeueProduction(
   Firm* _7kaaFirm,
   const int _7kaaUnitId,

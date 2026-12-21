@@ -33,6 +33,7 @@ class Button;
 class Button3D;
 class ButtonCustom;
 class Firm;
+class FirmCamp;
 class FirmHarbor;
 class FirmWar;
 class Font;
@@ -54,6 +55,16 @@ namespace _7kaaAmbitionInterface::Draw {
 
 constexpr auto FIRM_ID_TOWN = 0;
 
+
+/**
+ * In the panel for the commander of an own Fort that has none, show the one who
+ * left it.
+ */
+void absentCommander(
+  FirmCamp* _7kaaFort,
+  const int top,
+  const int refreshFlag
+);
 
 void buildingAnimationFrame(
   Firm* firm,

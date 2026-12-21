@@ -12100,6 +12100,41 @@ msgstr ""
 msgid "Added hotkeys for idle units (V, Shift+V) and full Towns (U)."
 msgstr ""
 
+#. TRANSLATORS: The number of the player's Towns that are about to rebel.
+#. Space is limited.
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "Unrest: %d"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Towns about to rebel"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "If nothing changes, these Towns will rebel."
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+#, c-format
+msgid "And %d more"
+msgid_plural "And %d more"
+msgstr[0] ""
+msgstr[1] ""
+
+#. TRANSLATORS: Where the commander of a Fort is, when outside.
+#: src/ambition/Ambition_vga.cc
+msgid "Away"
+msgstr ""
+
+#: src/ambition/Ambition_vga.cc
+msgid "Click to go to the commander who left this Fort."
+msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Showed who left a Fort without a commander, to click and go there."
+msgstr ""
+
 #. TRANSLATORS: The number of the player's Towns that have reached their
 #. maximum population.  Space is limited.
 #: src/ambition/Ambition_vga.cc
@@ -12120,7 +12155,7 @@ msgid "Click to select the next one."
 msgstr ""
 
 #: src/ambition/version_details.cc
-msgid "Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."
+msgid "Added badges for Towns about to rebel, full Towns, exhausted Mines, and empty Caravans beside the war badges."
 msgstr ""
 
 #. TRANSLATORS: The number of the player's Mines that have used up their

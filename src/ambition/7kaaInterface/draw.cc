@@ -32,6 +32,7 @@
 #include "OBUTT3D.h"
 #include "OBUTTCUS.h"
 #include "OCONFIG.h"
+#include "OF_CAMP.h"
 #include "OF_HARB.h"
 #include "OF_WAR.h"
 #include "OFIRM.h"
@@ -290,6 +291,18 @@ const std::map<short, short> ROCK_BITMAP_REMAPPINGS = {
   { 624, 283 },
 };
 
+
+void absentCommander(
+  FirmCamp* _7kaaFort,
+  const int top,
+  const int refreshFlag
+) {
+  if (!Ambition::config.enhancementsAvailable() || !_7kaaFort->own_firm()) {
+    return;
+  }
+
+  Ambition::displayAbsentCommander(_7kaaFort, top, refreshFlag);
+}
 
 void buildingAnimationFrame(
   Firm* firm,

@@ -26,6 +26,7 @@
 #pragma once
 
 class Firm;
+class FirmCamp;
 class FirmHarbor;
 class GetA;
 class SlideVBar;
@@ -110,6 +111,12 @@ bool detectBuildingMenu(
   char& menu,
   const ::Spy* _7kaaSpy,
   const Town* _7kaaTown
+);
+
+/** @return Whether the view went to the commander who left the Fort. */
+bool detectAbsentCommanderClick(
+  FirmCamp* _7kaaFort,
+  const int top
 );
 
 bool detectCaravanBestRouteButton(

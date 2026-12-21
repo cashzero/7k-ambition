@@ -395,6 +395,122 @@ int centreHitbar(
   return left + (maximumWidth - currentWidth) / 2;
 }
 
+namespace {
+
+UserInterface::Rectangle commanderPanel(
+  const int top
+) {
+  constexpr auto PANEL_HEIGHT = 46;
+  const auto infoPane = UserInterface::infoPaneContents();
+  return {
+    .start = { .left = infoPane.start.left, .top = top },
+    .end = { .left = infoPane.end.left, .top = top + PANEL_HEIGHT },
+  };
+}
+
+} // namespace
+
+bool detectAbsentCommanderClick(
+  FirmCamp* _7kaaFort,
+  const int top
+) {
+  const auto commander = Building::absentCommander(_7kaaFort);
+  if (!commander || !UserInterface::detectMouseClick(commanderPanel(top))) {
+    return false;
+  }
+
+  if (commander->is_visible()) {
+    power.reset_selection();
+    commander->selected_flag = 1;
+    unit_array.selected_recno = commander->sprite_recno;
+    unit_array.selected_count = 1;
+    world.go_loc(commander->next_x_loc(), commander->next_y_loc());
+    return true;
+  }
+
+  /* Select the Ship or building that the commander is in. */
+  short xLoc, yLoc;
+  if (commander->get_cur_loc(xLoc, yLoc)) {
+    constexpr auto SELECT = 1;
+    world.go_loc(xLoc, yLoc, SELECT);
+  }
+  return true;
+}
+
+void displayAbsentCommander(
+  FirmCamp* _7kaaFort,
+  const int top,
+  const int refreshFlag
+) {
+  static short shownRecordNumber = 0;
+
+  const auto commander = Building::absentCommander(_7kaaFort);
+  const short recordNumber = commander ? commander->sprite_recno : 0;
+  const auto needsRepaint
+    = refreshFlag == INFO_REPAINT || recordNumber != shownRecordNumber;
+  shownRecordNumber = recordNumber;
+
+  const auto panel = commanderPanel(top);
+  if (needsRepaint) {
+    UserInterface::drawPanel(panel);
+  }
+  if (!commander) {
+    return;
+  }
+
+  const UserInterface::Pixel portrait = {
+    .left = panel.start.left + 6,
+    .top = panel.start.top + 4,
+  };
+  if (needsRepaint) {
+    vga_front.put_bitmap(
+      portrait.left,
+      portrait.top,
+      unit_res[commander->unit_id]->get_large_icon_ptr(commander->rank_id)
+    );
+    /* Darkened, as this is not somebody in the Fort. */
+    vga_front.adjust_brightness(
+      portrait.left,
+      portrait.top,
+      portrait.left + UNIT_LARGE_ICON_WIDTH - 1,
+      portrait.top + UNIT_LARGE_ICON_HEIGHT - 1,
+      -6
+    );
+  }
+
+  constexpr auto WITHOUT_TITLE = 0;
+  const auto absence = Loyalty::ofAbsence(commander);
+  const std::array<std::string, 3> lines = {
+    commander->unit_name(WITHOUT_TITLE),
+    commander->unit_mode == UNIT_MODE_ON_SHIP ? _("On Ship")
+      : commander->unit_mode == UNIT_MODE_OVERSEE ? _("In Seat")
+      // TRANSLATORS: Where the commander of a Fort is, when outside.
+      : _("Away"),
+    absence ? Loyalty::describe(absence->mostUrgent()) : "",
+  };
+  constexpr auto LINE_HEIGHT = 14;
+  for (std::size_t i = 0; i < lines.size(); i++) {
+    /* This cuts off names that are too long, and clears what was there. */
+    font_san.disp(
+      portrait.left + UNIT_LARGE_ICON_WIDTH + 8,
+      portrait.top + static_cast<int>(i) * LINE_HEIGHT,
+      lines[i].c_str(),
+      panel.end.left - 4
+    );
+  }
+
+  UserInterface::Tooltip::attach(panel, [commander]() {
+    auto content = Loyalty::absenceTooltip(commander);
+    if (content.empty()) {
+      content.title(commander->unit_name());
+    } else {
+      content.separator();
+    }
+    content.text(_("Click to go to the commander who left this Fort."));
+    return content;
+  });
+}
+
 void displayAssassinationConfirmationMenu(
   const int refreshFlag,
   const ::Spy* _7kaaSpy,
@@ -541,6 +657,10 @@ struct AttentionBadge {
   std::string text;
   const char* title;
   const char* description;
+  /** The places by name, each with a value. */
+  std::vector<std::pair<std::string, std::string>> list;
+  /** Whether to stand out like the war badge. */
+  bool urgent {false};
   void (*selectNext)();
 };
 
@@ -570,10 +690,84 @@ bool nationHasDiplomaticContact(
     ->get_relation(nationRecno)->has_contact != 0;
 }
 
+/** The player's Towns that are about to rebel, the first to rebel first. */
+std::vector<Loyalty::Rebellion> townsAboutToRebel(
+) {
+  /* Long enough for a General to come back from anywhere on the map. */
+  constexpr auto DAYS_TO_WARN = 90;
+
+  /* Looking ahead takes some time, so do not do it for every frame. */
+  constexpr auto MILLISECONDS_KEPT = 250;
+  static std::vector<Loyalty::Rebellion> rebellions;
+  static std::uint64_t keptUntilTicks = 0;
+
+  const auto now = SDL_GetTicks64();
+  if (now >= keptUntilTicks) {
+    rebellions = Loyalty::imminentRebellions(
+      nation_array.player_recno,
+      DAYS_TO_WARN
+    );
+    keptUntilTicks = now + MILLISECONDS_KEPT;
+  }
+
+  std::erase_if(rebellions, [](const Loyalty::Rebellion& rebellion) {
+    const auto recordNumber = rebellion._7kaaTownRecordNumber;
+    return town_array.is_deleted(recordNumber)
+      || town_array[recordNumber]->nation_recno != nation_array.player_recno;
+  });
+  return rebellions;
+}
+
+void selectNextTownAboutToRebel(
+) {
+  const auto rebellions = townsAboutToRebel();
+  if (rebellions.empty()) {
+    return;
+  }
+
+  const auto selected = std::ranges::find(
+    rebellions,
+    town_array.selected_recno,
+    &Loyalty::Rebellion::_7kaaTownRecordNumber
+  );
+  const auto next
+    = selected == rebellions.end() || std::next(selected) == rebellions.end()
+    ? rebellions.begin()
+    : std::next(selected);
+  const auto recordNumber = next->_7kaaTownRecordNumber;
+  const auto town = town_array[recordNumber];
+
+  power.reset_selection();
+  town_array.selected_recno = recordNumber;
+  world.go_loc(town->center_x, town->center_y);
+}
+
 /** The badges to show, from right to left, without their areas. */
 std::vector<AttentionBadge> neededAttentionBadges(
 ) {
   std::vector<AttentionBadge> badges;
+
+  const auto rebellions = townsAboutToRebel();
+  if (!rebellions.empty()) {
+    AttentionBadge badge = {
+      .area = {},
+      // TRANSLATORS: The number of the player's Towns that are about to rebel.
+      // Space is limited.
+      .text = format(_("Unrest: %d"), static_cast<int>(rebellions.size())),
+      .title = _("Towns about to rebel"),
+      .description = _("If nothing changes, these Towns will rebel."),
+      .list = {},
+      .urgent = true,
+      .selectNext = &selectNextTownAboutToRebel,
+    };
+    for (const auto& rebellion : rebellions) {
+      badge.list.emplace_back(
+        town_array[rebellion._7kaaTownRecordNumber]->town_name(),
+        format(ngettext("%d day", "%d days", rebellion.days), rebellion.days)
+      );
+    }
+    badges.push_back(badge);
+  }
 
   const auto fullTownCount = town_array.count_full(nation_array.player_recno);
   if (fullTownCount > 0) {
@@ -584,6 +778,7 @@ std::vector<AttentionBadge> neededAttentionBadges(
       .text = format(_("Full Towns: %d"), fullTownCount),
       .title = _("Full Towns"),
       .description = _("These Towns have reached their maximum population."),
+      .list = {},
       .selectNext = []() {
         town_array.disp_next_full(nation_array.player_recno);
       },
@@ -600,6 +795,7 @@ std::vector<AttentionBadge> neededAttentionBadges(
       .text = format(_("Exhausted Mines: %d"), exhaustedMineCount),
       .title = _("Exhausted Mines"),
       .description = _("These Mines have used up their deposits."),
+      .list = {},
       .selectNext = []() {
         firm_array.disp_next_exhausted_mine(nation_array.player_recno);
       },
@@ -615,6 +811,7 @@ std::vector<AttentionBadge> neededAttentionBadges(
       .text = format(_("Empty Caravans: %d"), emptyCaravanCount),
       .title = _("Empty Caravans"),
       .description = _("These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."),
+      .list = {},
       .selectNext = &Trade::selectNextEmptyCaravan,
     });
   }
@@ -794,6 +991,19 @@ UserInterface::Tooltip::Content attentionBadgeTooltip(
   Content content;
   content.title(badge.title);
   content.text(badge.description);
+
+  constexpr std::size_t MAXIMUM_LINES = 12;
+  const auto lineCount = std::min(badge.list.size(), MAXIMUM_LINES);
+  for (std::size_t i = 0; i < lineCount; i++) {
+    const auto& [name, value] = badge.list[i];
+    content.value(name, value, Tone::Negative);
+  }
+  if (const int rest = badge.list.size() - lineCount) {
+    content.text(
+      format(ngettext("And %d more", "And %d more", rest), rest),
+      Tone::Subdued
+    );
+  }
   content.separator();
   content.text(_("Click to select the next one."), Tone::Subdued);
 
@@ -970,7 +1180,7 @@ void displayWarAlertHud(
       area.start.top,
       area.end.left,
       area.end.top,
-      VGA_DARK_BLUE + 3
+      badge.urgent ? VGA_RED + 3 : VGA_DARK_BLUE + 3
     );
     vga_front.rect(
       area.start.left,
@@ -978,7 +1188,7 @@ void displayWarAlertHud(
       area.end.left,
       area.end.top,
       1,
-      V_LIGHT_BLUE
+      badge.urgent ? V_RED : V_LIGHT_BLUE
     );
     font_news.center_put(
       area.start.left,

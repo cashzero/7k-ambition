@@ -25,9 +25,14 @@
 
 #include "Ambition_building.hh"
 
+#include <algorithm>
+#include <tuple>
+#include <unordered_map>
+
 #define _AMBITION_IMPLEMENTATION
 #include "pragma_silence_7kaa_warnings.hh"
 #include "OANLINE.h"
+#include "OF_CAMP.h"
 #include "OF_HARB.h"
 #include "OF_WAR.h"
 #include "OFIRM.h"
@@ -124,6 +129,60 @@ std::shared_ptr<Building> Building::findBy7kaaTownRecordNumber(
         && building->_7kaaRecordNumber == _7kaaTownRecordNumber;
     }
   );
+}
+
+/** The last commander to leave each Fort, by their 7kaa record numbers. */
+static std::unordered_map<short, short> lastCommanders;
+
+void Building::commanderLeft(
+  const FirmCamp* _7kaaFort,
+  const short _7kaaUnitRecordNumber
+) {
+  lastCommanders[_7kaaFort->firm_recno] = _7kaaUnitRecordNumber;
+}
+
+void Building::resetCommandersLeft(
+) {
+  lastCommanders.clear();
+}
+
+::Unit* Building::absentCommander(
+  FirmCamp* _7kaaFort
+) {
+  if (_7kaaFort->overseer_recno) {
+    return nullptr;
+  }
+
+  const auto last = lastCommanders.find(_7kaaFort->firm_recno);
+  const auto lastRecordNumber = last == lastCommanders.end() ? 0 : last->second;
+  const auto priority = [_7kaaFort, lastRecordNumber](::Unit* _7kaaUnit) {
+    const auto patrolEnd
+      = _7kaaFort->patrol_unit_array + _7kaaFort->patrol_unit_count;
+    return std::tuple(
+      _7kaaUnit->sprite_recno == lastRecordNumber,
+      std::find(_7kaaFort->patrol_unit_array, patrolEnd, _7kaaUnit->sprite_recno)
+        != patrolEnd,
+      _7kaaUnit->skill.get_skill(SKILL_LEADING)
+    );
+  };
+
+  ::Unit* commander = nullptr;
+  for (auto i = 1; i <= unit_array.size(); i++) {
+    if (unit_array.is_deleted(i)) {
+      continue;
+    }
+
+    const auto _7kaaUnit = unit_array[i];
+    if (_7kaaUnit->home_camp_firm_recno == _7kaaFort->firm_recno
+      && _7kaaUnit->nation_recno == _7kaaFort->nation_recno
+      && (_7kaaUnit->rank_id == RANK_GENERAL || _7kaaUnit->rank_id == RANK_KING)
+      && (!commander || priority(_7kaaUnit) > priority(commander))
+    ) {
+      commander = _7kaaUnit;
+    }
+  }
+
+  return commander;
 }
 
 std::vector<int> Building::countLinks(
