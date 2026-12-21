@@ -29,6 +29,7 @@ libambition_a_SOURCES = \
 	Ambition_user_interface.cc \
 	Ambition_version.cc \
 	Ambition_vga.cc \
+	Ambition_walking_distance.cc \
 	version_details.cc \
 	# end
 

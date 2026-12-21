@@ -27,6 +27,7 @@ noinst_HEADERS = \
 	Ambition_unit.hh \
 	Ambition_version.hh \
 	Ambition_vga.hh \
+	Ambition_walking_distance.hh \
 	boost-macros.hh \
 	format.hh \
 	utility.hh \

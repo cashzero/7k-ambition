@@ -50,6 +50,7 @@
 #include "Ambition_minimap.hh"
 #include "Ambition_remote.hh"
 #include "Ambition_trade.hh"
+#include "Ambition_trade_route.hh"
 #include "Ambition_user_interface.hh"
 #include "Ambition_vga.hh"
 #include "format.hh"
@@ -953,6 +954,17 @@ int calculateWorkerPortraitLeft(
   }
 
   return Ambition::calculateWorkerPortraitX(workerIndex);
+}
+
+void caravanBestRouteButton(
+  UnitCaravan* _7kaaCaravan,
+  const int refreshFlag
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Trade::drawBestRouteButton(_7kaaCaravan, refreshFlag);
 }
 
 void caravanCloneButton(

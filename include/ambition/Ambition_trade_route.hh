@@ -21,8 +21,12 @@
 /**
  * @file
  *
- * Header file for the caravans that have nothing to trade on their route, in
- * Ambition::Trade.
+ * Header file for setting the best route of a caravan, and for the caravans
+ * that have nothing to trade, in Ambition::Trade.
+ *
+ * The route is set once, when the player presses the button, with the same
+ * orders as when setting the stops by hand. So it works in multiplayer games
+ * and replays without the other computers needing to know about it.
  */
 
 #pragma once
@@ -43,6 +47,15 @@ void caravanVisitedStop(
 /** Start counting anew how often a caravan has not traded. */
 void caravanRouteChanged(
   const UnitCaravan* _7kaaCaravan
+);
+
+void drawBestRouteButton(
+  UnitCaravan* _7kaaCaravan,
+  const int refreshFlag
+);
+
+bool detectBestRouteButton(
+  UnitCaravan* _7kaaCaravan
 );
 
 /** How many of the player's caravans have been travelling without trading. */

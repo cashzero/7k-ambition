@@ -24,6 +24,7 @@ speaking, considered to be the player's experience.
 - Added hotkeys for idle units (V, Shift+V) and full Towns (U).
 - Added badges for full Towns, exhausted Mines, and empty Caravans beside the
   war badges.
+- Added an Auto Route button that sets the best trade route for a Caravan.
 
 ### Changed
 

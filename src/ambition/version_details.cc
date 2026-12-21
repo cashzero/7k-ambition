@@ -35,6 +35,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Outlined everyone led by the same General when hovering over a unit."),
           _("Added hotkeys for idle units (V, Shift+V) and full Towns (U)."),
           _("Added badges for full Towns, exhausted Mines, and empty Caravans beside the war badges."),
+          _("Added an Auto Route button that sets the best trade route for a Caravan."),
         },
       },
       {

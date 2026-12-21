@@ -12138,6 +12138,10 @@ msgstr ""
 msgid "These Mines have used up their deposits."
 msgstr ""
 
+#: src/ambition/version_details.cc
+msgid "Added an Auto Route button that sets the best trade route for a Caravan."
+msgstr ""
+
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.
 #: src/ambition/Ambition_vga.cc
@@ -12151,4 +12155,48 @@ msgstr ""
 
 #: src/ambition/Ambition_vga.cc
 msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Auto Route"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Sets the stops and goods of the most valuable route between two Markets. One of them can be foreign, if you have a trade treaty."
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Goods moved in a month"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "No Market has goods to spare that another one of yours needs."
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "No Goods to Trade"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Paid for foreign goods"
+msgstr ""
+
+#. TRANSLATORS: %.2f is the caravan's upkeep in a month, divided by the
+#. number of goods that it moves.
+#: src/ambition/Ambition_trade_route.cc
+#, c-format
+msgid "Transport, $%.2f for each"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Net value in a month"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "There and back"
+msgstr ""
+
+#: src/ambition/Ambition_trade_route.cc
+#, c-format
+msgid "%d days"
 msgstr ""

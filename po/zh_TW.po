@@ -13151,6 +13151,10 @@ msgstr "枯竭礦場"
 msgid "These Mines have used up their deposits."
 msgstr "這些礦場的礦藏已經採盡。"
 
+#: src/ambition/version_details.cc
+msgid "Added an Auto Route button that sets the best trade route for a Caravan."
+msgstr "新增自動設定路線按鈕，替商隊設好產值最高的路線。"
+
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.
 #: src/ambition/Ambition_vga.cc
@@ -13165,3 +13169,42 @@ msgstr "空跑商隊"
 #: src/ambition/Ambition_vga.cc
 msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
 msgstr "這些商隊連續幾站都沒有裝卸任何貨物，需要調整路線。"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Auto Route"
+msgstr "自動設定路線"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Sets the stops and goods of the most valuable route between two Markets. One of them can be foreign, if you have a trade treaty."
+msgstr "替這支商隊設好產值最高的路線：往返哪兩座市場、載哪些貨。有貿易條約時，也會考慮去外國市場買貨。"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Goods moved in a month"
+msgstr "每月運貨產值"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "No Market has goods to spare that another one of yours needs."
+msgstr "目前沒有市場有多餘的貨，可以供應你的另一座市場。"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "No Goods to Trade"
+msgstr "目前無貨可運"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Paid for foreign goods"
+msgstr "向外國買貨支出"
+
+#. TRANSLATORS: %.2f is the caravan's upkeep in a month, divided by the
+#. number of goods that it moves.
+#: src/ambition/Ambition_trade_route.cc
+#, c-format
+msgid "Transport, $%.2f for each"
+msgstr "運費，每件 $%.2f"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "Net value in a month"
+msgstr "每月淨產值"
+
+#: src/ambition/Ambition_trade_route.cc
+msgid "There and back"
+msgstr "來回一趟"

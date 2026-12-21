@@ -112,6 +112,10 @@ bool detectBuildingMenu(
   const Town* _7kaaTown
 );
 
+bool detectCaravanBestRouteButton(
+  UnitCaravan* _7kaaCaravan
+);
+
 void detectCaravanCloneButton(
   UnitCaravan* _7kaaCaravan
 );

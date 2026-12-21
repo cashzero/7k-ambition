@@ -14,6 +14,7 @@ src/ambition/Ambition_quality_of_life.cc
 src/ambition/Ambition_remote.cc
 src/ambition/Ambition_serialisation.cc
 src/ambition/Ambition_trade.cc
+src/ambition/Ambition_trade_route.cc
 src/ambition/Ambition_vga.cc
 src/ambition/version_details.cc
 src/AM.cpp

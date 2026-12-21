@@ -258,6 +258,11 @@ int calculateWorkerPortraitLeft(
   const int workerIndex
 );
 
+void caravanBestRouteButton(
+  UnitCaravan* _7kaaCaravan,
+  const int refreshFlag
+);
+
 void caravanCloneButton(
   const UnitCaravan* _7kaaCaravan,
   const int refreshFlag

@@ -70,6 +70,7 @@ void UnitCaravan::disp_info(int refreshFlag)
 	Ambition::TradeStops::drawCaravanPanel(this, refreshFlag);
 
 	Ambition::Draw::caravanCloneButton(this, refreshFlag);
+	Ambition::Draw::caravanBestRouteButton(this, refreshFlag);
 }
 //---------- End of function UnitCaravan::disp_info ----------//
 
@@ -91,6 +92,9 @@ void UnitCaravan::detect_info()
 		return;
 
 	if( Ambition::TradeStops::detectCaravanPanel(this) )
+		return;
+
+	if( Ambition::Input::detectCaravanBestRouteButton(this) )
 		return;
 
 	Ambition::Input::detectCaravanCloneButton(this);

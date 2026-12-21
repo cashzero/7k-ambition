@@ -57,6 +57,7 @@
 #include "Ambition_news.hh"
 #include "Ambition_spy.hh"
 #include "Ambition_trade.hh"
+#include "Ambition_trade_route.hh"
 #include "Ambition_user_interface.hh"
 #include "Ambition_vga.hh"
 
@@ -316,6 +317,16 @@ bool detectBuildingMenu(
   }
 
   return false;
+}
+
+bool detectCaravanBestRouteButton(
+  UnitCaravan* _7kaaCaravan
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  return Ambition::Trade::detectBestRouteButton(_7kaaCaravan);
 }
 
 void detectCaravanCloneButton(
