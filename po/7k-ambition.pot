@@ -12091,3 +12091,7 @@ msgstr[1] ""
 #: src/ambition/version_details.cc
 msgid "Showed how long a General can stay away before a Town rebels."
 msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Outlined everyone led by the same General when hovering over a unit."
+msgstr ""

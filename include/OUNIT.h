@@ -375,7 +375,7 @@ public:
 
 	virtual void draw(const int outlined = 0);
 	void update_abs_pos(SpriteFrame* frame = nullptr) override;
-	virtual void draw_outlined();
+	virtual void draw_outlined(const int outlined = 2);
 			  void draw_selected();
 			  void draw_skill_icon();
 

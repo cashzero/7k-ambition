@@ -435,9 +435,9 @@ int Unit::is_shealth()
 
 //--------- Begin of function Unit::draw_outlined ---------//
 //
-void Unit::draw_outlined()
+void Unit::draw_outlined(const int outlined)
 {
-   draw(2);
+   draw(outlined);
 
 	if( (is_own() || config.show_ai_info || skill.skill_id == SKILL_LEADING || rank_id > RANK_SOLDIER) )
 	{

@@ -472,6 +472,15 @@ bool shouldDrawUnitIcon(
   const Unit* _7kaaUnit
 );
 
+/**
+ * Whether to outline a Unit because the mouse points at another Unit of the
+ * player that has the same leader.
+ */
+bool shouldOutlineTeammate(
+  const Unit* _7kaaUnit,
+  const Unit* _7kaaPointedUnit
+);
+
 void tradeReportcaravanCloneButton(
   const char browserMode,
   VBrowseIF& caravanBrowser

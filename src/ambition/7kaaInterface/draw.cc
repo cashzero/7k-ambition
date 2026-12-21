@@ -1626,6 +1626,27 @@ bool shouldDrawUnitIcon(
   return _7kaaUnit->action_mode != ACTION_DIE;
 }
 
+bool shouldOutlineTeammate(
+  const Unit* _7kaaUnit,
+  const Unit* _7kaaPointedUnit
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  /* Unlike is_own(), leave out the player's Spies in the armies of others, who
+   * would give away which General leads whom. */
+  const auto isPlayers = [](const Unit* unit) {
+    return unit->nation_recno
+      && unit->nation_recno == nation_array.player_recno;
+  };
+
+  return isPlayers(_7kaaPointedUnit)
+    && isPlayers(_7kaaUnit)
+    && _7kaaUnit->action_mode != ACTION_DIE
+    && Ambition::Unit::isSameTeam(_7kaaUnit, _7kaaPointedUnit);
+}
+
 void tradeReportcaravanCloneButton(
   const char browserMode,
   VBrowseIF& caravanBrowser

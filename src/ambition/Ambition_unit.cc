@@ -335,6 +335,20 @@ bool Unit::isReceivingLeadershipBonus(
   return _7kaaUnit->is_leader_in_range();
 }
 
+bool Unit::isSameTeam(
+  const ::Unit* _7kaaUnitA,
+  const ::Unit* _7kaaUnitB
+) {
+  const auto leaderRecordNumber = [](const ::Unit* _7kaaUnit) {
+    return isLeader(_7kaaUnit)
+      ? _7kaaUnit->sprite_recno
+      : _7kaaUnit->leader_unit_recno;
+  };
+
+  const auto leader = leaderRecordNumber(_7kaaUnitA);
+  return leader && leader == leaderRecordNumber(_7kaaUnitB);
+}
+
 int Unit::ledUnitCount(
   const ::Unit* _7kaaUnit
 ) {

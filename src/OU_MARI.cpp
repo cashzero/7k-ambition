@@ -209,9 +209,9 @@ void UnitMarine::draw(const int outlined)
 
 //------- Begin of function UnitMarine::draw_outlined -------//
 
-void UnitMarine::draw_outlined()
+void UnitMarine::draw_outlined(const int outlined)
 {
-	draw(2);
+	draw(outlined);
 }
 //------- End of function UnitMarine::draw_outlined -------//
 
