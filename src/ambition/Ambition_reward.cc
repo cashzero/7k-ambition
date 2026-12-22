@@ -37,12 +37,15 @@
 #include "GAMEDEF.h"
 #include "OBUTTON.h"
 #include "OCONFIG.h"
+#include "OFIRM.h"
+#include "OFIRMA.h"
 #include "OFONT.h"
 #include "OINFO.h"
 #include "OMOUSE.h"
 #include "ONATION.h"
 #include "OREMOTE.h"
 #include "OSE.h"
+#include "OSYS.h"
 #include "OUNIT.h"
 #pragma GCC diagnostic pop
 
@@ -64,13 +67,6 @@ constexpr auto MAXIMUM_PENALTY = 50;
 
 constexpr auto BUTTON_HEIGHT = 17;
 constexpr auto BUTTON_PADDING = 4;
-
-/**
- * How long to wait before taking another click in multiplayer games, in
- * milliseconds.  Until the orders have come back from the network, the Generals
- * still look unrewarded, so that a second click would pay them twice.
- */
-constexpr auto MULTIPLAYER_DELAY = 2000;
 
 /**
  * The most rewards that one click orders in multiplayer games.  All orders of a
@@ -96,7 +92,8 @@ GeneralButton allButton;
  */
 std::optional<UserInterface::Rectangle> clickedArea;
 
-unsigned int lastMultiplayerReward = 0;
+/** The game frame of the last rewards that were ordered in multiplayer. */
+std::uint32_t lastOrderFrame = 0;
 
 
 int unrewardedContribution(
@@ -113,11 +110,34 @@ int loyaltyPenalty(
   return std::clamp(unrewardedContribution(unit) / 2, 0, MAXIMUM_PENALTY);
 }
 
+/** Whether the General commands a Fort or a Seat of Power from the inside. */
+bool isInCommand(
+  const ::Unit* unit
+) {
+  return unit->unit_mode == UNIT_MODE_OVERSEE
+    && !firm_array.is_deleted(unit->unit_mode_para);
+}
+
+/**
+ * Whether the General can be rewarded where they are now.  In multiplayer games
+ * there is no order that reaches those who are on a Ship.
+ */
+bool isInReach(
+  const ::Unit* unit
+) {
+  return !remote.is_enable()
+    || const_cast<::Unit*>(unit)->is_visible()
+    || isInCommand(unit);
+}
+
 /** How many rewards it takes until the target loyalty is no longer lowered. */
 int rewardsOwed(
   const ::Unit* unit
 ) {
-  if (unit->rank_id != RANK_GENERAL || loyaltyPenalty(unit) == 0) {
+  if (unit->rank_id != RANK_GENERAL
+    || loyaltyPenalty(unit) == 0
+    || !isInReach(unit)
+  ) {
     return 0;
   }
 
@@ -165,19 +185,37 @@ bool isPlayersReport(
     && info.viewing_nation_recno == nation_array.player_recno;
 }
 
-bool canReward(
+/**
+ * Whether rewards that were ordered in multiplayer have yet to be carried out.
+ *
+ * Until then the Generals still look unrewarded, so that a second click would
+ * pay them twice.  This counts game frames, as orders wait for a number of
+ * them, however long these take.
+ */
+bool ordersPending(
 ) {
-  if (affordableRewards() == 0) {
+  /* The frames start again from 1 in another game. */
+  if (!lastOrderFrame || sys.frame_count < lastOrderFrame) {
     return false;
   }
 
-  if (!remote.is_enable()) {
-    return true;
+  /* The queue being filled may be the one for the frame after the next, and may
+   * have to wait for the player's turn to send. */
+  constexpr auto MARGIN = 2;
+  return sys.frame_count <= remote.next_send_frame(
+    nation_array.player_recno,
+    lastOrderFrame + remote.get_process_frame_delay()
+  ) + MARGIN;
+}
+
+bool canReward(
+) {
+  /* In replays the orders are part of the recording. */
+  if (affordableRewards() == 0 || remote.is_replay()) {
+    return false;
   }
 
-  return ::config.frame_speed > 0
-    && (!lastMultiplayerReward
-      || misc.get_time() - lastMultiplayerReward > MULTIPLAYER_DELAY);
+  return !remote.is_enable() || (::config.frame_speed > 0 && !ordersPending());
 }
 
 void rewardOnce(
@@ -185,6 +223,13 @@ void rewardOnce(
 ) {
   if (!remote.is_enable()) {
     general->reward(nation_array.player_recno);
+    return;
+  }
+
+  /* The order for Units only reaches those who are on the map. */
+  if (isInCommand(general)) {
+    constexpr auto OVERSEER = 0;
+    firm_array[general->unit_mode_para]->reward(OVERSEER, COMMAND_PLAYER);
     return;
   }
 
@@ -241,7 +286,7 @@ void reward(
   }
 
   if (remote.is_enable()) {
-    lastMultiplayerReward = misc.get_time();
+    lastOrderFrame = sys.frame_count;
   }
   se_ctrl.immediate_sound("TURN_ON");
 }

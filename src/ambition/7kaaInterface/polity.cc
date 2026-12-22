@@ -39,6 +39,16 @@
 
 namespace _7kaaAmbitionInterface::Polity {
 
+void caravanHired(
+  const UnitCaravan* _7kaaCaravan
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Trade::caravanHired(_7kaaCaravan);
+}
+
 void caravanRouteChanged(
   const UnitCaravan* _7kaaCaravan
 ) {

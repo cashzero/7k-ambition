@@ -109,6 +109,14 @@ public:
     const short _7kaaRecordNumber
   ) const;
 
+  /**
+   * Forget what is noted for a record number, as 7kaa gives those of lost
+   * caravans to new ones.
+   */
+  void caravanHired(
+    const short _7kaaRecordNumber
+  );
+
   /** Start counting anew how often a caravan has not traded. */
   void caravanRouteChanged(
     const short _7kaaRecordNumber

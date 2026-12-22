@@ -22,6 +22,7 @@
 //Description : Firm Market Place
 
 #include "ambition/7kaaInterface/market.hh"
+#include "ambition/7kaaInterface/polity.hh"
 
 #include <OINFO.h>
 #include <ORAWRES.h>
@@ -251,6 +252,8 @@ short FirmMarket::hire_caravan(char remoteAction)
 	int unitRecno = create_unit( UNIT_CARAVAN );
 
 	UnitCaravan* unitCaravan = (UnitCaravan*)unit_array[unitRecno];
+
+	Ambition::Polity::caravanHired(unitCaravan);
 
 	unitCaravan->loyalty = 100;
 	unitCaravan->set_stop( 1, loc_x1, loc_y1, COMMAND_AUTO );

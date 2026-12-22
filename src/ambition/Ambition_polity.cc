@@ -341,6 +341,14 @@ bool Polity::caravanRetiring(
   return _7kaaCaravansToRetireRecordNumbers.contains(_7kaaRecordNumber);
 }
 
+void Polity::caravanHired(
+  const short _7kaaRecordNumber
+) {
+  _7kaaCaravanStopsWithoutTrade.erase(_7kaaRecordNumber);
+  _7kaaCaravansToRetireRecordNumbers.erase(_7kaaRecordNumber);
+  std::erase(_7kaaCaravansToCloneRecordNumbers, _7kaaRecordNumber);
+}
+
 void Polity::caravanRouteChanged(
   const short _7kaaRecordNumber
 ) {

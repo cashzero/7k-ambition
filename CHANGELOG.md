@@ -45,6 +45,8 @@ speaking, considered to be the player's experience.
 - Fixed button hotkey labels and menu box positions in 1080p mode.
 - Fixed the game speed covering report headings, and long texts running into the
   scroll bar of the Military report.
+- Fixed new Caravans sometimes being disbanded, as if they were an old one that
+  has been replaced.
 
 
 ## [3.2.16] — 2026-12-09

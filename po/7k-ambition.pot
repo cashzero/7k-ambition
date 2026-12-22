@@ -12185,6 +12185,10 @@ msgstr ""
 msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."
 msgstr ""
 
+#: src/ambition/version_details.cc
+msgid "Fixed new Caravans sometimes being disbanded, as if they were an old one that has been replaced."
+msgstr ""
+
 #. TRANSLATORS: The number of the player's Caravans that have been
 #. travelling without loading or unloading any goods.  Space is limited.
 #: src/ambition/Ambition_vga.cc

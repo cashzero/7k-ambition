@@ -58,6 +58,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Kept tooltip size stable with sharper contrast and CJK line wrapping."),
           _("Fixed button hotkey labels and menu box positions in 1080p mode."),
           _("Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."),
+          _("Fixed new Caravans sometimes being disbanded, as if they were an old one that has been replaced."),
         },
       },
     },

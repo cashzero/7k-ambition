@@ -38,6 +38,11 @@ class UnitCaravan;
 
 namespace Ambition::Trade {
 
+/** Forget what is noted about an earlier caravan with this record number. */
+void caravanHired(
+  const UnitCaravan* _7kaaCaravan
+);
+
 /** Note whether a caravan left a stop with other goods than it came with. */
 void caravanVisitedStop(
   const UnitCaravan* _7kaaCaravan,

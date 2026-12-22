@@ -32,6 +32,11 @@ class UnitCaravan;
 
 namespace _7kaaAmbitionInterface::Polity {
 
+/** A new caravan has been hired. */
+void caravanHired(
+  const UnitCaravan* _7kaaCaravan
+);
+
 /** The player has changed the route of a caravan. */
 void caravanRouteChanged(
   const UnitCaravan* _7kaaCaravan

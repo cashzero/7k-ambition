@@ -30,6 +30,7 @@
 #include <algorithm>
 #include <array>
 #include <cmath>
+#include <map>
 
 #define _AMBITION_IMPLEMENTATION
 #include "pragma_silence_7kaa_warnings.hh"
@@ -91,6 +92,12 @@ struct MarketTrade {
 };
 
 using Trades = std::vector<MarketTrade>;
+
+/**
+ * What can still be taken in a month from the stops that are not in the trades,
+ * by the record numbers of their firms.
+ */
+using OtherSources = std::map<short, Quantities>;
 
 struct Route {
   FirmMarket* from {nullptr};
@@ -400,45 +407,44 @@ MarketTrade* find(
 }
 
 /**
- * How much of some goods a caravan can take each month from a stop that is not
- * in the trades.
+ * What caravans can take in a month from a stop that is not in the trades.
+ *
+ * The stock counts too, as a firm with a full stock does not produce anything.
  */
-double monthlyPickUp(
-  Firm* firm,
-  const Goods::Type type,
-  const double capacity
+Quantities monthlyOutput(
+  Firm* firm
 ) {
-  if (const auto mine = firm->cast_to_FirmMine()) {
-    if (type != Goods::Type{Goods::Kind::Raw, mine->raw_id}) {
-      return 0;
+  Quantities output {};
+  for (auto order = 0; order < GOODS_COUNT; order++) {
+    const auto type = Goods::at(order);
+    if (const auto mine = firm->cast_to_FirmMine()) {
+      if (type == Goods::Type{Goods::Kind::Raw, mine->raw_id}) {
+        output[order] = mine->production_30days() + mine->stock_qty;
+      }
+    } else if (const auto factory = firm->cast_to_FirmFactory()) {
+      if (type == Goods::Type{Goods::Kind::Product, factory->product_raw_id}) {
+        output[order] = factory->production_30days() + factory->stock_qty;
+      }
+    } else if (const auto market = firm->cast_to_FirmMarket()) {
+      if (const auto goods = slotOf(market, type)) {
+        output[order] = monthlySupply(goods) + goods->stock_qty;
+      }
     }
-    return mine->reserve_qty > 0
-      ? capacity
-      : std::min(capacity, static_cast<double>(mine->stock_qty));
   }
-  if (const auto factory = firm->cast_to_FirmFactory()) {
-    return type == Goods::Type{Goods::Kind::Product, factory->product_raw_id}
-      ? capacity
-      : 0;
-  }
-  if (const auto market = firm->cast_to_FirmMarket()) {
-    const auto goods = slotOf(market, type);
-    return goods && (goods->stock_qty > 0 || monthlySupply(goods) > 0)
-      ? capacity
-      : 0;
-  }
-  return 0;
+  return output;
 }
 
 /**
  * Take what a caravan moves on its present route out of the trades.
  *
  * @param kind Only take out goods of this kind.
+ * @param sources Is filled in for the stops that are not in the trades.
  */
 void takeOut(
   const UnitCaravan* caravan,
   const Goods::Kind kind,
-  Trades& trades
+  Trades& trades,
+  OtherSources& sources
 ) {
   std::vector<const CaravanStop*> stops;
   std::vector<const Firm*> firms;
@@ -458,6 +464,11 @@ void takeOut(
   for (const auto fromStop : stops) {
     const auto fromFirm = firm_array[fromStop->firm_recno];
     const auto from = find(trades, fromFirm);
+    if (!from && !sources.contains(fromFirm->firm_recno)) {
+      sources[fromFirm->firm_recno] = monthlyOutput(fromFirm);
+    }
+    /* What one caravan takes is not there for the next. */
+    auto& available = from ? from->spare : sources[fromFirm->firm_recno];
 
     for (auto order = 0; order < GOODS_COUNT; order++) {
       const auto type = Goods::at(order);
@@ -465,9 +476,7 @@ void takeOut(
         continue;
       }
 
-      auto left = from
-        ? std::min(capacity, from->spare[order])
-        : monthlyPickUp(fromFirm, type, capacity);
+      auto left = std::min(capacity, available[order]);
 
       for (const auto toStop : stops) {
         if (toStop == fromStop) {
@@ -487,9 +496,7 @@ void takeOut(
         }
 
         left -= moved;
-        if (from) {
-          from->spare[order] -= moved;
-        }
+        available[order] -= moved;
       }
     }
   }
@@ -522,8 +529,9 @@ Trades openTradesFor(
   }
 
   auto trades = tradesFor(caravan, regionOf(caravan));
+  OtherSources sources;
   for (const auto other : others) {
-    takeOut(other, Goods::Kind::Raw, trades);
+    takeOut(other, Goods::Kind::Raw, trades, sources);
   }
 
   /* The products of the raw materials that are brought will need a caravan too,
@@ -543,7 +551,7 @@ Trades openTradesFor(
   }
 
   for (const auto other : others) {
-    takeOut(other, Goods::Kind::Product, trades);
+    takeOut(other, Goods::Kind::Product, trades, sources);
   }
   return trades;
 }
@@ -759,6 +767,17 @@ UserInterface::Tooltip::Content buttonTooltip(
 
 } // namespace
 
+
+void caravanHired(
+  const UnitCaravan* _7kaaCaravan
+) {
+  if (!isPlayers(_7kaaCaravan)) {
+    return;
+  }
+
+  Polity::getBy7kaaRecordNumber(_7kaaCaravan->nation_recno)
+    ->caravanHired(_7kaaCaravan->sprite_recno);
+}
 
 void caravanVisitedStop(
   const UnitCaravan* _7kaaCaravan,
