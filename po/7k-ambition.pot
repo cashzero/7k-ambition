@@ -12569,6 +12569,27 @@ msgid "Quality of life (%d) has no effect at %d loyalty or below."
 msgstr ""
 
 #: src/ambition/Ambition_loyalty.cc:579
+msgid "Rebels hold this Town, so Forts cannot lower its resistance."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:616
+#, c-format
+msgid "Only a linked Fort whose General is %s can lower it."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:630
+msgid "Base resistance"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:636
+msgid "General is the same race as the King"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:647
+msgid "Only the linked Fort with the most influence counts."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:579
 #, c-format
 msgid "The King's leadership (%d)"
 msgstr ""
@@ -12611,6 +12632,50 @@ msgstr ""
 #: src/ambition/Ambition_loyalty.cc:979
 #, c-format
 msgid "%s loyalty: %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1121
+#, c-format
+msgid "%s resistance: %d"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1127
+msgid ""
+"The Town joins your Kingdom once the resistance of all its residents falls "
+"to 0."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1134
+msgid "Target resistance"
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1147
+#, c-format
+msgid ""
+"The Town updates its target every 15 days.  Until then, resistance heads "
+"towards %d."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1150
+msgid ""
+"The Town updates its target every 15 days.  Until then, Forts do not lower "
+"resistance."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1169
+msgid "Already below its target, and resistance does not rise towards it."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1200
+#, c-format
+msgid ""
+"%d of its %s residents work for you, which lowers resistance by %.1f every "
+"15 days, all the way to 0."
+msgstr ""
+
+#: src/ambition/Ambition_loyalty.cc:1231
+#, c-format
+msgid "Your Spies sowing dissent lower resistance by %.1f every 30 days."
 msgstr ""
 
 #: src/ambition/Ambition_loyalty.cc:1019
