@@ -450,10 +450,13 @@ bool printSaveFilename(
   const int top
 );
 
-bool villagesReportTownPopulations(
-  const int top,
-  const int villagers,
-  const int peasants
+bool villagesReportTown(
+  Town* _7kaaTown,
+  const int top
+);
+
+bool villagesReportTownHeadings(
+  const int top
 );
 
 bool villagesReportUpperTotals(

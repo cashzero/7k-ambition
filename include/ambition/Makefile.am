@@ -17,6 +17,7 @@ noinst_HEADERS = \
 	Ambition_population.hh \
 	Ambition_quality_of_life.hh \
 	Ambition_remote.hh \
+	Ambition_report.hh \
 	Ambition_repository.hh \
 	Ambition_reward.hh \
 	Ambition_serialisation.hh \

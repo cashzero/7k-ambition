@@ -383,24 +383,41 @@ inline Rectangle area() {
   );
 }
 
+// Where the columns start.  The last one is where the rows end.
+inline int nameLeft() {
+  return textLeft();
+}
+inline int villagersLeft() {
+  return textLeft() + VideoLayout::reportColumn(125);
+}
+inline int peasantsLeft() {
+  return textLeft() + VideoLayout::reportColumn(202);
+}
+inline int loyaltyLeft() {
+  return textLeft() + VideoLayout::reportColumn(272);
+}
+inline int goodsLeft() {
+  return textLeft() + VideoLayout::reportColumn(333);
+}
+inline int racesLeft() {
+  return textLeft() + VideoLayout::reportColumn(407);
+}
+inline int rowsRight() {
+  return textLeft() + VideoLayout::reportColumn(534);
+}
+
 // Number columns end under the "Villagers" and "Peasants" headings, so they
 // keep their place relative to those headings.
 inline Rectangle villagersColumn() {
   return Rectangle::fromPixel(
-    {
-      .left = textLeft() + VideoLayout::reportColumn(150) + 25,
-      .top = area().start.top,
-    },
+    { .left = villagersLeft() + 14, .top = area().start.top },
     { .width = 14, .height = area().height() }
   );
 }
 
 inline Rectangle peasantsColumn() {
   return Rectangle::fromPixel(
-    {
-      .left = textLeft() + VideoLayout::reportColumn(225) + 16,
-      .top = area().start.top,
-    },
+    { .left = peasantsLeft() + 16, .top = area().start.top },
     { .width = 14, .height = area().height() }
   );
 }

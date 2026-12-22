@@ -12150,6 +12150,12 @@ msgstr ""
 msgid "These Towns have reached their maximum population."
 msgstr ""
 
+#. TRANSLATORS: Beside the number of villagers of a Village that has reached its
+#. maximum population.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+msgid "Full"
+msgstr ""
+
 #: src/ambition/Ambition_vga.cc
 msgid "Click to select the next one."
 msgstr ""
@@ -12179,6 +12185,14 @@ msgstr ""
 
 #: src/ambition/version_details.cc
 msgid "Added buttons to the Military report that reward Generals for what they have earned."
+msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Added goods supplied, loyalty targets, and full Towns to the Villages report."
+msgstr ""
+
+#: src/ambition/version_details.cc
+msgid "Added sorting of the lists in reports by clicking a column heading."
 msgstr ""
 
 #: src/ambition/version_details.cc

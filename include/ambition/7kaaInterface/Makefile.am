@@ -11,6 +11,7 @@ noinst_HEADERS = \
   menu.hh \
   polity.hh \
   population.hh \
+  report.hh \
   score.hh \
   serialisation.hh \
   spy.hh \

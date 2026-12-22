@@ -425,6 +425,17 @@ bool printLeadershipStatus(
   const int refreshFlag
 );
 
+/** Yearly cost of one unit, or of a General if the ID is -1. */
+int yearlyUnitCost(
+  const int unitID
+);
+
+/** Yearly cost of all units of a type, or of all Generals if the ID is -1. */
+int yearlyUnitExpense(
+  const int unitID,
+  const int unitCount
+);
+
 void printMilitaryReportCostHeadings(
 );
 
@@ -436,6 +447,15 @@ void printMilitaryReportCostLine(
 
 void printMilitaryReportTotalCost(
   const UserInterface::Rectangle rowArea
+);
+
+void printVillagesReportTown(
+  Town* _7kaaTown,
+  const int top
+);
+
+void printVillagesReportTownHeadings(
+  const int top
 );
 
 void printVillagesReportTownPopulations(

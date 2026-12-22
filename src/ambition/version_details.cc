@@ -38,6 +38,8 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Added badges for Towns about to rebel, full Towns, exhausted Mines, and empty Caravans beside the war badges."),
           _("Added an Auto Route button that sets the best trade route for a Caravan."),
           _("Added buttons to the Military report that reward Generals for what they have earned."),
+          _("Added goods supplied, loyalty targets, and full Towns to the Villages report."),
+          _("Added sorting of the lists in reports by clicking a column heading."),
         },
       },
       {

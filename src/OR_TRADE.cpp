@@ -26,6 +26,7 @@
 #include "ambition/7kaaInterface/goods.hh"
 #include "ambition/7kaaInterface/input.hh"
 #include "ambition/7kaaInterface/polity.hh"
+#include "ambition/7kaaInterface/report.hh"
 #include "ambition/7kaaInterface/unit.hh"
 
 #include <OSTR.h>
@@ -108,6 +109,13 @@ enum { BROWSE_MARKET = 0,
 		BROWSE_ANY = 3,
 	};
 
+// The columns of the lists, by which they can be sorted
+enum { TRADER_COLUMN_NAME=1, TRADER_COLUMN_HIT_POINTS, TRADER_COLUMN_STOP1, TRADER_COLUMN_STOP2, TRADER_COLUMN_STOP3, TRADER_COLUMN_GOODS };
+enum { FIRM_COLUMN_LOCATION=1, FIRM_COLUMN_STOCK };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static int  is_caravan_route_idle(UnitCaravan* unitPtr);
@@ -126,6 +134,9 @@ static int  goods_per_line();
 
 static int  sort_firm( const void *a, const void *b );
 static int  sort_unit( const void *a, const void *b );
+static void arrange_list(DynArray& recnoArray, ReportType reportType, VBrowseIF& browser, short& browseRecno, const Ambition::Report::ValueOfRecord& valueOfRecord);
+static Ambition::Report::Value trader_value(int unitRecno, int column);
+static Ambition::Report::Value firm_value(int firmRecno, int column);
 
 static int  can_copy_caravan();
 static int  can_copy_ship();
@@ -138,11 +149,13 @@ void Info::disp_trade(int refreshFlag)
 	{
 		create_caravan_list();
 		browse_caravan_recno = browse_caravan.recno();
+		arrange_list(report_array, ReportType::TradeTraders, browse_caravan, browse_caravan_recno, trader_value);
 	}
 	else
 	{
 		create_ship_list();
 		browse_ship_recno = browse_ship.recno();
+		arrange_list(report_array, ReportType::TradeTraders, browse_ship, browse_ship_recno, trader_value);
 	}
 
 	//-------- display the caravan browser --------//
@@ -152,19 +165,16 @@ void Info::disp_trade(int refreshFlag)
 
 	vga_back.d3_panel_up(CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y1+20 );
 
-	if( mode_unit == BROWSE_CARAVAN )
-		font_san.put( x	 , y, _("Caravan") );
-	else
-		font_san.put( x  , y, _("Ship") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_NAME, Order::Ascending, x, y, x+report_col(90), mode_unit == BROWSE_CARAVAN ? _("Caravan") : _("Ship") );
 #if(defined(FRENCH))
 	font_san.put( x+75 , y, "Hit Points" );
 #else
-	font_san.put( x+report_col(90) , y, _("Hit Points") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_HIT_POINTS, Order::Ascending, x+report_col(90), y, x+STOP_COLUMN(0), _("Hit Points") );
 #endif
-	font_san.put( x+STOP_COLUMN(0), y, _("Stop 1") );
-	font_san.put( x+STOP_COLUMN(1), y, _("Stop 2") );
-	font_san.put( x+STOP_COLUMN(2), y, _("Stop 3") );
-	font_san.put( x+GOODS_COLUMN, y, _("Goods Carried") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP1, Order::Ascending, x+STOP_COLUMN(0), y, x+STOP_COLUMN(1), _("Stop 1") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP2, Order::Ascending, x+STOP_COLUMN(1), y, x+STOP_COLUMN(2), _("Stop 2") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP3, Order::Ascending, x+STOP_COLUMN(2), y, x+GOODS_COLUMN, _("Stop 3") );
+	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_GOODS, Order::Descending, x+GOODS_COLUMN, y, CARAVAN_BROWSE_X2-4, _("Goods Carried") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -207,14 +217,15 @@ void Info::disp_trade(int refreshFlag)
 	//-------- display the firm browser ---------//
 
 	create_firm_list();
+	arrange_list(report_array2, ReportType::TradeFirms, browse_firm, browse_firm_recno, firm_value);
 
 	x=FIRM_BROWSE_X1+9;
 	y=FIRM_BROWSE_Y1+4;
 
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Location") );
-	font_san.put( x+FIRM_CONTENT_COLUMN, y, _("Stock/Sales/Demand") );
+	Ambition::Report::printHeading( ReportType::TradeFirms, FIRM_COLUMN_LOCATION, Order::Ascending, x, y, x+FIRM_CONTENT_COLUMN, _("Location") );
+	Ambition::Report::printHeading( ReportType::TradeFirms, FIRM_COLUMN_STOCK, Order::Descending, x+FIRM_CONTENT_COLUMN, y, x+report_col(350), _("Stock/Sales/Demand") );
 	if( selected_unit_recno )
 		font_san.put( x+report_col(350), y, _("(In Range of Unit)") );
 
@@ -311,6 +322,9 @@ void Info::detect_trade()
 		return;
 	}
 	if( button_copy.button_wait )
+		return;
+
+	if( Ambition::Report::detectHeadings(ReportType::TradeTraders) || Ambition::Report::detectHeadings(ReportType::TradeFirms) )
 		return;
 
 	//-------- detect the caravan browser ---------//
@@ -1282,3 +1296,142 @@ static int can_copy_ship()
 	return unit_res[unitPtr->unit_id]->carry_goods_capacity > 0;
 }
 //------- End of function can_copy_ship ------//
+
+
+//------ Begin of static function arrange_list ------//
+//
+// Put a list that has just been created in the order of the column the player
+// has chosen, if any.
+//
+static void arrange_list(DynArray& recnoArray, ReportType reportType, VBrowseIF& browser, short& browseRecno, const Ambition::Report::ValueOfRecord& valueOfRecord)
+{
+	auto recordOfRow = [&recnoArray](int row) -> int { return *(short*) recnoArray.get(row); };
+
+	Ambition::Report::arrange( reportType, browser, browseRecno, recnoArray.size(), recordOfRow, valueOfRecord );
+
+	std::vector<short> recnos;
+	for( int i=1 ; i<=recnoArray.size() ; i++ )
+		recnos.push_back( Ambition::Report::recordInRow(reportType, i, recordOfRow) );
+
+	recnoArray.zap();
+	for( short recno : recnos )
+		recnoArray.linkin(&recno);
+}
+//------- End of static function arrange_list ------//
+
+
+//------ Begin of static function trader_value ------//
+//
+// Return what the list of caravans or ships is sorted by when it is sorted by
+// the column.
+//
+static Ambition::Report::Value trader_value(int unitRecno, int column)
+{
+	Unit* unitPtr = unit_array[unitRecno];
+
+	TradeStop* stopArray[3];
+	int   stopCount;
+	short *rawQtyArray, *productQtyArray;
+
+	if( unitPtr->unit_id == UNIT_CARAVAN )
+	{
+		UnitCaravan* caravanPtr = (UnitCaravan*) unitPtr;
+
+		for( int i=0 ; i<3 ; i++ )
+			stopArray[i] = caravanPtr->stop_array+i;
+
+		stopCount       = caravanPtr->stop_defined_num;
+		rawQtyArray     = caravanPtr->raw_qty_array;
+		productQtyArray = caravanPtr->product_raw_qty_array;
+	}
+	else
+	{
+		UnitMarine* shipPtr = (UnitMarine*) unitPtr;
+
+		for( int i=0 ; i<3 ; i++ )
+			stopArray[i] = shipPtr->stop_array+i;
+
+		stopCount       = shipPtr->stop_defined_num;
+		rawQtyArray     = shipPtr->raw_qty_array;
+		productQtyArray = shipPtr->product_raw_qty_array;
+	}
+
+	switch( column )
+	{
+		case TRADER_COLUMN_HIT_POINTS:
+			return unitPtr->hit_points;
+
+		case TRADER_COLUMN_STOP1:
+		case TRADER_COLUMN_STOP2:
+		case TRADER_COLUMN_STOP3:			// those going to the same place together, and those without the stop at the end
+		{
+			int stopId = column-TRADER_COLUMN_STOP1;
+
+			if( stopId >= stopCount || firm_array.is_deleted(stopArray[stopId]->firm_recno) )
+				return 1;
+
+			return { 0, firm_array[ stopArray[stopId]->firm_recno ]->firm_name() };
+		}
+
+		case TRADER_COLUMN_GOODS:
+		{
+			int totalQty = 0;
+
+			for( int i=0 ; i<MAX_RAW ; i++ )
+				totalQty += rawQtyArray[i];
+
+			for( int i=0 ; i<MAX_PRODUCT ; i++ )
+				totalQty += productQtyArray[i];
+
+			return totalQty;
+		}
+
+		default:			// their number, which the list is in the order of anyway
+			return unitPtr->name_id;
+	}
+}
+//------- End of static function trader_value ------//
+
+
+//------ Begin of static function firm_value ------//
+//
+// Return what the list of locations is sorted by when it is sorted by the
+// column.
+//
+static Ambition::Report::Value firm_value(int firmRecno, int column)
+{
+	Firm* firmPtr = firm_array[firmRecno];
+
+	if( column == FIRM_COLUMN_LOCATION )
+		return firmPtr->firm_name();
+
+	//---- all goods that can be fetched there ----//
+
+	switch( firmPtr->firm_id )
+	{
+		case FIRM_MARKET:
+		{
+			MarketGoods* marketGoods = firmPtr->cast_to_FirmMarket()->market_goods_array;
+			float totalQty = 0;
+
+			for( int i=0 ; i<MAX_MARKET_GOODS ; i++ )
+				totalQty += marketGoods[i].stock_qty;
+
+			return totalQty;
+		}
+
+		case FIRM_FACTORY:
+			return firmPtr->cast_to_FirmFactory()->stock_qty;
+
+		case FIRM_MINE:
+			return firmPtr->cast_to_FirmMine()->stock_qty;
+
+		default:			// a harbor lists the firms linked to it instead
+		{
+			FirmHarbor* firmHarbor = firmPtr->cast_to_FirmHarbor();
+
+			return firmHarbor->linked_market_num + firmHarbor->linked_factory_num + firmHarbor->linked_mine_num;
+		}
+	}
+}
+//------- End of static function firm_value ------//

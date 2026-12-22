@@ -22,6 +22,7 @@
 //Description : Nation Report
 
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include <KEY.h>
 #include <OCONFIG.h>
@@ -92,6 +93,12 @@ static ButtonGroup button_chat_receiver(MAX_CHAT_RECEIVER_TYPE);
 static int init_get_chat = 0;
 static GetA 		 get_chat;
 
+// The columns of the kingdom list, by which it can be sorted
+enum { NATION_COLUMN_NAME=1, NATION_COLUMN_REPUTATION, NATION_COLUMN_STATUS, NATION_COLUMN_ATTACK, NATION_COLUMN_TREATY, NATION_COLUMN_TRADE };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void put_nation_rec(int recNo, int x, int y, int refreshFlag);
@@ -113,6 +120,11 @@ static void disp_talk_msg_sent(int refreshFlag);
 static int  sort_talk_msg( const void *a, const void *b );
 
 static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void arrange_nation();
+static int  nation_in_row(int recNo);
+static void select_nation(int nationRecno);
+static Ambition::Report::Value nation_value(int nationRecno, int column);
 static char* nation_color_code_str(int nationRecno);
 
 #define J_L Font::LEFT_JUSTIFY
@@ -129,16 +141,18 @@ static char* nation_color_code_str(int nationRecno);
 //
 void Info::disp_nation(int refreshFlag)
 {
+	arrange_nation();
+
 	//--------- Create nation income and expenses browsers -------//
 
 	int x=REPORT_BROWSE_X1+9, y=REPORT_BROWSE_Y1+4;
 
 	vga_back.d3_panel_up(REPORT_BROWSE_X1, REPORT_BROWSE_Y1, REPORT_BROWSE_X2, REPORT_BROWSE_Y1+33 );
 
-	put_heading( J_L, x    , y, x+report_col(185), y+29, _("Kingdom") );
+	put_sort_heading( NATION_COLUMN_NAME, Order::Ascending, J_L, x    , y, x+report_col(185), y+29, _("Kingdom") );
 
-	put_heading( J_C, x+report_col(185), y, x+report_col(275), y+29, _("Reputation") );
-	put_heading( J_L, x+report_col(275), y, x+report_col(345), y+29, _("Status") );
+	put_sort_heading( NATION_COLUMN_REPUTATION, Order::Descending, J_C, x+report_col(185), y, x+report_col(275), y+29, _("Reputation") );
+	put_sort_heading( NATION_COLUMN_STATUS, Order::Descending, J_L, x+report_col(275), y, x+report_col(345), y+29, _("Status") );
 
 
 #if(defined(SPANISH))
@@ -169,11 +183,11 @@ void Info::disp_nation(int refreshFlag)
 	font_san.put( x+465, y   , "Handels-" );
 	font_san.put( x+465, y+13, "Betrag" );
 #else
-	put_heading( J_L, x+report_col(345), y   , x+report_col(405), y+29, _("Allow Attack") );
+	put_sort_heading( NATION_COLUMN_ATTACK, Order::Descending, J_L, x+report_col(345), y   , x+report_col(405), y+29, _("Allow Attack") );
 
-	put_heading( J_L, x+report_col(405), y   , x+report_col(465), y+29, _("Trade Treaty") );
+	put_sort_heading( NATION_COLUMN_TREATY, Order::Descending, J_L, x+report_col(405), y   , x+report_col(465), y+29, _("Trade Treaty") );
 
-	put_heading( J_L, x+report_col(465), y   , REPORT_BROWSE_X2-20, y+29, _("Trade Amount") );
+	put_sort_heading( NATION_COLUMN_TRADE, Order::Descending, J_L, x+report_col(465), y   , REPORT_BROWSE_X2-20, y+29, _("Trade Amount") );
 #endif
 
 
@@ -213,6 +227,11 @@ void Info::disp_nation(int refreshFlag)
 //
 void Info::detect_nation()
 {
+	arrange_nation();
+
+	if( Ambition::Report::detectHeadings(ReportType::KingdomKingdoms) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::KingdomKingdoms, browse_nation, browse_nation_recno);
 
 	//------- detect nation browser ------//
@@ -252,19 +271,7 @@ void Info::init_player_reply(int talkToNationRecno)
 
 	//--- go to the nation in the browser which the player is going to talk to ---//
 
-	int nationCount = nation_filter();
-
-	int i;
-	for( i=1 ; i<=nationCount ; i++ )
-	{
-		if( nation_filter(i) == talkToNationRecno )
-		{
-			browse_nation_recno = i;
-			break;
-		}
-	}
-
-	err_when( i>nationCount );
+	select_nation(talkToNationRecno);
 
 	//----- if currently it's in nation report mode -----//
 
@@ -315,7 +322,7 @@ static int nation_filter(int recNo)
 //
 static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int	  nationRecno = nation_filter(recNo);
+	int	  nationRecno = nation_in_row(recNo);
 	Nation* nationPtr   = nation_array[nationRecno];
 	Nation* viewingNation = nation_array[info.viewing_nation_recno];
 	NationRelation* nationRelation = viewingNation->get_relation(nationRecno);
@@ -496,7 +503,7 @@ static void disp_nation_info()
 
 	//----------- display info ------------//
 
-	int	  nationRecno  = nation_filter(browse_nation.recno());
+	int	  nationRecno  = nation_in_row(browse_nation.recno());
 	Nation* nationPtr    = nation_array[nationRecno];
 	Nation* viewingNation = nation_array[info.viewing_nation_recno];
 	NationRelation* nationRelation = viewingNation->get_relation(nationRecno);
@@ -636,7 +643,7 @@ static void detect_nation_info()
 	if( !nation_array.player_recno || nation_array.player_recno != info.viewing_nation_recno )
 		return;
 
-	int nationRecno = nation_filter(browse_nation.recno());
+	int nationRecno = nation_in_row(browse_nation.recno());
 
 	Nation* viewingNation = nation_array[info.viewing_nation_recno];
 
@@ -654,7 +661,7 @@ static void disp_debug_info()
 
 	//----------- display info ------------//
 
-	int	  nationRecno  = nation_filter(browse_nation.recno());
+	int	  nationRecno  = nation_in_row(browse_nation.recno());
 	Nation* nationPtr    = nation_array[nationRecno];
 
 	int x1=REPORT_DET_X1+6, x2=REPORT_DET_X1+160;
@@ -713,7 +720,7 @@ static void disp_debug_info()
 //
 static void disp_nation_talk()
 {
-	int nationRecno = nation_filter(info.browse_nation_recno);
+	int nationRecno = nation_in_row(info.browse_nation_recno);
 
 	//----- if the selected nation is the viewing nation ----//
 
@@ -738,7 +745,7 @@ static void disp_nation_talk()
 //
 static void detect_nation_talk()
 {
-	int nationRecno = nation_filter(info.browse_nation_recno);
+	int nationRecno = nation_in_row(info.browse_nation_recno);
 
 	//----- if the selected nation is the viewing nation ----//
 
@@ -761,7 +768,7 @@ static void disp_talk_msg_sent(int refreshFlag)
 	TalkMsgDisp talkMsgDisp;
 
 	static short lastNationRecno=0;
-	int nationRecno = nation_filter(info.browse_nation_recno);
+	int nationRecno = nation_in_row(info.browse_nation_recno);
 
 	if( lastNationRecno != nationRecno )
 	{
@@ -898,7 +905,7 @@ static void put_talk_msg_rec(int recNo, int x1, int y, int refreshFlag)
 //
 static void disp_nation_chat(int refreshFlag)
 {
-	int nationRecno = nation_filter(info.browse_nation_recno);
+	int nationRecno = nation_in_row(info.browse_nation_recno);
 
 	//----- if the selected nation is the viewing nation ----//
 
@@ -954,7 +961,7 @@ static void disp_nation_chat(int refreshFlag)
 //
 static void detect_nation_chat()
 {
-	int nationRecno = nation_filter(info.browse_nation_recno);
+	int nationRecno = nation_in_row(info.browse_nation_recno);
 
 	//----- if the selected nation is the viewing nation ----//
 
@@ -1038,19 +1045,7 @@ void Info::player_reply_chat(int withNationRecno)
 
 	//--- go to the nation in the browser which the player is going to talk to ---//
 
-	int nationCount = nation_filter();
-
-	int i;
-	for( i=1 ; i<=nationCount ; i++ )
-	{
-		if( nation_filter(i) == withNationRecno )
-		{
-			browse_nation_recno = i;
-			break;
-		}
-	}
-
-	err_when( i>nationCount );
+	select_nation(withNationRecno);
 
 	sys.set_view_mode(MODE_NATION);
 }
@@ -1073,15 +1068,7 @@ void Info::view_nation_diplomacy(int withNationRecno)
 	nation_report_mode = NATION_REPORT_TALK;
 	player_reply_mode = 0;
 
-	int nationCount = nation_filter();
-	for( int i=1 ; i<=nationCount ; i++ )
-	{
-		if( nation_filter(i) == withNationRecno )
-		{
-			browse_nation_recno = i;
-			break;
-		}
-	}
+	select_nation(withNationRecno);
 
 	sys.set_view_mode(MODE_NATION);
 }
@@ -1114,3 +1101,98 @@ static char* nation_color_code_str(int nationRecno)
 	return colorCodeStr;
 }
 //------- End of static function nation_color_code_str ------//
+
+
+//-------- Begin of static function put_sort_heading --------//
+//
+// Display a heading, which sorts the list by its column when it is clicked.
+//
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr)
+{
+	put_heading(justify, x1, y1, x2, y2, textPtr);
+	Ambition::Report::makeHeadingSort(ReportType::KingdomKingdoms, column, firstOrder, justify, x1, y1, x2, y2, textPtr);
+}
+//----------- End of static function put_sort_heading -----------//
+
+
+//-------- Begin of static function arrange_nation --------//
+//
+static void arrange_nation()
+{
+	Ambition::Report::arrange( ReportType::KingdomKingdoms, browse_nation, info.browse_nation_recno, nation_filter(), nation_filter, nation_value );
+}
+//----------- End of static function arrange_nation -----------//
+
+
+//-------- Begin of static function nation_in_row --------//
+//
+// Return the nation in the given row of the list.
+//
+static int nation_in_row(int recNo)
+{
+	return Ambition::Report::recordInRow(ReportType::KingdomKingdoms, recNo, nation_filter);
+}
+//----------- End of static function nation_in_row -----------//
+
+
+//-------- Begin of static function select_nation --------//
+//
+// Select the nation in the list, if it is there.
+//
+static void select_nation(int nationRecno)
+{
+	arrange_nation();		// the list may not have been displayed since it has changed
+
+	int nationCount = nation_filter();
+
+	int i;
+	for( i=1 ; i<=nationCount ; i++ )
+	{
+		if( nation_in_row(i) == nationRecno )
+		{
+			info.browse_nation_recno = i;
+			break;
+		}
+	}
+
+	err_when( i>nationCount );
+}
+//----------- End of static function select_nation -----------//
+
+
+//-------- Begin of static function nation_value --------//
+//
+// Return what the kingdom list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value nation_value(int nationRecno, int column)
+{
+	Nation* nationPtr     = nation_array[nationRecno];
+	Nation* viewingNation = nation_array[info.viewing_nation_recno];
+
+	if( column == NATION_COLUMN_NAME )
+		return nationPtr->nation_name();
+
+	if( column == NATION_COLUMN_REPUTATION )
+		return (int) nationPtr->reputation;
+
+	if( nationRecno == info.viewing_nation_recno )		// it has no relation with itself
+		return -1;
+
+	NationRelation* nationRelation = viewingNation->get_relation(nationRecno);
+
+	switch( column )
+	{
+		case NATION_COLUMN_STATUS:
+			return nationRelation->status;
+
+		case NATION_COLUMN_ATTACK:
+			return nationRelation->should_attack ? 1 : 0;
+
+		case NATION_COLUMN_TREATY:
+			return nationRelation->trade_treaty ? 1 : 0;
+
+		default:
+			return (int) viewingNation->total_year_trade(nationRecno);
+	}
+}
+//----------- End of static function nation_value -----------//

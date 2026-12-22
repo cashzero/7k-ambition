@@ -13168,6 +13168,12 @@ msgstr "已滿村莊"
 msgid "These Towns have reached their maximum population."
 msgstr "這些村莊已達到人口上限。"
 
+#. TRANSLATORS: Beside the number of villagers of a Village that has reached its
+#. maximum population.  Space is limited.
+#: src/ambition/Ambition_vga.cc
+msgid "Full"
+msgstr "已滿"
+
 #: src/ambition/Ambition_vga.cc
 msgid "Click to select the next one."
 msgstr "點擊可選取下一個。"
@@ -13198,6 +13204,14 @@ msgstr "新增自動設定路線按鈕，替商隊設好產值最高的路線。
 #: src/ambition/version_details.cc
 msgid "Added buttons to the Military report that reward Generals for what they have earned."
 msgstr "軍事報告新增按鈕，可補足將軍應得的獎賞。"
+
+#: src/ambition/version_details.cc
+msgid "Added goods supplied, loyalty targets, and full Towns to the Villages report."
+msgstr "村莊報告新增貨物供應、忠誠度目標與已滿標示。"
+
+#: src/ambition/version_details.cc
+msgid "Added sorting of the lists in reports by clicking a column heading."
+msgstr "點擊報告的欄位標題，即可依該欄排序。"
 
 #: src/ambition/version_details.cc
 msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."

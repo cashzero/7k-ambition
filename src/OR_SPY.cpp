@@ -22,6 +22,7 @@
 //Description : Spy Report
 
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include <OFONT.h>
 #include <OFIRMRES.h>
@@ -44,16 +45,27 @@
 
 static VBrowseIF browse_spy;
 
+// The columns of the spy list, by which it can be sorted
+enum { SPY_COLUMN_NAME=1, SPY_COLUMN_CLOAK, SPY_COLUMN_LOCATION, SPY_COLUMN_SKILL, SPY_COLUMN_LOYALTY, SPY_COLUMN_ACTION };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void put_spy_rec(int recNo, int x, int y, int refreshFlag);
 static int  spy_filter(int recNo=0);
 static void	disp_total();
+static void arrange_spy();
+static const char* spy_location(Spy* spyPtr);
+static Ambition::Report::Value spy_value(int spyRecno, int column);
 
 //--------- Begin of function Info::disp_spy ---------//
 //
 void Info::disp_spy(int refreshFlag)
 {
+	arrange_spy();
+
 	//------- Display the spy report -------//
 
 	int x=SPY_BROWSE_X1+9;
@@ -70,12 +82,12 @@ void Info::disp_spy(int refreshFlag)
 	font_san.put( x+448, y, "Action" );
 #else
 	// German and US
-	font_san.put( x	 , y, _("Spy Name") );
-	font_san.put( x+report_col(155), y, _("Cloak") );
-	font_san.put( x+report_col(205), y, _("Location") );
-	font_san.put( x+report_col(330), y, _("Skill") );
-	font_san.put( x+report_col(370), y, _("Loyalty") );
-	font_san.put( x+report_col(435), y, _("Action") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_NAME, Order::Ascending, x, y, x+report_col(155), _("Spy Name") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_CLOAK, Order::Ascending, x+report_col(155), y, x+report_col(205), _("Cloak") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_LOCATION, Order::Ascending, x+report_col(205), y, x+report_col(330), _("Location") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_SKILL, Order::Descending, x+report_col(330), y, x+report_col(370), _("Skill") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_LOYALTY, Order::Ascending, x+report_col(370), y, x+report_col(435), _("Loyalty") );
+	Ambition::Report::printHeading( ReportType::Espionage, SPY_COLUMN_ACTION, Order::Ascending, x+report_col(435), y, SPY_BROWSE_X2-4, _("Action") );
 #endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -102,6 +114,11 @@ void Info::disp_spy(int refreshFlag)
 //
 void Info::detect_spy()
 {
+	arrange_spy();
+
+	if( Ambition::Report::detectHeadings(ReportType::Espionage) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::Espionage, browse_spy, browse_spy_recno);
 
 	//------- detect the spy browser -------//
@@ -112,7 +129,7 @@ void Info::detect_spy()
 
 		if( browse_spy.double_click )
 		{
-			Spy* spyPtr = spy_array[ spy_filter(browse_spy_recno) ];
+			Spy* spyPtr = spy_array[ Ambition::Report::recordInRow(ReportType::Espionage, browse_spy_recno, spy_filter) ];
 			int  xLoc, yLoc;
 
 			if( spyPtr->get_loc(xLoc, yLoc) )
@@ -182,7 +199,7 @@ static int spy_filter(int recNo)
 //
 static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int  spyRecno = spy_filter(recNo);
+	int  spyRecno = Ambition::Report::recordInRow(ReportType::Espionage, recNo, spy_filter);
 	Spy* spyPtr   = spy_array[spyRecno];
 
 	x+=3;
@@ -244,41 +261,7 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 
 	//---------- display other info ----------//
 
-	switch( spyPtr->spy_place )
-	{
-		case SPY_FIRM:
-			str = _(firm_res[firm_array[spyPtr->spy_place_para]->firm_id]->name);
-			break;
-
-		case SPY_TOWN:
-			str = town_array[spyPtr->spy_place_para]->town_name();
-			break;
-
-		case SPY_MOBILE:
-		{
-			Unit* unitPtr = unit_array[spyPtr->spy_place_para];
-
-			switch( unitPtr->unit_mode )
-			{
-				case UNIT_MODE_CONSTRUCT:
-					str = _(firm_res[firm_array[unitPtr->unit_mode_para]->firm_id]->name);
-					break;
-
-				case UNIT_MODE_ON_SHIP:
-					str = _("On Ship");
-					break;
-
-				default:
-					str = _("Mobile");
-			}
-			break;
-		}
-
-		default:
-			str = "";
-	}
-
-	font_san.put( x+report_col(205), y, str );
+	font_san.put( x+report_col(205), y, spy_location(spyPtr) );
 
 	font_san.put( x+report_col(330)+5, y, spyPtr->spy_skill );
 	font_san.put( x+report_col(370)+15, y, spyPtr->spy_loyalty );
@@ -287,3 +270,80 @@ static void put_spy_rec(int recNo, int x, int y, int refreshFlag)
 //----------- End of static function put_spy_rec -----------//
 
 
+//-------- Begin of static function arrange_spy --------//
+//
+static void arrange_spy()
+{
+	Ambition::Report::arrange( ReportType::Espionage, browse_spy, info.browse_spy_recno, spy_filter(), spy_filter, spy_value );
+}
+//----------- End of static function arrange_spy -----------//
+
+
+//-------- Begin of static function spy_location --------//
+//
+// Return the kind of building, the town or the unit the spy is in.
+//
+static const char* spy_location(Spy* spyPtr)
+{
+	switch( spyPtr->spy_place )
+	{
+		case SPY_FIRM:
+			return _(firm_res[firm_array[spyPtr->spy_place_para]->firm_id]->name);
+
+		case SPY_TOWN:
+			return town_array[spyPtr->spy_place_para]->town_name();
+
+		case SPY_MOBILE:
+		{
+			Unit* unitPtr = unit_array[spyPtr->spy_place_para];
+
+			switch( unitPtr->unit_mode )
+			{
+				case UNIT_MODE_CONSTRUCT:
+					return _(firm_res[firm_array[unitPtr->unit_mode_para]->firm_id]->name);
+
+				case UNIT_MODE_ON_SHIP:
+					return _("On Ship");
+
+				default:
+					return _("Mobile");
+			}
+		}
+
+		default:
+			return "";
+	}
+}
+//----------- End of static function spy_location -----------//
+
+
+//-------- Begin of static function spy_value --------//
+//
+// Return what the spy list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value spy_value(int spyRecno, int column)
+{
+	Spy* spyPtr = spy_array[spyRecno];
+
+	switch( column )
+	{
+		case SPY_COLUMN_CLOAK:
+			return spyPtr->cloaked_nation_recno;
+
+		case SPY_COLUMN_LOCATION:
+			return spy_location(spyPtr);
+
+		case SPY_COLUMN_SKILL:
+			return spyPtr->spy_skill;
+
+		case SPY_COLUMN_LOYALTY:
+			return spyPtr->spy_loyalty;
+
+		case SPY_COLUMN_ACTION:
+			return spyPtr->action_str();
+
+		default:
+			return race_res[spyPtr->race_id]->get_name(spyPtr->name_id);
+	}
+}
+//----------- End of static function spy_value -----------//

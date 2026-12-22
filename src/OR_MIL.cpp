@@ -24,6 +24,7 @@
 #include "ambition/7kaaInterface/config.hh"
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include "OFIRM.h"
 #include "OFIRMA.h"
@@ -52,6 +53,12 @@
 static VBrowseIF browse_troop;
 static VBrowseIF browse_unit;
 
+// The columns of the commander list, by which it can be sorted
+enum { TROOP_COLUMN_NAME=1, TROOP_COLUMN_LEADERSHIP, TROOP_COLUMN_LOYALTY, TROOP_COLUMN_HIT_POINTS, TROOP_COLUMN_SOLDIERS, TROOP_COLUMN_STATUS };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void put_troop_rec(int recNo, int x, int y, int refreshFlag);
@@ -61,6 +68,12 @@ static int  unit_filter(int recNo=0);
 static void	disp_troop_total();
 static void disp_unit_total();
 static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void arrange_troop();
+static void arrange_unit();
+static const char* troop_status(Unit* unitPtr);
+static Ambition::Report::Value troop_value(int unitRecno, int column);
+static Ambition::Report::Value unit_value(int unitId, int column);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -70,6 +83,9 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 //
 void Info::disp_military(int refreshFlag)
 {
+	arrange_troop();
+	arrange_unit();
+
 	//------- Display the Troop report -------//
 
 	int x=TROOP_BROWSE_X1+9;
@@ -94,14 +110,15 @@ void Info::disp_military(int refreshFlag)
 		font_san.put( x+415, y+13, "Soldiers" );
 		font_san.put( x+485, y+7 , "Status" );
 	#else
-		put_heading( J_L, x    , y, x+report_col(200), y+29, _("Commander") );
-		put_heading( J_C, x+report_col(200), y, x+report_col(285), y+29, _("Leadership") );
+		put_sort_heading( TROOP_COLUMN_NAME, Order::Ascending, J_L, x    , y, x+report_col(200), y+29, _("Commander") );
+		put_sort_heading( TROOP_COLUMN_LEADERSHIP, Order::Descending, J_C, x+report_col(200), y, x+report_col(285), y+29, _("Leadership") );
 		// the button to reward all generals takes the lower half of the heading
 		int rewardAll = Ambition::Draw::militaryReportRewardAllButton( x+report_col(285)+26, y+11 );
 		put_heading( J_L, x+report_col(285), rewardAll ? y-12 : y, x+report_col(342), y+29, _("Loyalty") );
-		put_heading( J_C, x+report_col(342), y, x+report_col(406), y+29, _("Hit Points") );
-		put_heading( J_C, x+report_col(406), y, x+report_col(490), y+29, _("Commanded Soldiers") );
-		put_heading( J_R, x+report_col(490), y, TROOP_BROWSE_X2-20, y+29, _("Status") );
+		Ambition::Report::makeHeadingSort( ReportType::MilitaryTroops, TROOP_COLUMN_LOYALTY, Order::Ascending, J_L, x+report_col(285), rewardAll ? y-3 : y, x+report_col(342), rewardAll ? y+9 : y+29, _("Loyalty") );
+		put_sort_heading( TROOP_COLUMN_HIT_POINTS, Order::Ascending, J_C, x+report_col(342), y, x+report_col(406), y+29, _("Hit Points") );
+		put_sort_heading( TROOP_COLUMN_SOLDIERS, Order::Descending, J_C, x+report_col(406), y, x+report_col(490), y+29, _("Commanded Soldiers") );
+		put_sort_heading( TROOP_COLUMN_STATUS, Order::Ascending, J_R, x+report_col(490), y, TROOP_BROWSE_X2-20, y+29, _("Status") );
 	#endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -126,8 +143,8 @@ void Info::disp_military(int refreshFlag)
 
 	vga_back.d3_panel_up(UNIT_BROWSE_X1, UNIT_BROWSE_Y1, UNIT_BROWSE_X2, UNIT_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Unit Type") );
-	font_san.put( x+report_col(300), y, _("No. of Units") );
+	Ambition::Report::printHeading( ReportType::MilitaryUnits, Ambition::Report::MilitaryUnitColumn::Type, Order::Ascending, x, y, x+report_col(171)-1, _("Unit Type") );
+	Ambition::Report::printHeading( ReportType::MilitaryUnits, Ambition::Report::MilitaryUnitColumn::Count, Order::Descending, x+report_col(300), y, x+report_col(381)-1, _("No. of Units") );
 
 	Ambition::Draw::militaryReportCostHeadings();
 
@@ -153,17 +170,25 @@ void Info::disp_military(int refreshFlag)
 //
 void Info::detect_military()
 {
+	arrange_troop();
+	arrange_unit();
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::MilitaryTroops, browse_troop, browse_troop_recno);
 
 	//------- detect the troop report -------//
 
-	if( !Ambition::Input::detectMilitaryReportRewardButtons() && browse_troop.detect() )
+	bool onRewardButton = Ambition::Input::detectMilitaryReportRewardButtons();		// one of them is over a heading
+
+	if( !onRewardButton && (Ambition::Report::detectHeadings(ReportType::MilitaryTroops) || Ambition::Report::detectHeadings(ReportType::MilitaryUnits)) )
+		return;
+
+	if( !onRewardButton && browse_troop.detect() )
 	{
 		browse_troop_recno = browse_troop.recno();
 
 		if( browse_troop.double_click )
 		{
-			Unit* unitPtr = unit_array[ troop_filter(browse_troop_recno) ];
+			Unit* unitPtr = unit_array[ Ambition::Report::recordInRow(ReportType::MilitaryTroops, browse_troop_recno, troop_filter) ];
 			short xLoc, yLoc;
 
 			if( unitPtr->get_cur_loc(xLoc, yLoc) )
@@ -346,7 +371,7 @@ static int troop_filter(int recNo)
 //
 static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int   unitRecno = troop_filter(recNo);
+	int   unitRecno = Ambition::Report::recordInRow(ReportType::MilitaryTroops, recNo, troop_filter);
 	Unit* unitPtr   = unit_array[unitRecno];
 
 	//---------- display bitmap ----------//
@@ -388,29 +413,7 @@ static void put_troop_rec(int recNo, int x, int y, int refreshFlag)
 
 	//---- display the status of the general ----//
 
-	const char* statusStr;
-
-	if( unitPtr->unit_mode == UNIT_MODE_OVERSEE )
-	{
-		int firmId = firm_array[ unitPtr->unit_mode_para ]->firm_id;
-
-		if( firmId == FIRM_CAMP )
-			statusStr = _("In Fort");
-
-		else if( firmId == FIRM_BASE )
-			statusStr = _("In Seat");
-
-		else
-			err_here();
-	}
-	else if( unitPtr->unit_mode == UNIT_MODE_ON_SHIP )
-	{
-		statusStr = _("On Ship");
-	}
-	else
-	{
-		statusStr = _("Mobile");
-	}
+	const char* statusStr = troop_status(unitPtr);
 
 #if(defined(FRENCH))
 	font_san.put( x+470, y, statusStr );
@@ -477,12 +480,11 @@ static int unit_filter(int recNo)
 //
 static void put_unit_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int   	 unitId = unit_filter(recNo);
 	int   	 unitCount;
 	const char* 	 str;
 	UnitInfo* unitInfo;
 	Nation* nationPtr = nation_array[info.viewing_nation_recno];
-	int rc = unit_filter(recNo);
+	int rc = Ambition::Report::recordInRow(ReportType::MilitaryUnits, recNo, unit_filter);
 
 	switch( rc )
 	{
@@ -525,3 +527,120 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,0,1,1,justify);
 }
 //----------- End of static function put_heading -----------//
+
+
+//-------- Begin of static function put_sort_heading --------//
+//
+// Display a heading, which sorts the list by its column when it is clicked.
+//
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr)
+{
+	put_heading(justify, x1, y1, x2, y2, textPtr);
+	Ambition::Report::makeHeadingSort(ReportType::MilitaryTroops, column, firstOrder, justify, x1, y1, x2, y2, textPtr);
+}
+//----------- End of static function put_sort_heading -----------//
+
+
+//-------- Begin of static function arrange_troop --------//
+//
+static void arrange_troop()
+{
+	Ambition::Report::arrange( ReportType::MilitaryTroops, browse_troop, info.browse_troop_recno, troop_filter(), troop_filter, troop_value );
+}
+//----------- End of static function arrange_troop -----------//
+
+
+//-------- Begin of static function arrange_unit --------//
+//
+static void arrange_unit()
+{
+	Ambition::Report::arrange( ReportType::MilitaryUnits, browse_unit, info.browse_unit_recno, unit_filter(), unit_filter, unit_value );
+}
+//----------- End of static function arrange_unit -----------//
+
+
+//-------- Begin of static function troop_status --------//
+//
+// Return where the general is.
+//
+static const char* troop_status(Unit* unitPtr)
+{
+	if( unitPtr->unit_mode == UNIT_MODE_OVERSEE )
+	{
+		int firmId = firm_array[ unitPtr->unit_mode_para ]->firm_id;
+
+		err_when( firmId != FIRM_CAMP && firmId != FIRM_BASE );
+
+		return firmId == FIRM_CAMP ? _("In Fort") : _("In Seat");
+	}
+
+	if( unitPtr->unit_mode == UNIT_MODE_ON_SHIP )
+		return _("On Ship");
+
+	return _("Mobile");
+}
+//----------- End of static function troop_status -----------//
+
+
+//-------- Begin of static function troop_value --------//
+//
+// Return what the commander list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value troop_value(int unitRecno, int column)
+{
+	Unit* unitPtr = unit_array[unitRecno];
+
+	switch( column )
+	{
+		case TROOP_COLUMN_LEADERSHIP:
+			return unitPtr->skill.get_skill(SKILL_LEADING);
+
+		case TROOP_COLUMN_LOYALTY:			// the king has none, and comes after all generals
+			return unitPtr->rank_id == RANK_KING ? 1000 : (int) unitPtr->loyalty;
+
+		case TROOP_COLUMN_HIT_POINTS:
+			return unitPtr->hit_points;
+
+		case TROOP_COLUMN_SOLDIERS:
+			return unitPtr->commanded_soldier_count();
+
+		case TROOP_COLUMN_STATUS:
+			return troop_status(unitPtr);
+
+		default:
+			return unitPtr->unit_name();
+	}
+}
+//----------- End of static function troop_value -----------//
+
+
+//-------- Begin of static function unit_value --------//
+//
+// Return what the unit list is sorted by when it is sorted by the column.
+//
+// <int> unitId - -1 for human generals, refer to unit_filter()
+//
+static Ambition::Report::Value unit_value(int unitId, int column)
+{
+	namespace Column = Ambition::Report::MilitaryUnitColumn;
+
+	int unitCount = unitId == -1 ?
+		(int) nation_array[info.viewing_nation_recno]->total_general_count :
+		(int) unit_res[unitId]->nation_unit_count_array[info.viewing_nation_recno-1];
+
+	switch( column )
+	{
+		case Column::Count:
+			return unitCount;
+
+		case Column::UnitCost:
+			return Ambition::Report::unitCost(unitId);
+
+		case Column::YearlyExpense:
+			return Ambition::Report::unitExpense(unitId, unitCount);
+
+		default:
+			return unitId == -1 ? _("Human General") : _(unit_res[unitId]->name);
+	}
+}
+//----------- End of static function unit_value -----------//

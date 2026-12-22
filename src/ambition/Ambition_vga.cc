@@ -64,6 +64,7 @@
 #include "ONATIONA.h"
 #include "OOPTMENU.h"
 #include "OPOWER.h"
+#include "ORACERES.h"
 #include "OREMOTE.h"
 #include "OSNOW.h"
 #include "OSPY.h"
@@ -87,6 +88,7 @@
 #include "Ambition_polity.hh"
 #include "Ambition_population.hh"
 #include "Ambition_quality_of_life.hh"
+#include "Ambition_report.hh"
 #include "Ambition_spy.hh"
 #include "Ambition_tooltip.hh"
 #include "Ambition_trade_route.hh"
@@ -3312,8 +3314,32 @@ bool printLeadershipStatus(
   return true;
 }
 
+int yearlyUnitCost(
+  const int unitID
+) {
+  return unitID == -1 ? GENERAL_YEAR_SALARY : unit_res[unitID]->year_cost;
+}
+
+int yearlyUnitExpense(
+  const int unitID,
+  const int unitCount
+) {
+  /* Generals who are spies only get paid their spy salary, and do not show up
+     under general expenses. */
+  const auto paidUnitCount = unitID == -1
+    ? Polity::getBy7kaaRecordNumber(info.viewing_nation_recno)
+      ->nonSpyGeneralCount()
+    : unitCount;
+  return paidUnitCount * yearlyUnitCost(unitID);
+}
+
 void printMilitaryReportCostHeadings(
 ) {
+  const auto headingArea = [](const UserInterface::Rectangle& column) {
+    constexpr auto HEIGHT = 20;
+    return column.internal({ .width = column.width(), .height = HEIGHT });
+  };
+
   UserInterface::printText(
     font_san,
     _("Unit Cost"),
@@ -3321,12 +3347,28 @@ void printMilitaryReportCostHeadings(
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Centre
   );
+  Report::makeHeadingSort(
+    Report::ReportType::MilitaryUnits,
+    Report::MilitaryUnitColumn::UnitCost,
+    Report::Order::Descending,
+    Font::CENTER_JUSTIFY,
+    headingArea(UserInterface::MilitaryReport::UnitList::UnitCost::column()),
+    _("Unit Cost")
+  );
   UserInterface::printText(
     font_san,
     _("Yearly Expense"),
     UserInterface::MilitaryReport::UnitList::TotalCost::column().inner(0, 3),
     UserInterface::Clear::None,
     UserInterface::HorizontalAlignment::Centre
+  );
+  Report::makeHeadingSort(
+    Report::ReportType::MilitaryUnits,
+    Report::MilitaryUnitColumn::YearlyExpense,
+    Report::Order::Descending,
+    Font::CENTER_JUSTIFY,
+    headingArea(UserInterface::MilitaryReport::UnitList::TotalCost::column()),
+    _("Yearly Expense")
   );
 }
 
@@ -3337,18 +3379,7 @@ void printMilitaryReportCostLine(
 ) {
   const auto viewedNation7kaaRecordNumber = info.viewing_nation_recno;
 
-  auto yearlyUnitCost
-    = unitID == -1
-      ? GENERAL_YEAR_SALARY
-      : unit_res[unitID]->year_cost;
-
-  /* Generals who are spies only get paid their spy salary, and do not show up
-     under general expenses. */
-  const auto paidUnitCount = unitID == -1
-    ? Polity::getBy7kaaRecordNumber(viewedNation7kaaRecordNumber)
-      ->nonSpyGeneralCount()
-    : unitCount;
-  const auto totalYearyCost = paidUnitCount * yearlyUnitCost;
+  const auto totalYearyCost = yearlyUnitExpense(unitID, unitCount);
 
   const auto unitCostCell = rowArea.intersection(
     Ambition::UserInterface::MilitaryReport::UnitList::UnitCost::columnContents()
@@ -3363,7 +3394,7 @@ void printMilitaryReportCostLine(
   );
   Ambition::UserInterface::printText(
     font_san,
-    format("%'d", yearlyUnitCost),
+    format("%'d", yearlyUnitCost(unitID)),
     unitCostCell,
     Ambition::UserInterface::Clear::None,
     Ambition::UserInterface::HorizontalAlignment::Right
@@ -3478,6 +3509,158 @@ void printMilitaryReportTotalCost(
     Ambition::UserInterface::Clear::None,
     Ambition::UserInterface::HorizontalAlignment::Right
   );
+}
+
+void printVillagesReportTownHeadings(
+  const int top
+) {
+  using namespace UserInterface::Report::Villages::Towns;
+  using Report::Order;
+
+  const auto print = [top](
+    const int column,
+    const Order firstOrder,
+    const int left,
+    const int right,
+    const char* text
+  ) {
+    Report::printHeading(
+      Report::ReportType::VillagesTowns,
+      column,
+      firstOrder,
+      left,
+      top,
+      right,
+      text
+    );
+  };
+
+  print(
+    Report::TownColumn::Name,
+    Order::Ascending,
+    nameLeft(),
+    villagersLeft(),
+    _("Village")
+  );
+  print(
+    Report::TownColumn::Villagers,
+    Order::Descending,
+    villagersLeft(),
+    peasantsLeft(),
+    _("Villagers")
+  );
+  print(
+    Report::TownColumn::Peasants,
+    Order::Descending,
+    peasantsLeft(),
+    loyaltyLeft(),
+    _("Peasants")
+  );
+  print(
+    Report::TownColumn::Loyalty,
+    Order::Ascending,
+    loyaltyLeft(),
+    goodsLeft(),
+    _("Loyalty")
+  );
+  print(
+    Report::TownColumn::Goods,
+    Order::Ascending,
+    goodsLeft(),
+    racesLeft(),
+    _("Goods")
+  );
+  print(
+    Report::TownColumn::Races,
+    Order::Ascending,
+    racesLeft(),
+    rowsRight(),
+    _("Races")
+  );
+}
+
+void printVillagesReportTown(
+  Town* _7kaaTown,
+  const int top
+) {
+  using namespace UserInterface::Report::Villages::Towns;
+
+  constexpr auto COLUMN_GAP = 4;
+
+  font_san.put(
+    nameLeft(),
+    top,
+    _7kaaTown->town_name(),
+    0,
+    villagersColumn().start.left - COLUMN_GAP
+  );
+
+  printVillagesReportTownPopulations(
+    top,
+    _7kaaTown->population,
+    _7kaaTown->jobless_population
+  );
+  if (_7kaaTown->population >= MAX_TOWN_GROWTH_POPULATION) {
+    font_san.put(
+      villagersColumn().end.left + COLUMN_GAP + 1,
+      top,
+      // TRANSLATORS: Beside the number of villagers of a Village that has
+      // reached its maximum population.  Space is limited.
+      _("Full"),
+      0,
+      peasantsLeft() - COLUMN_GAP
+    );
+  }
+
+  /* Loyalty, and what it is moving to in the same way as elsewhere. */
+  const auto loyalty = _7kaaTown->average_loyalty();
+  const auto targetLoyalty = _7kaaTown->average_target_loyalty();
+  const auto loyaltyEnd = font_san.put(loyaltyLeft(), top, loyalty);
+  if (loyalty != targetLoyalty) {
+    constexpr auto ARROW_WIDTH = 10;
+    image_icon.put_back(
+      loyaltyEnd + 2,
+      top,
+      targetLoyalty > loyalty ? "ARROWUP" : "ARROWDWN"
+    );
+    font_san.put(loyaltyEnd + 2 + ARROW_WIDTH, top, targetLoyalty);
+  }
+
+  /* Each kind of goods has its own place, so that a missing one is noticed. */
+  constexpr auto PRODUCT_WIDTH = 13;
+  const auto purchase = QualityOfLife::of(_7kaaTown).productPurchase;
+  for (auto i = 0; i < MAX_PRODUCT; i++) {
+    if (purchase[i] > 0) {
+      vga_back.put_bitmap(
+        goodsLeft() + PRODUCT_WIDTH * i,
+        top + 1,
+        raw_res.small_product_icon(i + 1)
+      );
+    }
+  }
+  font_san.put(
+    goodsLeft() + PRODUCT_WIDTH * MAX_PRODUCT,
+    top,
+    format("%d%%", static_cast<int>(_7kaaTown->quality_of_life)).c_str()
+  );
+
+  std::vector<int> raceIds;
+  for (auto raceId = 1; raceId <= MAX_RACE; raceId++) {
+    if (_7kaaTown->race_pop_array[raceId - 1] > 0) {
+      raceIds.push_back(raceId);
+    }
+  }
+  /* The icons overlap if there is no room for them side by side. */
+  const auto iconSpacing = std::min<int>(
+    RACE_ICON_WIDTH + 2,
+    (rowsRight() - racesLeft() - RACE_ICON_WIDTH)
+      / std::max<int>(raceIds.size() - 1, 1)
+  );
+  auto iconLeft = racesLeft();
+  for (const auto raceId : raceIds) {
+    vga_back.put_bitmap(iconLeft, top - 2, race_res[raceId]->icon_bitmap_ptr);
+    iconLeft += iconSpacing;
+  }
 }
 
 void printVillagesReportTownPopulations(

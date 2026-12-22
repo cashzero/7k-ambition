@@ -23,6 +23,7 @@
 
 #include "ambition/7kaaInterface/draw.hh"
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include "OFIRM.h"
 #include "OFIRMA.h"
@@ -61,12 +62,22 @@ static int  	  firm_income_array[MAX_FIRM_TYPE];
 static int  	  total_firm_cost, total_firm_income, total_firm_count;
 static float	  total_expense;
 
+// The columns of the building list, by which it can be sorted
+enum { FIRM_COLUMN_NAME=1, FIRM_COLUMN_COST, FIRM_COLUMN_COUNT, FIRM_COLUMN_EXPENSE, FIRM_COLUMN_INCOME };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void put_town_rec(int recNo, int x, int y, int refreshFlag);
 static void put_firm_rec(int recNo, int x, int y, int refreshFlag);
 static int  town_filter(int recNo=0);
 static int  firm_filter(int recNo=0);
+static void arrange_town();
+static void arrange_firm();
+static Ambition::Report::Value town_value(int townRecno, int column);
+static Ambition::Report::Value firm_value(int firmId, int column);
 static void	disp_total();
 static void calc_firm_total();
 
@@ -79,11 +90,16 @@ void Info::disp_town(int refreshFlag)
 
 	vga_back.d3_panel_up(TOWN_BROWSE_X1, TOWN_BROWSE_Y1, TOWN_BROWSE_X2, TOWN_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Village") );
-	font_san.put( x+report_col(150), y, _("Villagers") );
-	font_san.put( x+report_col(225), y, _("Peasants") );
-	font_san.put( x+report_col(295), y, _("Loyalty") );
-	font_san.put( x+report_col(355), y, _("Races") );
+	arrange_town();
+
+	if( !Ambition::Draw::villagesReportTownHeadings(y) )
+	{
+		font_san.put( x	 , y, _("Village") );
+		font_san.put( x+report_col(150), y, _("Villagers") );
+		font_san.put( x+report_col(225), y, _("Peasants") );
+		font_san.put( x+report_col(295), y, _("Loyalty") );
+		font_san.put( x+report_col(355), y, _("Races") );
+	}
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -107,15 +123,17 @@ void Info::disp_town(int refreshFlag)
 
 	vga_back.d3_panel_up(FIRM_BROWSE_X1, FIRM_BROWSE_Y1, FIRM_BROWSE_X2, FIRM_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Structure") );
-	font_san.put( x+report_col(140), y, _("Unit Cost") );
+	arrange_firm();
+
+	Ambition::Report::printHeading( ReportType::VillagesFirms, FIRM_COLUMN_NAME, Order::Ascending, x, y, x+report_col(140), _("Structure") );
+	Ambition::Report::printHeading( ReportType::VillagesFirms, FIRM_COLUMN_COST, Order::Descending, x+report_col(140), y, x+report_col(217), _("Unit Cost") );
 #if(defined(FRENCH))
 	font_san.put( x+237, y, "No. of Structures" );
 #else
-	font_san.put( x+report_col(217), y, _("No. of Structures") );
+	Ambition::Report::printHeading( ReportType::VillagesFirms, FIRM_COLUMN_COUNT, Order::Descending, x+report_col(217), y, x+report_col(340), _("No. of Structures") );
 #endif
-	font_san.put( x+report_col(340), y, _("Yearly Expense") );
-	font_san.put( x+report_col(450), y, _("Yearly Income") );
+	Ambition::Report::printHeading( ReportType::VillagesFirms, FIRM_COLUMN_EXPENSE, Order::Descending, x+report_col(340), y, x+report_col(450), _("Yearly Expense") );
+	Ambition::Report::printHeading( ReportType::VillagesFirms, FIRM_COLUMN_INCOME, Order::Descending, x+report_col(450), y, FIRM_BROWSE_X2-4, _("Yearly Income") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -141,6 +159,12 @@ void Info::disp_town(int refreshFlag)
 //
 void Info::detect_town()
 {
+	arrange_town();
+	arrange_firm();
+
+	if( Ambition::Report::detectHeadings(ReportType::VillagesTowns) || Ambition::Report::detectHeadings(ReportType::VillagesFirms) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::VillagesTowns, browse_town, browse_town_recno);
 
    //------- detect the town browser -------//
@@ -151,7 +175,7 @@ void Info::detect_town()
 
 		if( browse_town.double_click )
 		{
-			Town* townPtr = town_array[ town_filter(browse_town_recno) ];
+			Town* townPtr = town_array[ Ambition::Report::recordInRow(ReportType::VillagesTowns, browse_town_recno, town_filter) ];
 
 			world.go_loc(townPtr->center_x, townPtr->center_y, 1);
 		}
@@ -347,7 +371,7 @@ static int town_filter(int recNo)
 //
 static void put_town_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int   townRecno = town_filter(recNo);
+	int   townRecno = Ambition::Report::recordInRow(ReportType::VillagesTowns, recNo, town_filter);
 	Town* townPtr   = town_array[townRecno];
 
 	//---------- display info ----------//
@@ -355,13 +379,12 @@ static void put_town_rec(int recNo, int x, int y, int refreshFlag)
 	x+=3;
 	y+=3;
 
+	if( Ambition::Draw::villagesReportTown(townPtr, y) )
+		return;
+
 	font_san.put( x    , y, townPtr->town_name() );
-
-	if (!Ambition::Draw::villagesReportTownPopulations(y, townPtr->population, townPtr->jobless_population)) {
-		font_san.put( x+report_col(150)+25, y, townPtr->population );
-		font_san.put( x+report_col(225)+16, y, townPtr->jobless_population );
-	}
-
+	font_san.put( x+report_col(150)+25, y, townPtr->population );
+	font_san.put( x+report_col(225)+16, y, townPtr->jobless_population );
 	font_san.put( x+report_col(295)+14, y, townPtr->average_loyalty() );
 
 	//------- display race icons -------//
@@ -433,7 +456,7 @@ static int firm_filter(int recNo)
 //
 static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int   	 firmId = firm_filter(recNo);
+	int   	 firmId = Ambition::Report::recordInRow(ReportType::VillagesFirms, recNo, firm_filter);
 	FirmInfo* firmInfo = firm_res[firmId];
 
 	x+=3;
@@ -449,3 +472,84 @@ static void put_firm_rec(int recNo, int x, int y, int refreshFlag)
 }
 //----------- End of static function put_firm_rec -----------//
 
+
+//-------- Begin of static function arrange_town --------//
+//
+static void arrange_town()
+{
+	Ambition::Report::arrange( ReportType::VillagesTowns, browse_town, info.browse_town_recno, town_filter(), town_filter, town_value );
+}
+//----------- End of static function arrange_town -----------//
+
+
+//-------- Begin of static function arrange_firm --------//
+//
+static void arrange_firm()
+{
+	Ambition::Report::arrange( ReportType::VillagesFirms, browse_firm, info.browse_firm_recno, firm_filter(), firm_filter, firm_value );
+}
+//----------- End of static function arrange_firm -----------//
+
+
+//-------- Begin of static function town_value --------//
+//
+// Return what the town list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value town_value(int townRecno, int column)
+{
+	namespace Column = Ambition::Report::TownColumn;
+
+	Town* townPtr = town_array[townRecno];
+
+	switch( column )
+	{
+		case Column::Villagers:
+			return townPtr->population;
+
+		case Column::Peasants:
+			return townPtr->jobless_population;
+
+		case Column::Loyalty:		// the target decides between equal ones
+			return townPtr->average_loyalty() + townPtr->average_target_loyalty() / 1000.0;
+
+		case Column::Goods:
+			return townPtr->quality_of_life;
+
+		case Column::Races:			// the towns of the same race together
+			return _(race_res[ townPtr->majority_race() ]->name);
+
+		default:
+			return townPtr->town_name();
+	}
+}
+//----------- End of static function town_value -----------//
+
+
+//-------- Begin of static function firm_value --------//
+//
+// Return what the building list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value firm_value(int firmId, int column)
+{
+	FirmInfo* firmInfo = firm_res[firmId];
+	int firmCount = firmInfo->nation_firm_count_array[info.viewing_nation_recno-1];
+
+	switch( column )
+	{
+		case FIRM_COLUMN_COST:
+			return firmInfo->year_cost;
+
+		case FIRM_COLUMN_COUNT:
+			return firmCount;
+
+		case FIRM_COLUMN_EXPENSE:
+			return firmInfo->year_cost * firmCount;
+
+		case FIRM_COLUMN_INCOME:
+			return firm_income_array[firmId-1];
+
+		default:
+			return _(firmInfo->name);
+	}
+}
+//----------- End of static function firm_value -----------//

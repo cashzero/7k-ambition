@@ -28,6 +28,8 @@ speaking, considered to be the player's experience.
 - Added an Auto Route button that sets the best trade route for a Caravan.
 - Added buttons to the Military report that reward Generals for what they have
   earned.
+- Added goods supplied, loyalty targets, and full Towns to the Villages report.
+- Added sorting of the lists in reports by clicking a column heading.
 
 ### Changed
 

@@ -13,6 +13,7 @@ lib7kaa_ambition_interface_a_SOURCES = \
   menu.cc \
   polity.cc \
   population.cc \
+  report.cc \
   score.cc \
   serialisation.cc \
   spy.cc \

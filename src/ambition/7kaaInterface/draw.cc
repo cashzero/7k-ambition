@@ -1422,20 +1422,26 @@ bool printSaveFilename(
   return true;
 }
 
-bool villagesReportTownPopulations(
-  const int top,
-  const int villagers,
-  const int peasants
+bool villagesReportTown(
+  Town* _7kaaTown,
+  const int top
 ) {
   if (!Ambition::config.enhancementsAvailable()) {
     return false;
   }
 
-  Ambition::printVillagesReportTownPopulations(
-    top,
-    villagers,
-    peasants
-  );
+  Ambition::printVillagesReportTown(_7kaaTown, top);
+  return true;
+}
+
+bool villagesReportTownHeadings(
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  Ambition::printVillagesReportTownHeadings(top);
   return true;
 }
 

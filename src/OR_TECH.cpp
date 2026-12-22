@@ -22,6 +22,7 @@
 //Description : Technology Report
 
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include <vga_util.h>
 #include <OFONT.h>
@@ -56,6 +57,13 @@
 
 static VBrowseIF browse_tech, browse_god;
 
+// The columns of the lists, by which they can be sorted
+enum { TECH_COLUMN_NAME=1, TECH_COLUMN_PRESENT, TECH_COLUMN_RESEARCHING, TECH_COLUMN_PROGRESS, TECH_COLUMN_TOWERS };
+enum { GOD_COLUMN_NAME=1, GOD_COLUMN_HIT_POINTS };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static int  tech_filter(int recNo=0);
@@ -65,6 +73,11 @@ static void put_god_rec(int recNo, int x, int y, int refreshFlag);
 static void disp_owned_scroll();
 static void disp_scroll(int x, int y, int raceId);
 static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void arrange_tech();
+static void arrange_god();
+static Ambition::Report::Value tech_value(int techId, int column);
+static Ambition::Report::Value god_value(int unitRecno, int column);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -74,6 +87,9 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 //
 void Info::disp_tech(int refreshFlag)
 {
+	arrange_tech();
+	arrange_god();
+
 	//-------- display the technology browser ---------//
 
 	int x=TECH_BROWSE_X1+9;
@@ -81,7 +97,7 @@ void Info::disp_tech(int refreshFlag)
 
 	vga_back.d3_panel_up(TECH_BROWSE_X1, TECH_BROWSE_Y1, TECH_BROWSE_X2, TECH_BROWSE_Y1+32 );
 
-	put_heading( J_L, x, y, x+report_col(160), y+29, _("Technology") );
+	put_sort_heading( TECH_COLUMN_NAME, Order::Ascending, J_L, x, y, x+report_col(160), y+29, _("Technology") );
 
 #if(defined(SPANISH))
 	font_san.put( x+160, y   , "Version" );
@@ -108,10 +124,10 @@ void Info::disp_tech(int refreshFlag)
 	font_san.put( x+462, y+13, "Savoir" );
 #else
 	// German and US
-	put_heading( J_L, x+report_col(160), y, x+report_col(230), y+29, _("Present Version") );
-	put_heading( J_L, x+report_col(230), y, x+report_col(320), y+29, _("Researching Version") );
-	put_heading( J_L, x+report_col(320), y, x+report_col(460), y+29, _("Research Progress") );
-	put_heading( J_L, x+report_col(460), y, TECH_BROWSE_X2-20, y+29, _("Tower of Science") );
+	put_sort_heading( TECH_COLUMN_PRESENT, Order::Descending, J_L, x+report_col(160), y, x+report_col(230), y+29, _("Present Version") );
+	put_sort_heading( TECH_COLUMN_RESEARCHING, Order::Descending, J_L, x+report_col(230), y, x+report_col(320), y+29, _("Researching Version") );
+	put_sort_heading( TECH_COLUMN_PROGRESS, Order::Descending, J_L, x+report_col(320), y, x+report_col(460), y+29, _("Research Progress") );
+	put_sort_heading( TECH_COLUMN_TOWERS, Order::Descending, J_L, x+report_col(460), y, TECH_BROWSE_X2-20, y+29, _("Tower of Science") );
 #endif
 
 	if( refreshFlag == INFO_REPAINT )
@@ -138,8 +154,8 @@ void Info::disp_tech(int refreshFlag)
 
 	vga_back.d3_panel_up(GOD_BROWSE_X1, GOD_BROWSE_Y1, GOD_BROWSE_X2, GOD_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Greater Being") );
-	font_san.put( x+report_col(300), y, _("Hit Points") );
+	Ambition::Report::printHeading( ReportType::TechnologyGods, GOD_COLUMN_NAME, Order::Ascending, x, y, x+report_col(300), _("Greater Being") );
+	Ambition::Report::printHeading( ReportType::TechnologyGods, GOD_COLUMN_HIT_POINTS, Order::Ascending, x+report_col(300), y, GOD_BROWSE_X2-4, _("Hit Points") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -161,6 +177,12 @@ void Info::disp_tech(int refreshFlag)
 //
 void Info::detect_tech()
 {
+	arrange_tech();
+	arrange_god();
+
+	if( Ambition::Report::detectHeadings(ReportType::TechnologyTechnologies) || Ambition::Report::detectHeadings(ReportType::TechnologyGods) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::TechnologyTechnologies, browse_tech, browse_tech_recno);
 
 	if( browse_tech.detect() )
@@ -174,7 +196,7 @@ void Info::detect_tech()
 
 		if( browse_god.double_click )
 		{
-			Unit* unitPtr = unit_array[ god_filter(browse_god.recno()) ];
+			Unit* unitPtr = unit_array[ Ambition::Report::recordInRow(ReportType::TechnologyGods, browse_god.recno(), god_filter) ];
 
 			world.go_loc( unitPtr->next_x_loc(), unitPtr->next_y_loc(), 1 );
 		}
@@ -262,7 +284,7 @@ static int god_filter(int recNo)
 //
 static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int   	 techId   = tech_filter(recNo);
+	int   	 techId   = Ambition::Report::recordInRow(ReportType::TechnologyTechnologies, recNo, tech_filter);
 	TechInfo* techInfo = tech_res[techId];
 
 	//---------- display bitmap ----------//
@@ -309,7 +331,7 @@ static void put_tech_rec(int recNo, int x, int y, int refreshFlag)
 //
 static void put_god_rec(int recNo, int x, int y, int refreshFlag)
 {
-	UnitGod* unitGod = (UnitGod*) unit_array[ god_filter(recNo) ];
+	UnitGod* unitGod = (UnitGod*) unit_array[ Ambition::Report::recordInRow(ReportType::TechnologyGods, recNo, god_filter) ];
 
 	err_when( unit_res[unitGod->unit_id]->unit_class != UNIT_CLASS_GOD );
 
@@ -408,3 +430,81 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,-1,1,1,justify);
 }
 //----------- End of static function put_heading -----------//
+
+
+//-------- Begin of static function put_sort_heading --------//
+//
+// Display a heading, which sorts the list by its column when it is clicked.
+//
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr)
+{
+	put_heading(justify, x1, y1, x2, y2, textPtr);
+	Ambition::Report::makeHeadingSort(ReportType::TechnologyTechnologies, column, firstOrder, justify, x1, y1, x2, y2, textPtr);
+}
+//----------- End of static function put_sort_heading -----------//
+
+
+//-------- Begin of static function arrange_tech --------//
+//
+static void arrange_tech()
+{
+	Ambition::Report::arrange( ReportType::TechnologyTechnologies, browse_tech, info.browse_tech_recno, tech_filter(), tech_filter, tech_value );
+}
+//----------- End of static function arrange_tech -----------//
+
+
+//-------- Begin of static function arrange_god --------//
+//
+static void arrange_god()
+{
+	Ambition::Report::arrange( ReportType::TechnologyGods, browse_god, info.browse_god_recno, god_filter(), god_filter, god_value );
+}
+//----------- End of static function arrange_god -----------//
+
+
+//-------- Begin of static function tech_value --------//
+//
+// Return what the technology list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value tech_value(int techId, int column)
+{
+	TechInfo* techInfo = tech_res[techId];
+	int nationRecno    = info.viewing_nation_recno;
+	int isResearching  = techInfo->is_nation_researching(nationRecno);		// the no. of towers researching it
+
+	switch( column )
+	{
+		case TECH_COLUMN_PRESENT:
+			return techInfo->get_nation_tech_level(nationRecno);
+
+		case TECH_COLUMN_RESEARCHING:
+			return isResearching ? techInfo->get_nation_tech_level(nationRecno)+1 : 0;
+
+		case TECH_COLUMN_PROGRESS:		// those not being researched have no progress at all
+			return isResearching ? (double) techInfo->get_progress(nationRecno) : -1.0;
+
+		case TECH_COLUMN_TOWERS:
+			return isResearching;
+
+		default:
+			return techInfo->tech_des();
+	}
+}
+//----------- End of static function tech_value -----------//
+
+
+//-------- Begin of static function god_value --------//
+//
+// Return what the list of greater beings is sorted by when it is sorted by the
+// column.
+//
+static Ambition::Report::Value god_value(int unitRecno, int column)
+{
+	Unit* unitPtr = unit_array[unitRecno];
+
+	if( column == GOD_COLUMN_HIT_POINTS )
+		return unitPtr->hit_points;
+
+	return _(unit_res[unitPtr->unit_id]->name);
+}
+//----------- End of static function god_value -----------//

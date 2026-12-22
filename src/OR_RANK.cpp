@@ -22,6 +22,7 @@
 //Description : Ranking report
 
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 #include "ambition/7kaaInterface/score.hh"
 
 #include <ODATE.h>
@@ -62,6 +63,13 @@
 static VBrowseIF 	browse_nation;
 static int		 	nation_rank_data_array[MAX_RANK_TYPE][MAX_NATION];
 
+// The columns of the kingdom list, by which it can be sorted. The ones after
+// the name are the ranking types.
+enum { RANK_COLUMN_NAME=1, RANK_COLUMN_FIRST_TYPE };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void  put_nation_rec(int recNo, int x, int y, int refreshFlag);
@@ -70,6 +78,10 @@ static void  disp_score();
 static void	 disp_goal();
 static void	 disp_play_time(int y1);
 static void put_heading(char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr);
+static void arrange_nation();
+static int  nation_in_row(int recNo);
+static Ambition::Report::Value nation_value(int nationRecno, int column);
 
 #define J_L Font::LEFT_JUSTIFY
 #define J_C Font::CENTER_JUSTIFY
@@ -80,18 +92,19 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 void Info::disp_rank(int refreshFlag)
 {
 	set_rank_data(1);		// 1-only set those nations that have contact with us
+	arrange_nation();
 
 	int x=NATION_BROWSE_X1+9;
 	int y=NATION_BROWSE_Y1+3;
 
 	vga_back.d3_panel_up(NATION_BROWSE_X1, NATION_BROWSE_Y1, NATION_BROWSE_X2, NATION_BROWSE_Y1+32 );
 
-	put_heading( J_L, x    , y, x+report_col(180), y+29, _("Kingdom") );
-	put_heading( J_C, x+report_col(180), y, x+report_col(264), y+29, _("Population") );
-	put_heading( J_L, x+report_col(264), y, x+report_col(332), y+29, _("Military") );
-	put_heading( J_L, x+report_col(332), y, x+report_col(406), y+29, _("Economy") );
-	put_heading( J_L, x+report_col(406), y, x+report_col(484), y+29, _("Reputation") );
-	put_heading( J_L, x+report_col(484), y, NATION_BROWSE_X2-20, y+29, _("Fryhtan Battling") );
+	put_sort_heading( RANK_COLUMN_NAME, Order::Ascending, J_L, x    , y, x+report_col(180), y+29, _("Kingdom") );
+	put_sort_heading( RANK_COLUMN_FIRST_TYPE, Order::Descending, J_C, x+report_col(180), y, x+report_col(264), y+29, _("Population") );
+	put_sort_heading( RANK_COLUMN_FIRST_TYPE+1, Order::Descending, J_L, x+report_col(264), y, x+report_col(332), y+29, _("Military") );
+	put_sort_heading( RANK_COLUMN_FIRST_TYPE+2, Order::Descending, J_L, x+report_col(332), y, x+report_col(406), y+29, _("Economy") );
+	put_sort_heading( RANK_COLUMN_FIRST_TYPE+3, Order::Descending, J_L, x+report_col(406), y, x+report_col(484), y+29, _("Reputation") );
+	put_sort_heading( RANK_COLUMN_FIRST_TYPE+4, Order::Descending, J_L, x+report_col(484), y, NATION_BROWSE_X2-20, y+29, _("Fryhtan Battling") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -147,7 +160,7 @@ static void disp_score()
 	//------ display individual scores ---------//
 
 	int rankScore, totalScore=0;
-	int viewNationRecno = nation_filter(browse_nation.recno());
+	int viewNationRecno = nation_in_row(browse_nation.recno());
 
 	for( int i=0 ; i<MAX_RANK_TYPE ; i++, y+=16 )
 	{
@@ -353,8 +366,13 @@ static void disp_play_time(int y1)
 //
 void Info::detect_rank()
 {
+	arrange_nation();
+
+	if( Ambition::Report::detectHeadings(ReportType::Ranking) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::Ranking, browse_nation, browse_nation_recno);
-	Ambition::Score::detectComparisonButton(nation_filter(browse_nation.recno()));
+	Ambition::Score::detectComparisonButton(nation_in_row(browse_nation.recno()));
 
 	//------- detect nation browser ------//
 
@@ -412,7 +430,7 @@ static int nation_filter(int recNo)
 //
 static void put_nation_rec(int recNo, int x, int y, int refreshFlag)
 {
-	int	  nationRecno = nation_filter(recNo);
+	int	  nationRecno = nation_in_row(recNo);
 	Nation* nationPtr   = nation_array[nationRecno];
 
 	x+=3;
@@ -586,3 +604,49 @@ static void put_heading(char justify, int x1, int y1, int x2, int y2, const char
 		font_san.put_paragraph(x1,y1+7,x2,y2,textPtr,-1,1,1,justify);
 }
 //----------- End of static function put_heading -----------//
+
+
+//-------- Begin of static function put_sort_heading --------//
+//
+// Display a heading, which sorts the list by its column when it is clicked.
+//
+static void put_sort_heading(int column, Order firstOrder, char justify, int x1, int y1, int x2, int y2, const char *textPtr)
+{
+	put_heading(justify, x1, y1, x2, y2, textPtr);
+	Ambition::Report::makeHeadingSort(ReportType::Ranking, column, firstOrder, justify, x1, y1, x2, y2, textPtr);
+}
+//----------- End of static function put_sort_heading -----------//
+
+
+//-------- Begin of static function arrange_nation --------//
+//
+static void arrange_nation()
+{
+	Ambition::Report::arrange( ReportType::Ranking, browse_nation, info.browse_nation_recno, nation_filter(), nation_filter, nation_value );
+}
+//----------- End of static function arrange_nation -----------//
+
+
+//-------- Begin of static function nation_in_row --------//
+//
+// Return the nation in the given row of the list.
+//
+static int nation_in_row(int recNo)
+{
+	return Ambition::Report::recordInRow(ReportType::Ranking, recNo, nation_filter);
+}
+//----------- End of static function nation_in_row -----------//
+
+
+//-------- Begin of static function nation_value --------//
+//
+// Return what the kingdom list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value nation_value(int nationRecno, int column)
+{
+	if( column >= RANK_COLUMN_FIRST_TYPE )
+		return nation_rank_data_array[column-RANK_COLUMN_FIRST_TYPE][nationRecno-1];
+
+	return nation_array[nationRecno]->nation_name();
+}
+//----------- End of static function nation_value -----------//

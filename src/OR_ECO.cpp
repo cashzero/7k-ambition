@@ -22,6 +22,7 @@
 //Description : Economy information screen
 
 #include "ambition/7kaaInterface/input.hh"
+#include "ambition/7kaaInterface/report.hh"
 
 #include <OSYS.h>
 #include <OFONT.h>
@@ -49,10 +50,24 @@
 
 static VBrowseIF browse_income, browse_expense;
 
+// The columns of both lists, by which they can be sorted
+enum { ECONOMY_COLUMN_ITEM=1, ECONOMY_COLUMN_AMOUNT };
+
+using Ambition::Input::ReportType;
+using Ambition::Report::Order;
+
 //----------- Define static functions ----------//
 
 static void put_income_rec(int recNo, int x, int y, int refreshFlag);
 static void put_expense_rec(int recNo, int x, int y, int refreshFlag);
+static int  income_filter(int recNo=0);
+static int  expense_filter(int recNo=0);
+static const char* income_des(int incomeType);
+static const char* expense_des(int expenseType);
+static void arrange_income();
+static void arrange_expense();
+static Ambition::Report::Value income_value(int incomeType, int column);
+static Ambition::Report::Value expense_value(int expenseType, int column);
 
 static void disp_total();
 
@@ -60,6 +75,9 @@ static void disp_total();
 //
 void Info::disp_economy(int refreshFlag)
 {
+	arrange_income();
+	arrange_expense();
+
 	//------- display the income report -------//
 
 	int x=INCOME_BROWSE_X1+9;
@@ -67,18 +85,10 @@ void Info::disp_economy(int refreshFlag)
 
 	vga_back.d3_panel_up(INCOME_BROWSE_X1, INCOME_BROWSE_Y1, INCOME_BROWSE_X2, INCOME_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Income Item") );
-	font_san.put( x+AMOUNT_COLUMN, y, _("Yearly Income") );
+	Ambition::Report::printHeading( ReportType::EconomyIncomes, ECONOMY_COLUMN_ITEM, Order::Ascending, x, y, x+AMOUNT_COLUMN, _("Income Item") );
+	Ambition::Report::printHeading( ReportType::EconomyIncomes, ECONOMY_COLUMN_AMOUNT, Order::Descending, x+AMOUNT_COLUMN, y, INCOME_BROWSE_X2-4, _("Yearly Income") );
 
-	int incomeCount;		// only display the cheat income if it amount is > 0
-
-	if( nation_array[info.viewing_nation_recno]->income_365days(INCOME_CHEAT) > 0 &&
-		 (sys.testing_session || info.viewing_nation_recno == nation_array.player_recno) )		// only display cheat amount in debug mode or cheat amount of the player's kingdom, do not display cheat amount on AI kingdoms
-	{
-		incomeCount = INCOME_TYPE_COUNT;
-	}
-	else
-		incomeCount = INCOME_TYPE_COUNT-1;
+	int incomeCount = income_filter();
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -100,8 +110,8 @@ void Info::disp_economy(int refreshFlag)
 
 	vga_back.d3_panel_up(EXPENSE_BROWSE_X1, EXPENSE_BROWSE_Y1, EXPENSE_BROWSE_X2, EXPENSE_BROWSE_Y1+20 );
 
-	font_san.put( x	 , y, _("Expense Item") );
-	font_san.put( x+AMOUNT_COLUMN, y, _("Yearly Expense") );
+	Ambition::Report::printHeading( ReportType::EconomyExpenses, ECONOMY_COLUMN_ITEM, Order::Ascending, x, y, x+AMOUNT_COLUMN, _("Expense Item") );
+	Ambition::Report::printHeading( ReportType::EconomyExpenses, ECONOMY_COLUMN_AMOUNT, Order::Descending, x+AMOUNT_COLUMN, y, EXPENSE_BROWSE_X2-4, _("Yearly Expense") );
 
 	if( refreshFlag == INFO_REPAINT )
 	{
@@ -127,6 +137,12 @@ void Info::disp_economy(int refreshFlag)
 //
 void Info::detect_economy()
 {
+	arrange_income();
+	arrange_expense();
+
+	if( Ambition::Report::detectHeadings(ReportType::EconomyIncomes) || Ambition::Report::detectHeadings(ReportType::EconomyExpenses) )
+		return;
+
 	Ambition::Input::detectReportScroll(Ambition::Input::ReportType::EconomyIncomes, browse_income, browse_income_recno);
 
 	if( browse_income.detect() )
@@ -194,6 +210,60 @@ static void disp_total()
 //
 static void put_income_rec(int recNo, int x, int y, int refreshFlag)
 {
+	int incomeType = Ambition::Report::recordInRow(ReportType::EconomyIncomes, recNo, income_filter);
+
+	x+=3;
+	y+=3;
+
+	Nation* nationPtr = nation_array[info.viewing_nation_recno];
+
+	font_san.put( x    , y, income_des(incomeType) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->income_365days(incomeType-1), 2 ) );
+}
+//----------- End of static function put_income_rec -----------//
+
+
+//-------- Begin of static function put_expense_rec --------//
+//
+static void put_expense_rec(int recNo, int x, int y, int refreshFlag)
+{
+	int expenseType = Ambition::Report::recordInRow(ReportType::EconomyExpenses, recNo, expense_filter);
+
+	x+=3;
+	y+=3;
+
+	Nation* nationPtr = nation_array[info.viewing_nation_recno];
+
+	font_san.put( x    , y, expense_des(expenseType) );
+	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->expense_365days(expenseType-1), 2 ) );
+}
+//----------- End of static function put_expense_rec -----------//
+
+
+//-------- Begin of static function income_filter --------//
+//
+// Return the no. of income types to display, or when <int> recNo is given, the
+// income type of that record. The types are counted from 1.
+//
+static int income_filter(int recNo)
+{
+	int incomeCount = INCOME_TYPE_COUNT-1;		// only display the cheat income if it amount is > 0
+
+	if( nation_array[info.viewing_nation_recno]->income_365days(INCOME_CHEAT) > 0 &&
+		 (sys.testing_session || info.viewing_nation_recno == nation_array.player_recno) )		// only display cheat amount in debug mode or cheat amount of the player's kingdom, do not display cheat amount on AI kingdoms
+	{
+		incomeCount = INCOME_TYPE_COUNT;
+	}
+
+	return recNo ? recNo : incomeCount;
+}
+//----------- End of static function income_filter -----------//
+
+
+//-------- Begin of static function income_des --------//
+//
+static const char* income_des(int incomeType)
+{
 	//----- define income descriptions ------//
 
 	static const char* income_des_array[INCOME_TYPE_COUNT] =
@@ -208,22 +278,49 @@ static void put_income_rec(int recNo, int x, int y, int refreshFlag)
 		N_("Cheating"),
 	};
 
-	//---------------------------------//
-
-	x+=3;
-	y+=3;
-
-	Nation* nationPtr = nation_array[info.viewing_nation_recno];
-
-	font_san.put( x    , y, _(income_des_array[recNo-1]) );
-	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->income_365days(recNo-1), 2 ) );
+	return _(income_des_array[incomeType-1]);
 }
-//----------- End of static function put_income_rec -----------//
+//----------- End of static function income_des -----------//
 
 
-//-------- Begin of static function put_expense_rec --------//
+//-------- Begin of static function arrange_income --------//
 //
-static void put_expense_rec(int recNo, int x, int y, int refreshFlag)
+static void arrange_income()
+{
+	Ambition::Report::arrange( ReportType::EconomyIncomes, browse_income, info.browse_income_recno, income_filter(), income_filter, income_value );
+}
+//----------- End of static function arrange_income -----------//
+
+
+//-------- Begin of static function income_value --------//
+//
+// Return what the income list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value income_value(int incomeType, int column)
+{
+	if( column == ECONOMY_COLUMN_AMOUNT )
+		return (int) nation_array[info.viewing_nation_recno]->income_365days(incomeType-1);
+
+	return income_des(incomeType);
+}
+//----------- End of static function income_value -----------//
+
+
+//-------- Begin of static function expense_filter --------//
+//
+// Return the no. of expense types to display, or when <int> recNo is given, the
+// expense type of that record. The types are counted from 1.
+//
+static int expense_filter(int recNo)
+{
+	return recNo ? recNo : EXPENSE_TYPE_COUNT;
+}
+//----------- End of static function expense_filter -----------//
+
+
+//-------- Begin of static function expense_des --------//
+//
+static const char* expense_des(int expenseType)
 {
 	//----- define expense descriptions -------//
 
@@ -247,16 +344,29 @@ static void put_expense_rec(int recNo, int x, int y, int refreshFlag)
 		N_("Bribes"),
 	};
 
-	//---------------------------------//
-
-	x+=3;
-	y+=3;
-
-	Nation* nationPtr = nation_array[info.viewing_nation_recno];
-
-	font_san.put( x    , y, _(expense_des_array[recNo-1]) );
-	font_san.put( x+AMOUNT_COLUMN+20, y, misc.format( (int) nationPtr->expense_365days(recNo-1), 2 ) );
+	return _(expense_des_array[expenseType-1]);
 }
-//----------- End of static function put_expense_rec -----------//
+//----------- End of static function expense_des -----------//
 
 
+//-------- Begin of static function arrange_expense --------//
+//
+static void arrange_expense()
+{
+	Ambition::Report::arrange( ReportType::EconomyExpenses, browse_expense, info.browse_expense_recno, expense_filter(), expense_filter, expense_value );
+}
+//----------- End of static function arrange_expense -----------//
+
+
+//-------- Begin of static function expense_value --------//
+//
+// Return what the expense list is sorted by when it is sorted by the column.
+//
+static Ambition::Report::Value expense_value(int expenseType, int column)
+{
+	if( column == ECONOMY_COLUMN_AMOUNT )
+		return (int) nation_array[info.viewing_nation_recno]->expense_365days(expenseType-1);
+
+	return expense_des(expenseType);
+}
+//----------- End of static function expense_value -----------//
