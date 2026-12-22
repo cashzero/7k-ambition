@@ -21,7 +21,7 @@
  * @file
  *
  * Header file for Ambition::Trade: the list of Caravans or ships in the Trade
- * report.
+ * report in 1080p.
  */
 
 #pragma once

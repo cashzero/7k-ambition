@@ -30,7 +30,8 @@ speaking, considered to be the player's experience.
   earned.
 - Added goods supplied, loyalty targets, and full Towns to the Villages report.
 - Added sorting of the lists in reports by clicking a column heading.
-- Added the names of stops, and marks on empty Caravans, to the Trade report.
+- Added the names of stops, and marks on empty Caravans, to the Trade report in
+  1080p.
 
 ### Changed
 

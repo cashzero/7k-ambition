@@ -1730,10 +1730,17 @@ void tradeReportcaravanCloneButton(
   Ambition::Trade::drawReportCaravanCloneButton(caravanBrowser);
 }
 
+/** In 800x600 there is no room for them, so the list stays as in Classic. */
+static bool tradeReportHasStopNames(
+) {
+  return Ambition::config.enhancementsAvailable()
+    && VideoLayout::fullHDEnabled();
+}
+
 void tradeReportEmptyCaravanTotal(
   const int top
 ) {
-  if (!Ambition::config.enhancementsAvailable()) {
+  if (!tradeReportHasStopNames()) {
     return;
   }
 
@@ -1744,7 +1751,7 @@ bool tradeReportTraderHeadings(
   const bool ofShips,
   const int top
 ) {
-  if (!Ambition::config.enhancementsAvailable()) {
+  if (!tradeReportHasStopNames()) {
     return false;
   }
 
@@ -1757,22 +1764,12 @@ bool tradeReportTrader(
   const bool idle,
   const int top
 ) {
-  if (!Ambition::config.enhancementsAvailable()) {
+  if (!tradeReportHasStopNames()) {
     return false;
   }
 
   Ambition::Trade::printReportRow(_7kaaTrader, idle, top);
   return true;
-}
-
-int tradeReportTraderRowHeight(
-  const int _7kaaHeight
-) {
-  if (!Ambition::config.enhancementsAvailable()) {
-    return _7kaaHeight;
-  }
-
-  return Ambition::UserInterface::Report::Trade::Traders::rowHeight();
 }
 
 void trainingSkillIcon(

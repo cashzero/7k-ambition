@@ -13271,8 +13271,8 @@ msgid "Added sorting of the lists in reports by clicking a column heading."
 msgstr "點擊報告的欄位標題，即可依該欄排序。"
 
 #: src/ambition/version_details.cc
-msgid "Added the names of stops, and marks on empty Caravans, to the Trade report."
-msgstr "貿易報告新增停靠站名稱，並標示空跑的商隊。"
+msgid "Added the names of stops, and marks on empty Caravans, to the Trade report in 1080p."
+msgstr "1080p 的貿易報告新增停靠站名稱，並標示空跑的商隊。"
 
 #: src/ambition/version_details.cc
 msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."

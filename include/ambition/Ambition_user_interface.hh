@@ -455,16 +455,8 @@ namespace Trade {
 
 namespace Traders {
 
-// The list of Caravans or ships (OR_TRADE.cpp).  In 800x600 there is no room for
-// the names of the stops beside the goods, so each row has two lines.
-constexpr auto LINE_HEIGHT = 14;
-
-inline bool rowsHaveTwoLines() {
-  return !VideoLayout::fullHDEnabled();
-}
-inline int rowHeight() {
-  return rowsHaveTwoLines() ? LINE_HEIGHT + 16 : 16;
-}
+// The list of Caravans or ships (OR_TRADE.cpp) in 1080p.  In 800x600 there is no
+// room for the names of the stops, so it keeps the classic columns.
 
 // Where the columns start.  The last one is where the rows end.
 inline int nameLeft() {

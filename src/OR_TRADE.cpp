@@ -166,35 +166,32 @@ void Info::disp_trade(int refreshFlag)
 
 	if( !Ambition::Draw::tradeReportTraderHeadings(mode_unit == BROWSE_SHIP, y) )
 	{
-		if( mode_unit == BROWSE_CARAVAN )
-			font_san.put( x	 , y, _("Caravan") );
-		else
-			font_san.put( x  , y, _("Ship") );
+		namespace Column = Ambition::Report::TraderColumn;
+
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::Name, Order::Ascending, x, y, x+report_col(90), mode_unit == BROWSE_CARAVAN ? _("Caravan") : _("Ship") );
 #if(defined(FRENCH))
 		font_san.put( x+75 , y, "Hit Points" );
 #else
-		font_san.put( x+report_col(90) , y, _("Hit Points") );
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::HitPoints, Order::Ascending, x+report_col(90), y, x+STOP_COLUMN(0), _("Hit Points") );
 #endif
-		font_san.put( x+STOP_COLUMN(0), y, _("Stop 1") );
-		font_san.put( x+STOP_COLUMN(1), y, _("Stop 2") );
-		font_san.put( x+STOP_COLUMN(2), y, _("Stop 3") );
-		font_san.put( x+GOODS_COLUMN, y, _("Goods Carried") );
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::Stop1, Order::Ascending, x+STOP_COLUMN(0), y, x+STOP_COLUMN(1), _("Stop 1") );
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::Stop2, Order::Ascending, x+STOP_COLUMN(1), y, x+STOP_COLUMN(2), _("Stop 2") );
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::Stop3, Order::Ascending, x+STOP_COLUMN(2), y, x+GOODS_COLUMN, _("Stop 3") );
+		Ambition::Report::printHeading( ReportType::TradeTraders, Column::Goods, Order::Descending, x+GOODS_COLUMN, y, CARAVAN_BROWSE_X2-4, _("Goods Carried") );
 	}
-
-	const int recHeight = Ambition::Draw::tradeReportTraderRowHeight(16);
 
 	if( refreshFlag == INFO_REPAINT )
 	{
 		if( mode_unit == BROWSE_CARAVAN )
 		{
 			browse_caravan.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, recHeight, report_array.size(), put_caravan_rec, 1 );
+									0, 16, report_array.size(), put_caravan_rec, 1 );
 			browse_caravan.open(browse_caravan_recno);
 		}
 		else
 		{
 			browse_ship.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, recHeight, report_array.size(), put_ship_rec, 1 );
+									0, 16, report_array.size(), put_ship_rec, 1 );
 			browse_ship.open(browse_ship_recno);
 		}
 
@@ -205,7 +202,7 @@ void Info::disp_trade(int refreshFlag)
 		{
 			if( !browse_caravan.init_flag )
 				browse_caravan.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, recHeight, report_array.size(), put_caravan_rec, 1 );
+									0, 16, report_array.size(), put_caravan_rec, 1 );
 			else
 				browse_caravan.paint();
 			browse_caravan.open(browse_caravan_recno, report_array.size());
@@ -214,7 +211,7 @@ void Info::disp_trade(int refreshFlag)
 		{
 			if( !browse_ship.init_flag )
 				browse_ship.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, recHeight, report_array.size(), put_ship_rec, 1 );
+									0, 16, report_array.size(), put_ship_rec, 1 );
 			else
 				browse_ship.paint();
 			browse_ship.open(browse_ship_recno, report_array.size());
@@ -1403,11 +1400,11 @@ static Ambition::Report::Value trader_value(int unitRecno, int column)
 			return totalQty;
 		}
 
-		default:			// those marked first, and then by their number, which the list is in the order of anyway
+		default:			// their number, which the list is in the order of anyway, but in 1080p those marked first
 		{
 			int mark = 0;
 
-			if( unitPtr->unit_id == UNIT_CARAVAN )
+			if( unitPtr->unit_id == UNIT_CARAVAN && VideoLayout::fullHDEnabled() )
 				mark = Ambition::Unit::caravanEmpty((UnitCaravan*) unitPtr) ? 2 : is_caravan_route_idle((UnitCaravan*) unitPtr);
 
 			return unitPtr->name_id - mark * 1000000.0;

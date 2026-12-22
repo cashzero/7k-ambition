@@ -21,13 +21,12 @@
  * @file
  *
  * Implementation file for Ambition::Trade: the list of Caravans or ships in the
- * Trade report.
+ * Trade report in 1080p.
  */
 
 #define _AMBITION_IMPLEMENTATION
 #include "Ambition_trade_report.hh"
 
-#include <algorithm>
 #include <string>
 #include <vector>
 
@@ -95,72 +94,45 @@ bool picksUp(
   return stop->pick_up_array[firstPickUpType + index - 1];
 }
 
-/** @return Where the icons end. */
-int drawPickUpIcons(
+void drawPickUpIcons(
   const ::TradeStop* stop,
   const int left,
   const int top
 ) {
-  auto end = left;
-  const auto draw = [&end, top](
-    char* bitmap,
-    const int width
+  auto iconLeft = left;
+  const auto draw = [&iconLeft, top](
+    char* bitmap
   ) {
-    vga_back.put_bitmap(end, top, bitmap);
-    end += width;
+    vga_back.put_bitmap(iconLeft, top, bitmap);
+    iconLeft += GOODS_ICON_WIDTH;
   };
 
   if (stop->pick_up_type == AUTO_PICK_UP) {
-    draw(image_icon.get_ptr("AUTOPICK"), 2 * GOODS_ICON_WIDTH);
-    return end;
+    draw(image_icon.get_ptr("AUTOPICK"));
+    return;
   }
   if (stop->pick_up_type == NO_PICK_UP) {
-    draw(image_icon.get_ptr("NOPICK"), GOODS_ICON_WIDTH);
-    return end;
+    draw(image_icon.get_ptr("NOPICK"));
+    return;
   }
 
   for (auto i = 0; i < MAX_RAW; i++) {
     if (picksUp(stop, PICK_UP_RAW_FIRST, i)) {
-      draw(raw_res.small_raw_icon(i + 1), GOODS_ICON_WIDTH);
+      draw(raw_res.small_raw_icon(i + 1));
     }
   }
   for (auto i = 0; i < MAX_PRODUCT; i++) {
     if (picksUp(stop, PICK_UP_PRODUCT_FIRST, i)) {
-      draw(raw_res.small_product_icon(i + 1), GOODS_ICON_WIDTH);
+      draw(raw_res.small_product_icon(i + 1));
     }
   }
-  return end;
 }
 
 /**
- * Print a name with the number that tells it from others, cutting off the name
- * and not the number if there is no room for both.
- *
- * @return Where the text ends.
+ * Print the name of a firm, or if that is too long, only its Town and the
+ * number that tells it from the others there.
  */
-int printNumberedName(
-  const std::string& name,
-  const std::string& number,
-  const int left,
-  const int top,
-  const int right
-) {
-  const auto nameEnd = font_san.put(
-    left,
-    top,
-    name.c_str(),
-    0,
-    right - font_san.text_width(number.c_str())
-  );
-  return font_san.put(nameEnd, top, number.c_str());
-}
-
-/**
- * Print the name of a firm, or if that is too long, only its Town and number.
- *
- * @return Whether the whole name has been printed.
- */
-bool printFirmName(
+void printFirmName(
   Firm* _7kaaFirm,
   const int left,
   const int top,
@@ -171,19 +143,20 @@ bool printFirmName(
     || !_7kaaFirm->closest_town_name_id
   ) {
     font_san.put(left, top, name.c_str(), 0, right);
-    return true;
+    return;
   }
 
-  printNumberedName(
-    town_res.get_name(_7kaaFirm->closest_town_name_id),
-    _7kaaFirm->firm_name_instance_id > 1
-      ? format(" %d", _7kaaFirm->firm_name_instance_id)
-      : std::string(),
+  const auto number = _7kaaFirm->firm_name_instance_id > 1
+    ? format(" %d", _7kaaFirm->firm_name_instance_id)
+    : std::string();
+  const auto townEnd = font_san.put(
     left,
     top,
-    right
+    town_res.get_name(_7kaaFirm->closest_town_name_id),
+    0,
+    right - font_san.text_width(number.c_str())
   );
-  return false;
+  font_san.put(townEnd, top, number.c_str());
 }
 
 void printStop(
@@ -199,55 +172,27 @@ void printStop(
   const auto firm = firm_array[stop->firm_recno];
   nation_array[firm->nation_recno]->disp_nation_color(left, top);
 
-  const auto textLeft = left + COLOUR_WIDTH;
-  if (!rowsHaveTwoLines()) {
-    /* The icons are below each other, and all kinds of goods have room. */
-    const auto iconsLeft
-      = right - (MAX_RAW + MAX_PRODUCT) * GOODS_ICON_WIDTH;
-    printFirmName(firm, textLeft, top, iconsLeft - COLUMN_GAP);
-    drawPickUpIcons(stop, iconsLeft, top);
-    return;
-  }
-
-  const auto hasWholeName = printFirmName(firm, textLeft, top, right);
-  const auto lowerTop = top + LINE_HEIGHT;
-  const auto iconsEnd = drawPickUpIcons(stop, textLeft, lowerTop);
-
-  /* Most stops are at Markets, and all those of ships at Harbors. */
-  if (!hasWholeName
-    && (firm->firm_id == FIRM_MINE || firm->firm_id == FIRM_FACTORY)
-  ) {
-    font_san.put(
-      iconsEnd + COLUMN_GAP,
-      lowerTop,
-      _(firm_res[firm->firm_id]->short_name),
-      0,
-      right
-    );
-  }
+  /* The icons of all rows start at the same place, with room for all goods. */
+  const auto iconsLeft = right - (MAX_RAW + MAX_PRODUCT) * GOODS_ICON_WIDTH;
+  printFirmName(firm, left + COLOUR_WIDTH, top, iconsLeft - COLUMN_GAP);
+  drawPickUpIcons(stop, iconsLeft, top);
 }
 
 void printGoods(
   const Trader& trader,
   const int left,
-  const int top,
-  const int right
+  const int top
 ) {
   constexpr auto WIDTH = 36;
   constexpr auto QUANTITY_LEFT = 14;
 
   auto goodsLeft = left;
-  auto goodsTop = top;
-  const auto print = [&](
+  const auto print = [&goodsLeft, top](
     char* bitmap,
     const int quantity
   ) {
-    if (goodsLeft + WIDTH > right) {
-      goodsLeft = left;
-      goodsTop += LINE_HEIGHT;
-    }
-    vga_back.put_bitmap(goodsLeft, goodsTop, bitmap);
-    font_san.put(goodsLeft + QUANTITY_LEFT, goodsTop - 1, quantity);
+    vga_back.put_bitmap(goodsLeft, top, bitmap);
+    font_san.put(goodsLeft + QUANTITY_LEFT, top - 1, quantity);
     goodsLeft += WIDTH;
   };
 
@@ -352,20 +297,9 @@ void printReportRow(
     : traderOf(static_cast<UnitMarine*>(_7kaaTrader));
 
   const auto name = std::string(idle ? "*" : "") + _7kaaTrader->unit_name();
-  const auto numberStart = std::min(name.rfind(' '), name.size());
-  const auto nameEnd = printNumberedName(
-    name.substr(0, numberStart),
-    name.substr(numberStart),
-    nameLeft(),
-    top,
-    hitPointsLeft() - COLUMN_GAP
-  );
+  const auto nameEnd = font_san.put(nameLeft(), top, name.c_str());
   if (caravan && isCaravanEmpty(caravan)) {
-    if (rowsHaveTwoLines()) {
-      drawEmptyLabel(nameLeft(), top + LINE_HEIGHT);
-    } else {
-      drawEmptyLabel(nameEnd + 2 * COLUMN_GAP, top);
-    }
+    drawEmptyLabel(nameEnd + 2 * COLUMN_GAP, top);
   }
 
   font_san.put(
@@ -382,7 +316,7 @@ void printReportRow(
     printStop(trader.stops[i], stopLeft(i), top, stopLeft(i + 1) - COLUMN_GAP);
   }
 
-  printGoods(trader, goodsLeft(), top, rowsRight());
+  printGoods(trader, goodsLeft(), top);
 }
 
 void printReportEmptyCaravanTotal(

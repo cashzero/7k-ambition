@@ -40,7 +40,7 @@ std::vector<VersionUpdates> getVersionDetails(
           _("Added buttons to the Military report that reward Generals for what they have earned."),
           _("Added goods supplied, loyalty targets, and full Towns to the Villages report."),
           _("Added sorting of the lists in reports by clicking a column heading."),
-          _("Added the names of stops, and marks on empty Caravans, to the Trade report."),
+          _("Added the names of stops, and marks on empty Caravans, to the Trade report in 1080p."),
         },
       },
       {

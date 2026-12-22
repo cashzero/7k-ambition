@@ -525,6 +525,7 @@ void tradeReportcaravanCloneButton(
   VBrowseIF& caravanBrowser
 );
 
+/** Beside the other totals.  Like the next two, only in 1080p. */
 void tradeReportEmptyCaravanTotal(
   const int top
 );
@@ -540,10 +541,6 @@ bool tradeReportTrader(
   Unit* _7kaaTrader,
   const bool idle,
   const int top
-);
-
-int tradeReportTraderRowHeight(
-  const int _7kaaHeight
 );
 
 void trainingSkillIcon(

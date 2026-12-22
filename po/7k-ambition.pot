@@ -12196,7 +12196,7 @@ msgid "Added sorting of the lists in reports by clicking a column heading."
 msgstr ""
 
 #: src/ambition/version_details.cc
-msgid "Added the names of stops, and marks on empty Caravans, to the Trade report."
+msgid "Added the names of stops, and marks on empty Caravans, to the Trade report in 1080p."
 msgstr ""
 
 #: src/ambition/version_details.cc
