@@ -39,6 +39,7 @@
 #include "Ambition_error_handling.hh"
 #include "Ambition_time.hh"
 #include "Ambition_trade.hh"
+#include "Ambition_trade_route.hh"
 #include "Ambition_unit.hh"
 #include "Ambition_user_interface.hh"
 
@@ -54,6 +55,16 @@ char calculateTargetLoyalty(
   }
 
   return Ambition::Unit::targetLoyalty(_7kaaUnit);
+}
+
+bool caravanEmpty(
+  const UnitCaravan* _7kaaCaravan
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  return Ambition::Trade::isCaravanEmpty(_7kaaCaravan);
 }
 
 bool caravanIdle(

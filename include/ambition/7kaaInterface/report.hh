@@ -88,6 +88,16 @@ enum {
   Races,
 };
 }
+namespace TraderColumn {
+enum {
+  Name = 1,
+  HitPoints,
+  Stop1,
+  Stop2,
+  Stop3,
+  Goods,
+};
+}
 namespace MilitaryUnitColumn {
 enum {
   Type = 1,

@@ -25,6 +25,7 @@ noinst_HEADERS = \
 	Ambition_time.hh \
 	Ambition_tooltip.hh \
 	Ambition_trade.hh \
+	Ambition_trade_report.hh \
 	Ambition_trade_route.hh \
 	Ambition_unit.hh \
 	Ambition_version.hh \

@@ -366,11 +366,20 @@ void Polity::caravanVisitedStop(
   }
 }
 
-std::vector<short> Polity::emptyCaravans(
-) {
+bool Polity::caravanEmpty(
+  const short _7kaaRecordNumber
+) const {
   /** Two round trips between two stops. */
   constexpr auto STOPS_WITHOUT_TRADE_LIMIT = 4;
 
+  const auto entry = _7kaaCaravanStopsWithoutTrade.find(_7kaaRecordNumber);
+  return entry != _7kaaCaravanStopsWithoutTrade.end()
+    && entry->second >= STOPS_WITHOUT_TRADE_LIMIT
+    && !caravanRetiring(_7kaaRecordNumber);
+}
+
+std::vector<short> Polity::emptyCaravans(
+) {
   /* 7kaa gives the record numbers of lost caravans to other units. */
   std::erase_if(_7kaaCaravanStopsWithoutTrade, [this](const auto& entry) {
     const auto recordNumber = entry.first;
@@ -380,10 +389,8 @@ std::vector<short> Polity::emptyCaravans(
   });
 
   std::vector<short> caravans;
-  for (const auto& [recordNumber, count] : _7kaaCaravanStopsWithoutTrade) {
-    if (count >= STOPS_WITHOUT_TRADE_LIMIT
-      && !caravanRetiring(recordNumber)
-    ) {
+  for (const auto& [recordNumber, _] : _7kaaCaravanStopsWithoutTrade) {
+    if (caravanEmpty(recordNumber)) {
       caravans.push_back(recordNumber);
     }
   }

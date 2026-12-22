@@ -44,6 +44,7 @@ using _7kaaAmbitionInterface::Report::Value;
 using _7kaaAmbitionInterface::Report::ValueOfRecord;
 namespace MilitaryUnitColumn = _7kaaAmbitionInterface::Report::MilitaryUnitColumn;
 namespace TownColumn = _7kaaAmbitionInterface::Report::TownColumn;
+namespace TraderColumn = _7kaaAmbitionInterface::Report::TraderColumn;
 
 
 void arrange(

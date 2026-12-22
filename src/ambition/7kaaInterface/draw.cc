@@ -52,6 +52,7 @@
 #include "Ambition_remote.hh"
 #include "Ambition_reward.hh"
 #include "Ambition_trade.hh"
+#include "Ambition_trade_report.hh"
 #include "Ambition_trade_route.hh"
 #include "Ambition_user_interface.hh"
 #include "Ambition_vga.hh"
@@ -1727,6 +1728,51 @@ void tradeReportcaravanCloneButton(
   }
 
   Ambition::Trade::drawReportCaravanCloneButton(caravanBrowser);
+}
+
+void tradeReportEmptyCaravanTotal(
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return;
+  }
+
+  Ambition::Trade::printReportEmptyCaravanTotal(top);
+}
+
+bool tradeReportTraderHeadings(
+  const bool ofShips,
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  Ambition::Trade::printReportHeadings(ofShips, top);
+  return true;
+}
+
+bool tradeReportTrader(
+  Unit* _7kaaTrader,
+  const bool idle,
+  const int top
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return false;
+  }
+
+  Ambition::Trade::printReportRow(_7kaaTrader, idle, top);
+  return true;
+}
+
+int tradeReportTraderRowHeight(
+  const int _7kaaHeight
+) {
+  if (!Ambition::config.enhancementsAvailable()) {
+    return _7kaaHeight;
+  }
+
+  return Ambition::UserInterface::Report::Trade::Traders::rowHeight();
 }
 
 void trainingSkillIcon(

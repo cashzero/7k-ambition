@@ -870,6 +870,14 @@ bool detectBestRouteButton(
   return true;
 }
 
+bool isCaravanEmpty(
+  const UnitCaravan* _7kaaCaravan
+) {
+  return isPlayers(_7kaaCaravan)
+    && Polity::getBy7kaaRecordNumber(_7kaaCaravan->nation_recno)
+      ->caravanEmpty(_7kaaCaravan->sprite_recno);
+}
+
 int emptyCaravanCount(
 ) {
   if (!nation_array.player_recno) {

@@ -109,8 +109,7 @@ enum { BROWSE_MARKET = 0,
 		BROWSE_ANY = 3,
 	};
 
-// The columns of the lists, by which they can be sorted
-enum { TRADER_COLUMN_NAME=1, TRADER_COLUMN_HIT_POINTS, TRADER_COLUMN_STOP1, TRADER_COLUMN_STOP2, TRADER_COLUMN_STOP3, TRADER_COLUMN_GOODS };
+// The columns of the firm list, by which it can be sorted
 enum { FIRM_COLUMN_LOCATION=1, FIRM_COLUMN_STOCK };
 
 using Ambition::Input::ReportType;
@@ -165,29 +164,37 @@ void Info::disp_trade(int refreshFlag)
 
 	vga_back.d3_panel_up(CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y1+20 );
 
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_NAME, Order::Ascending, x, y, x+report_col(90), mode_unit == BROWSE_CARAVAN ? _("Caravan") : _("Ship") );
+	if( !Ambition::Draw::tradeReportTraderHeadings(mode_unit == BROWSE_SHIP, y) )
+	{
+		if( mode_unit == BROWSE_CARAVAN )
+			font_san.put( x	 , y, _("Caravan") );
+		else
+			font_san.put( x  , y, _("Ship") );
 #if(defined(FRENCH))
-	font_san.put( x+75 , y, "Hit Points" );
+		font_san.put( x+75 , y, "Hit Points" );
 #else
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_HIT_POINTS, Order::Ascending, x+report_col(90), y, x+STOP_COLUMN(0), _("Hit Points") );
+		font_san.put( x+report_col(90) , y, _("Hit Points") );
 #endif
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP1, Order::Ascending, x+STOP_COLUMN(0), y, x+STOP_COLUMN(1), _("Stop 1") );
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP2, Order::Ascending, x+STOP_COLUMN(1), y, x+STOP_COLUMN(2), _("Stop 2") );
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_STOP3, Order::Ascending, x+STOP_COLUMN(2), y, x+GOODS_COLUMN, _("Stop 3") );
-	Ambition::Report::printHeading( ReportType::TradeTraders, TRADER_COLUMN_GOODS, Order::Descending, x+GOODS_COLUMN, y, CARAVAN_BROWSE_X2-4, _("Goods Carried") );
+		font_san.put( x+STOP_COLUMN(0), y, _("Stop 1") );
+		font_san.put( x+STOP_COLUMN(1), y, _("Stop 2") );
+		font_san.put( x+STOP_COLUMN(2), y, _("Stop 3") );
+		font_san.put( x+GOODS_COLUMN, y, _("Goods Carried") );
+	}
+
+	const int recHeight = Ambition::Draw::tradeReportTraderRowHeight(16);
 
 	if( refreshFlag == INFO_REPAINT )
 	{
 		if( mode_unit == BROWSE_CARAVAN )
 		{
 			browse_caravan.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, 16, report_array.size(), put_caravan_rec, 1 );
+									0, recHeight, report_array.size(), put_caravan_rec, 1 );
 			browse_caravan.open(browse_caravan_recno);
 		}
 		else
 		{
 			browse_ship.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, 16, report_array.size(), put_ship_rec, 1 );
+									0, recHeight, report_array.size(), put_ship_rec, 1 );
 			browse_ship.open(browse_ship_recno);
 		}
 
@@ -198,7 +205,7 @@ void Info::disp_trade(int refreshFlag)
 		{
 			if( !browse_caravan.init_flag )
 				browse_caravan.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, 16, report_array.size(), put_ship_rec, 1 );
+									0, recHeight, report_array.size(), put_caravan_rec, 1 );
 			else
 				browse_caravan.paint();
 			browse_caravan.open(browse_caravan_recno, report_array.size());
@@ -207,7 +214,7 @@ void Info::disp_trade(int refreshFlag)
 		{
 			if( !browse_ship.init_flag )
 				browse_ship.init( CARAVAN_BROWSE_X1, CARAVAN_BROWSE_Y1+22, CARAVAN_BROWSE_X2, CARAVAN_BROWSE_Y2-20,
-									0, 16, report_array.size(), put_ship_rec, 1 );
+									0, recHeight, report_array.size(), put_ship_rec, 1 );
 			else
 				browse_ship.paint();
 			browse_ship.open(browse_ship_recno, report_array.size());
@@ -541,6 +548,8 @@ static void disp_total()
 	{
 		snprintf( str, MAX_STR_LEN+1, _("*Idle Caravans: %s"), misc.format(idle_caravans) );
 		font_san.put( x+report_col(200), y, str );
+
+		Ambition::Draw::tradeReportEmptyCaravanTotal(y);
 	}
 
 	//-------- display firm total --------//
@@ -880,6 +889,9 @@ static void put_caravan_rec(int recNo, int x, int y, int refreshFlag)
 	x+=3;
 	y+=3;
 
+	if( Ambition::Draw::tradeReportTrader(unitPtr, is_caravan_route_idle(unitPtr), y) )
+		return;
+
 	String str;
 
 	str  = "";
@@ -1112,6 +1124,9 @@ static void put_ship_rec(int recNo, int x, int y, int refreshFlag)
 	x+=3;
 	y+=3;
 
+	if( Ambition::Draw::tradeReportTrader(unitPtr, 0, y) )
+		return;
+
 	String str;
 	str  = (int) unitPtr->hit_points;
 	str += "/";
@@ -1327,6 +1342,8 @@ static void arrange_list(DynArray& recnoArray, ReportType reportType, VBrowseIF&
 //
 static Ambition::Report::Value trader_value(int unitRecno, int column)
 {
+	namespace Column = Ambition::Report::TraderColumn;
+
 	Unit* unitPtr = unit_array[unitRecno];
 
 	TradeStop* stopArray[3];
@@ -1358,14 +1375,14 @@ static Ambition::Report::Value trader_value(int unitRecno, int column)
 
 	switch( column )
 	{
-		case TRADER_COLUMN_HIT_POINTS:
+		case Column::HitPoints:
 			return unitPtr->hit_points;
 
-		case TRADER_COLUMN_STOP1:
-		case TRADER_COLUMN_STOP2:
-		case TRADER_COLUMN_STOP3:			// those going to the same place together, and those without the stop at the end
+		case Column::Stop1:
+		case Column::Stop2:
+		case Column::Stop3:			// those going to the same place together, and those without the stop at the end
 		{
-			int stopId = column-TRADER_COLUMN_STOP1;
+			int stopId = column-Column::Stop1;
 
 			if( stopId >= stopCount || firm_array.is_deleted(stopArray[stopId]->firm_recno) )
 				return 1;
@@ -1373,7 +1390,7 @@ static Ambition::Report::Value trader_value(int unitRecno, int column)
 			return { 0, firm_array[ stopArray[stopId]->firm_recno ]->firm_name() };
 		}
 
-		case TRADER_COLUMN_GOODS:
+		case Column::Goods:
 		{
 			int totalQty = 0;
 
@@ -1386,8 +1403,15 @@ static Ambition::Report::Value trader_value(int unitRecno, int column)
 			return totalQty;
 		}
 
-		default:			// their number, which the list is in the order of anyway
-			return unitPtr->name_id;
+		default:			// those marked first, and then by their number, which the list is in the order of anyway
+		{
+			int mark = 0;
+
+			if( unitPtr->unit_id == UNIT_CARAVAN )
+				mark = Ambition::Unit::caravanEmpty((UnitCaravan*) unitPtr) ? 2 : is_caravan_route_idle((UnitCaravan*) unitPtr);
+
+			return unitPtr->name_id - mark * 1000000.0;
+		}
 	}
 }
 //------- End of static function trader_value ------//

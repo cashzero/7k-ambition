@@ -12196,6 +12196,10 @@ msgid "Added sorting of the lists in reports by clicking a column heading."
 msgstr ""
 
 #: src/ambition/version_details.cc
+msgid "Added the names of stops, and marks on empty Caravans, to the Trade report."
+msgstr ""
+
+#: src/ambition/version_details.cc
 msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."
 msgstr ""
 
@@ -12216,6 +12220,13 @@ msgstr ""
 
 #: src/ambition/Ambition_vga.cc
 msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
+msgstr ""
+
+#. TRANSLATORS: Marks a Caravan that has been travelling without loading or
+#. unloading any goods.  Space is limited.
+#: src/ambition/Ambition_trade_report.cc
+msgctxt "Caravan"
+msgid "Empty"
 msgstr ""
 
 #: src/ambition/Ambition_trade_route.cc

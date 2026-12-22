@@ -128,9 +128,14 @@ public:
   );
 
   /**
-   * The caravans that have been to so many stops in a row without trading that
-   * their route needs a change, in the order of their record numbers.
+   * Whether a caravan has been to so many stops in a row without trading that
+   * its route needs a change.
    */
+  bool caravanEmpty(
+    const short _7kaaRecordNumber
+  ) const;
+
+  /** These caravans, in the order of their record numbers. */
   std::vector<short> emptyCaravans(
   );
 

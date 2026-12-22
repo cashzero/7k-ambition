@@ -13214,6 +13214,10 @@ msgid "Added sorting of the lists in reports by clicking a column heading."
 msgstr "點擊報告的欄位標題，即可依該欄排序。"
 
 #: src/ambition/version_details.cc
+msgid "Added the names of stops, and marks on empty Caravans, to the Trade report."
+msgstr "貿易報告新增停靠站名稱，並標示空跑的商隊。"
+
+#: src/ambition/version_details.cc
 msgid "Fixed the game speed covering report headings, and long texts running into the scroll bar of the Military report."
 msgstr "修正遊戲速度蓋住報告標題，以及軍事報告的長文字壓到捲軸的問題。"
 
@@ -13235,6 +13239,13 @@ msgstr "空跑商隊"
 #: src/ambition/Ambition_vga.cc
 msgid "These Caravans loaded and unloaded nothing at their last stops. Their routes need a change."
 msgstr "這些商隊連續幾站都沒有裝卸任何貨物，需要調整路線。"
+
+#. TRANSLATORS: Marks a Caravan that has been travelling without loading or
+#. unloading any goods.  Space is limited.
+#: src/ambition/Ambition_trade_report.cc
+msgctxt "Caravan"
+msgid "Empty"
+msgstr "空跑"
 
 #: src/ambition/Ambition_trade_route.cc
 msgid "Auto Route"

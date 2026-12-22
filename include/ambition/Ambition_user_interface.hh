@@ -451,6 +451,42 @@ inline Rectangle surplusTextArea() {
 
 } // namespace Report::Villages
 
+namespace Trade {
+
+namespace Traders {
+
+// The list of Caravans or ships (OR_TRADE.cpp).  In 800x600 there is no room for
+// the names of the stops beside the goods, so each row has two lines.
+constexpr auto LINE_HEIGHT = 14;
+
+inline bool rowsHaveTwoLines() {
+  return !VideoLayout::fullHDEnabled();
+}
+inline int rowHeight() {
+  return rowsHaveTwoLines() ? LINE_HEIGHT + 16 : 16;
+}
+
+// Where the columns start.  The last one is where the rows end.
+inline int nameLeft() {
+  return textLeft();
+}
+inline int hitPointsLeft() {
+  return textLeft() + VideoLayout::reportColumn(84);
+}
+inline int stopLeft(const int index) {
+  return textLeft() + VideoLayout::reportColumn(150 + 91 * index);
+}
+inline int goodsLeft() {
+  return stopLeft(3);
+}
+inline int rowsRight() {
+  return textLeft() + VideoLayout::reportColumn(534);
+}
+
+} // namespace Report::Trade::Traders
+
+} // namespace Report::Trade
+
 namespace Rank {
 
 namespace Scores {

@@ -525,6 +525,27 @@ void tradeReportcaravanCloneButton(
   VBrowseIF& caravanBrowser
 );
 
+void tradeReportEmptyCaravanTotal(
+  const int top
+);
+
+/** The headings of the list of Caravans or ships. */
+bool tradeReportTraderHeadings(
+  const bool ofShips,
+  const int top
+);
+
+/** A row of that list. */
+bool tradeReportTrader(
+  Unit* _7kaaTrader,
+  const bool idle,
+  const int top
+);
+
+int tradeReportTraderRowHeight(
+  const int _7kaaHeight
+);
+
 void trainingSkillIcon(
   const char _7kaaSkillId
 );

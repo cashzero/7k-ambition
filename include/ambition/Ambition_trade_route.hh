@@ -63,6 +63,11 @@ bool detectBestRouteButton(
   UnitCaravan* _7kaaCaravan
 );
 
+/** Whether it is the player's, and has been travelling without trading. */
+bool isCaravanEmpty(
+  const UnitCaravan* _7kaaCaravan
+);
+
 /** How many of the player's caravans have been travelling without trading. */
 int emptyCaravanCount(
 );

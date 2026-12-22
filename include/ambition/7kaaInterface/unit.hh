@@ -42,6 +42,11 @@ char calculateTargetLoyalty(
   const char _7kaaCalculation
 );
 
+/** Whether it has been travelling without loading or unloading any goods. */
+bool caravanEmpty(
+  const UnitCaravan* _7kaaCaravan
+);
+
 bool caravanIdle(
   const UnitCaravan* _7kaaCaravan
 );
