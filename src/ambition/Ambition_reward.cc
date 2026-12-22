@@ -27,6 +27,7 @@
 #include "Ambition_reward.hh"
 
 #include <algorithm>
+#include <cstdint>
 #include <map>
 #include <optional>
 #include <string>
