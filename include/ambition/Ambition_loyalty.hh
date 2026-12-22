@@ -28,7 +28,9 @@
  * - Unit::update_loyalty() and Unit::commander_power() for Generals and
  *   Soldiers outside buildings,
  * - Worker::target_loyalty() for Soldiers in Forts,
- * - Town::update_target_loyalty() for Town residents, and
+ * - Town::update_target_loyalty() for Town residents,
+ * - Town::update_target_resistance() and Town::camp_influence() for the
+ *   resistance of independent Town residents, and
  * - Spy::update_loyalty() for Spies.
  *
  * Also foresees rebellions, by repeating what Town::next_day() does to loyalty.
@@ -93,6 +95,16 @@ Breakdown ofTownRace(
   Town* _7kaaTown,
   const int _7kaaRaceId,
   ::Unit* returningLeader = nullptr
+);
+
+/**
+ * The target resistance of an independent Town's residents towards a Kingdom.
+ * Lower is better for that Kingdom.
+ */
+Breakdown ofTownRaceResistance(
+  Town* _7kaaTown,
+  const int _7kaaRaceId,
+  const int _7kaaNationRecordNumber
 );
 
 /**
@@ -194,6 +206,13 @@ UserInterface::Tooltip::Content spyTooltip(
 UserInterface::Tooltip::Content townRaceTooltip(
   Town* _7kaaTown,
   const int _7kaaRaceId
+);
+
+/** For the resistance of an independent Town's residents towards a Kingdom. */
+UserInterface::Tooltip::Content townRaceResistanceTooltip(
+  Town* _7kaaTown,
+  const int _7kaaRaceId,
+  const int _7kaaNationRecordNumber
 );
 
 /**

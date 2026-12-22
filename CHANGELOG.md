@@ -12,7 +12,7 @@ speaking, considered to be the player's experience.
 
 ### Added
 
-- Added hover tooltips to loyalty values.
+- Added hover tooltips to loyalty and resistance values.
 - Added a hover tooltip to Town "Goods supplied".
 - Added hover tooltips to Food and Treasury.
 - Added Traditional Chinese translation with UTF-8 font and UI support.

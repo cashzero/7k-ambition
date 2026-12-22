@@ -24,7 +24,7 @@ std::vector<VersionUpdates> getVersionDetails(
       {
         .heading = HEADING_ADDED,
         .items = {
-          _("Added hover tooltips to loyalty values."),
+          _("Added hover tooltips to loyalty and resistance values."),
           _("Added a hover tooltip to Town \"Goods supplied\"."),
           _("Added hover tooltips to Food and Treasury."),
           _("Added Traditional Chinese translation with UTF-8 font and UI support."),

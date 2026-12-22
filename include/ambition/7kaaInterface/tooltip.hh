@@ -83,6 +83,20 @@ void townLoyalty(
   const int _7kaaRaceId
 );
 
+/**
+ * For the resistance of an independent Town's residents towards the player.
+ *
+ * @param _7kaaRaceId The race of the Town's residents to explain.
+ */
+void townResistance(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Town* _7kaaTown,
+  const int _7kaaRaceId
+);
+
 /** For a General or Soldier, such as a mobile one or the overseer of a Fort. */
 void unitLoyalty(
   const int x1,

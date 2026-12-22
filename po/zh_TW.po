@@ -12883,6 +12883,63 @@ msgstr "住在 %s，因此忠誠度等同當地的%s居民。"
 msgid "The treasury is empty, so it goes unpaid and loyalty falls by 1 every day."
 msgstr "國庫已空，領不到薪餉，忠誠度每天下降 1。"
 
+#: src/ambition/Ambition_loyalty.cc
+msgid "Rebels hold this Town, so Forts cannot lower its resistance."
+msgstr "此城鎮由叛軍佔據，堡壘無法降低其抵抗力。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Only a linked Fort whose General is %s can lower it."
+msgstr "只有將軍為%s人的連結堡壘才能降低抵抗力。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Base resistance"
+msgstr "基礎抵抗力"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "General is the same race as the King"
+msgstr "將軍與國王同種族"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Only the linked Fort with the most influence counts."
+msgstr "只計算影響力最大的連結堡壘。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "%s resistance: %d"
+msgstr "%s人抵抗力：%d"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "The Town joins your Kingdom once the resistance of all its residents falls to 0."
+msgstr "所有居民的抵抗力都降到 0 時，城鎮就會歸順你的王國。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Target resistance"
+msgstr "目標抵抗力"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "The Town updates its target every 15 days.  Until then, resistance heads towards %d."
+msgstr "城鎮每 15 天更新一次目標。在那之前，抵抗力會朝 %d 變動。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "The Town updates its target every 15 days.  Until then, Forts do not lower resistance."
+msgstr "城鎮每 15 天更新一次目標。在那之前，堡壘不會降低抵抗力。"
+
+#: src/ambition/Ambition_loyalty.cc
+msgid "Already below its target, and resistance does not rise towards it."
+msgstr "已低於目標，抵抗力不會回升。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "%d of its %s residents work for you, which lowers resistance by %.1f every 15 days, all the way to 0."
+msgstr "有 %d 名%s人居民為你工作，每 15 天使抵抗力下降 %.1f，直到降為 0。"
+
+#: src/ambition/Ambition_loyalty.cc
+#, c-format
+msgid "Your Spies sowing dissent lower resistance by %.1f every 30 days."
+msgstr "你的間諜正在煽動不滿，每 30 天使抵抗力下降 %.1f。"
+
 #: src/ambition/Ambition_quality_of_life.cc
 #, c-format
 msgid "Goods supplied: %d%%"

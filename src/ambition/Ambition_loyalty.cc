@@ -27,6 +27,7 @@
 
 #include <algorithm>
 #include <array>
+#include <limits>
 #include <utility>
 
 #define _AMBITION_IMPLEMENTATION
@@ -216,9 +217,16 @@ void addCommanderPower(
   }
 }
 
+/**
+ * @param targetLabel What to call the target, "Target loyalty" if empty.
+ * @param higherIsBetter Whether a higher target is good for the player, which
+ * is not so for resistance.
+ */
 void addBreakdown(
   Content& content,
-  const Breakdown& breakdown
+  const Breakdown& breakdown,
+  const std::string& targetLabel = {},
+  const bool higherIsBetter = true
 ) {
   if (!breakdown.fixedReason.empty()) {
     content.text(breakdown.fixedReason);
@@ -231,7 +239,7 @@ void addBreakdown(
           Tone::Subdued
         );
       } else {
-        content.modifier(factor.description, factor.amount);
+        content.modifier(factor.description, factor.amount, higherIsBetter);
       }
     }
     for (const auto& remark : breakdown.remarks) {
@@ -240,7 +248,10 @@ void addBreakdown(
   }
 
   content.separator();
-  content.value(_("Target loyalty"), std::to_string(breakdown.target));
+  content.value(
+    targetLabel.empty() ? _("Target loyalty") : targetLabel,
+    std::to_string(breakdown.target)
+  );
 }
 
 /**
@@ -540,6 +551,101 @@ Breakdown ofTownRace(
         )
       );
     }
+  }
+
+  breakdown.target = total.value();
+  return breakdown;
+}
+
+Breakdown ofTownRaceResistance(
+  Town* _7kaaTown,
+  const int _7kaaRaceId,
+  const int _7kaaNationRecordNumber
+) {
+  Breakdown breakdown;
+
+  const auto raceIndex = _7kaaRaceId - 1;
+  breakdown.target = static_cast<int>(
+    _7kaaTown->race_resistance_array[raceIndex][_7kaaNationRecordNumber - 1]
+  );
+
+  if (_7kaaTown->nation_recno) {
+    return breakdown;
+  }
+
+  /* As in Town::update_target_resistance(). */
+  if (_7kaaTown->rebel_recno) {
+    breakdown.fixedReason
+      = _("Rebels hold this Town, so Forts cannot lower its resistance.");
+    return breakdown;
+  }
+
+  /* Only Forts whose General is of the residents' own race have influence,
+   * and of those, only the one with the most. */
+  auto bestOverseerRecordNumber = 0;
+  auto bestInfluence = 0;
+  auto fortCount = 0;
+
+  for (auto i = 0; i < _7kaaTown->linked_firm_count; i++) {
+    if (_7kaaTown->linked_firm_enable_array[i] != LINK_EE) {
+      continue;
+    }
+
+    const auto _7kaaFirm = firm_array[_7kaaTown->linked_firm_array[i]];
+    if (_7kaaFirm->firm_id != FIRM_CAMP || !_7kaaFirm->overseer_recno) {
+      continue;
+    }
+
+    const auto overseer = unit_array[_7kaaFirm->overseer_recno];
+    if (overseer->nation_recno != _7kaaNationRecordNumber
+      || overseer->race_id != _7kaaRaceId
+    ) {
+      continue;
+    }
+
+    fortCount++;
+    const auto influence = _7kaaTown->camp_influence(_7kaaFirm->overseer_recno);
+    if (!bestOverseerRecordNumber || influence > bestInfluence) {
+      bestOverseerRecordNumber = _7kaaFirm->overseer_recno;
+      bestInfluence = influence;
+    }
+  }
+
+  if (!bestOverseerRecordNumber) {
+    breakdown.fixedReason = format(
+      _("Only a linked Fort whose General is %s can lower it."),
+      raceName(_7kaaRaceId).c_str()
+    );
+    return breakdown;
+  }
+
+  /* As in Town::camp_influence(). */
+  const auto overseer = unit_array[bestOverseerRecordNumber];
+  const auto _7kaaNation = nation_array[overseer->nation_recno];
+  const auto reputation = static_cast<int>(_7kaaNation->reputation);
+  const auto leadership = overseer->skill.get_skill(SKILL_LEADING);
+  const auto leadershipInfluence = leadership * 2 / 3;
+
+  Total total(breakdown);
+  total.add(_("Base resistance"), 100);
+  total.add(
+    format(_("Leadership of %s (%d)"), overseer->unit_name(), leadership),
+    -leadershipInfluence
+  );
+  if (race_res.is_same_race(_7kaaNation->race_id, overseer->race_id)) {
+    total.add(_("General is the same race as the King"), -(leadershipInfluence / 3));
+  }
+  total.add(
+    format(_("Kingdom reputation (%d)"), reputation),
+    -(reputation / 2)
+  );
+  /* The game limits the influence to 100, so the target to 0 or more. */
+  total.limit(0, std::numeric_limits<int>::max());
+
+  if (fortCount > 1) {
+    breakdown.remarks.push_back(
+      _("Only the linked Fort with the most influence counts.")
+    );
   }
 
   breakdown.target = total.value();
@@ -995,6 +1101,139 @@ Content townRaceTooltip(
       ),
       Tone::Negative
     );
+  }
+
+  return content;
+}
+
+Content townRaceResistanceTooltip(
+  Town* _7kaaTown,
+  const int _7kaaRaceId,
+  const int _7kaaNationRecordNumber
+) {
+  const auto raceIndex = _7kaaRaceId - 1;
+  const auto nationIndex = _7kaaNationRecordNumber - 1;
+  const auto current = _7kaaTown->race_resistance_array[raceIndex][nationIndex];
+
+  Content content;
+  content.title(
+    format(
+      _("%s resistance: %d"),
+      raceName(_7kaaRaceId).c_str(),
+      static_cast<int>(current)
+    )
+  );
+  content.text(
+    _("The Town joins your Kingdom once the resistance of all its residents falls to 0."),
+    Tone::Subdued
+  );
+
+  const auto breakdown
+    = ofTownRaceResistance(_7kaaTown, _7kaaRaceId, _7kaaNationRecordNumber);
+  if (breakdown.fixedReason.empty()) {
+    addBreakdown(content, breakdown, _("Target resistance"), false);
+  } else {
+    content.text(breakdown.fixedReason);
+  }
+
+  /* The Town only recalculates its target every 15 days (in
+   * Town::next_day()), and moves towards the last one until then. */
+  const int heading = _7kaaTown->race_target_resistance_array[raceIndex][nationIndex];
+  const auto newHeading = breakdown.fixedReason.empty() ? breakdown.target : -1;
+  if (heading != newHeading) {
+    content.text(
+      heading >= 0
+        ? format(
+          _("The Town updates its target every 15 days.  Until then, resistance heads towards %d."),
+          heading
+        )
+        : _("The Town updates its target every 15 days.  Until then, Forts do not lower resistance."),
+      Tone::Subdued
+    );
+  }
+
+  /* As in Town::update_resistance(), which never raises resistance. */
+  if (heading >= 0) {
+    if (current > heading) {
+      content.text(
+        format(
+          _("Falls by %.1f every 5 days."),
+          std::max((current - heading) / 30, 1.0f)
+        ),
+        Tone::Subdued
+      );
+    } else if (static_cast<int>(current) == heading) {
+      content.text(_("Has reached its target."), Tone::Subdued);
+    } else {
+      content.text(
+        _("Already below its target, and resistance does not rise towards it."),
+        Tone::Subdued
+      );
+    }
+  }
+
+  /* As in Firm::process_independent_town_worker(), which every Firm runs
+   * every 15 days. */
+  auto workerCount = 0;
+  for (auto i = 0; i < _7kaaTown->linked_firm_count; i++) {
+    if (firm_array.is_deleted(_7kaaTown->linked_firm_array[i])) {
+      continue;
+    }
+
+    const auto _7kaaFirm = firm_array[_7kaaTown->linked_firm_array[i]];
+    if (_7kaaFirm->nation_recno != _7kaaNationRecordNumber) {
+      continue;
+    }
+
+    for (auto j = 0; j < _7kaaFirm->worker_count; j++) {
+      const auto& worker = _7kaaFirm->worker_array[j];
+      if (worker.race_id == _7kaaRaceId
+        && worker.town_recno == _7kaaTown->town_recno
+      ) {
+        workerCount++;
+      }
+    }
+  }
+  if (workerCount) {
+    content.text(
+      format(
+        _("%d of its %s residents work for you, which lowers resistance by %.1f every 15 days, all the way to 0."),
+        workerCount,
+        raceName(_7kaaRaceId).c_str(),
+        workerCount * 0.2
+      ),
+      Tone::Positive
+    );
+  }
+
+  /* As in Spy::process_town_action(), which each Spy runs every 30 days. */
+  const auto racePopulation = _7kaaTown->race_pop_array[raceIndex];
+  if (racePopulation > _7kaaTown->race_spy_count_array[raceIndex]) {
+    auto dissent = 0.0;
+    for (auto i = 1; i <= spy_array.size(); i++) {
+      if (spy_array.is_deleted(i)) {
+        continue;
+      }
+
+      const auto _7kaaSpy = spy_array[i];
+      if (_7kaaSpy->spy_place == SPY_TOWN
+        && _7kaaSpy->spy_place_para == _7kaaTown->town_recno
+        && _7kaaSpy->true_nation_recno == _7kaaNationRecordNumber
+        && _7kaaSpy->race_id == _7kaaRaceId
+        && _7kaaSpy->action_mode == SPY_SOW_DISSENT
+      ) {
+        dissent += static_cast<float>(_7kaaSpy->spy_skill) / 5 / racePopulation;
+      }
+    }
+    if (dissent > 0) {
+      content.text(
+        format(
+          _("Your Spies sowing dissent lower resistance by %.1f every 30 days."),
+          dissent
+        ),
+        Tone::Positive
+      );
+    }
   }
 
   return content;

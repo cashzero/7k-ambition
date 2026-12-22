@@ -28,6 +28,7 @@
 
 #include "pragma_silence_7kaa_warnings.hh"
 #include "OFIRM.h"
+#include "ONATION.h"
 #pragma GCC diagnostic pop
 
 #include "Ambition_config.hh"
@@ -132,6 +133,31 @@ void townLoyalty(
     area(x1, y1, x2, y2),
     [_7kaaTown, _7kaaRaceId]() {
       return Ambition::Loyalty::townRaceTooltip(_7kaaTown, _7kaaRaceId);
+    }
+  );
+}
+
+void townResistance(
+  const int x1,
+  const int y1,
+  const int x2,
+  const int y2,
+  Town* _7kaaTown,
+  const int _7kaaRaceId
+) {
+  if (!Ambition::config.enhancementsAvailable() || !nation_array.player_recno) {
+    return;
+  }
+
+  const auto _7kaaNationRecordNumber = nation_array.player_recno;
+  Ambition::UserInterface::Tooltip::attach(
+    area(x1, y1, x2, y2),
+    [_7kaaTown, _7kaaRaceId, _7kaaNationRecordNumber]() {
+      return Ambition::Loyalty::townRaceResistanceTooltip(
+        _7kaaTown,
+        _7kaaRaceId,
+        _7kaaNationRecordNumber
+      );
     }
   );
 }

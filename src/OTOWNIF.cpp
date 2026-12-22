@@ -891,6 +891,8 @@ static void put_race_rec(int recNo, int x, int y, int refreshFlag)
 
 		targetLoyalty = Ambition::Population::calculateTargetResistance(targetLoyalty, townPtr, nation_array.player_ptr, raceId);
 
+		Ambition::Tooltip::townResistance( x+110, y+1, x2, y+23, townPtr, raceId );
+
 		if( targetLoyalty > curLoyalty )		// resistance only decrease, won't increase
 			targetLoyalty = -1;					// don't display the decrease target
 	}
